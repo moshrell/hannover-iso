@@ -33,7 +33,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .wahl{display:flex;background:rgba(17,29,44,.92);border-radius:99px;padding:4px}
 .wahl button{height:40px;padding:0 16px;border-radius:99px;font-size:15px;color:var(--mut);transition:background .2s,color .2s}
 .wahl button[aria-pressed=true]{background:var(--li);color:#1a1206;font-weight:600}
-.map>.wahl{position:absolute;left:12px;bottom:14px}
+.map>.wahl{position:absolute;left:12px;bottom:28px}
+.map::after{content:'';position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(#0b1420cc,#0b142000);pointer-events:none}
+.kopf,.zoom{z-index:1}
 .osm{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);text-shadow:0 0 6px #0b1420;text-decoration:none}
 .laedt{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--li);transform-origin:0 0;transform:scaleX(0);transition:transform .25s,opacity .4s}
 </style>

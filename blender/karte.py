@@ -47,15 +47,16 @@ def lauf(li, spp, n):
     b = LB['neuesRathaus']; c = ((b[0] + b[2]) / 2 / U / 2, (b[1] + b[3]) / 2 / U / 2); K = sorted(G, key=lambda k: math.hypot(k[0] + .5 - c[0], (k[1] + .5 - c[1]) * 1.6)); print(f'Stufe {li}: {len(P)} Kacheln, offen {len(fehlt)} in {len(K)} Stücken', flush=True)
     for k in K[:n]:
         t = time.time(); L = G[k]; x0, y0, x1, y1 = min(x for x, _ in L), min(y for _, y in L), max(x for x, _ in L) + 1, max(y for _, y in L) + 1
-        im = stueck((x0 * U, y0 * U, x1 * U, y1 * U), S[li] * 2, spp, None)[0]
+        nah = any(sg.box(x0 * U, y0 * U, x1 * U, y1 * U).intersects(sg.box(*b)) for b in LB.values())      # ohne Wahrzeichen reichen weniger Strahlen
+        im = stueck((x0 * U, y0 * U, x1 * U, y1 * U), S[li] * 2, spp if nah else min(spp, 6), None)[0]
         for x, y in L: q = im[(y - y0) * 1024:(y - y0 + 1) * 1024, (x - x0) * 1024:(x - x0 + 1) * 1024]; sichern(q, f'{ROH}/{li}/{x}_{y}.webp')
         print('fertig', li, k, len(L), '%.0f s' % (time.time() - t), flush=True)
     return len(K) - n
 if __name__ == '__main__':
     was = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     if was == 'kern': r = lauf(4, 9, n)
-    elif was == 'nah': r = lauf(5, 12, n)
-    elif was == 'stadt': r = lauf(1, 8, n)
+    elif was == 'nah': r = lauf(5, 9, n)
+    elif was == 'stadt': r = lauf(1, 6, n)
     else:               # Einzelbilder für die Karten: Abendlicht und Nacht, Seitenverhältnis 1:1
         L = [x for x in (['neuesRathaus', 'ihmezentrum'] + list(LB)) if not os.path.exists(f'{ROH}/karten/{x}-nacht.webp')]; L = list(dict.fromkeys(L))
         for x in L[:n]:
