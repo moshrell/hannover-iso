@@ -51,7 +51,7 @@
       return s;
     };
     // Gründach: Betonrand + Substrat
-    const green = (K, P, z) => K.poly(P.map(p => [p[0], p[1], z]), 'kc tp') + K.poly(inset(P, .7).map(p => [p[0], p[1], z + .02]), 'park');
+    const green = (K, P, z) => K.poly(P.map(p => [p[0], p[1], z]), 'kc tp') + K.poly(inset(P, .7).map(p => [p[0], p[1], z + .02]), 'grf');
     const tech = (K, x, y, w, d, z, h = 1.8) => K.box(x, y, z, w, d, h, 'kc', {});
 
     /* ---------- Randbebauung ---------- */
@@ -118,8 +118,8 @@
     /* ---------- Hof ---------- */
     const COURT = [[18.2, 14.4], [131, 14.4], [131, 41], [103.4, 41], [103.4, 55.2], [84, 55.2], [84, 96.6], [18.2, 96.6]];
     const ground = K => K.poly(COURT.map(p => [p[0], p[1], Z0]), 'pave')
-      + K.poly([[22, 62, Z0 + .1], [40, 66, Z0 + .1], [34, 88, Z0 + .1], [22, 90, Z0 + .1]], 'park')
-      + K.poly([[88, 20, Z0 + .1], [126, 22, Z0 + .1], [126, 30, Z0 + .1], [90, 27, Z0 + .1]], 'park');
+      + K.poly([[22, 62, Z0 + .1], [40, 66, Z0 + .1], [34, 88, Z0 + .1], [22, 90, Z0 + .1]], 'grf')
+      + K.poly([[88, 20, Z0 + .1], [126, 22, Z0 + .1], [126, 30, Z0 + .1], [90, 27, Z0 + .1]], 'grf');
 
     return { mods: M, lc: [72.65, 54.55], z0: 0, ground, top: [60, 36, 83], pin: [66, 46, 90], label: 'NORD/LB', h: 83, len: 145.3 };
   });

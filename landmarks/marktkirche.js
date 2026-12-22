@@ -70,7 +70,11 @@
       for (let i = 0; i < 4; i++) { const ci = [...c[i], TZ], mA = [...m[(i + 3) % 4], TZ + GH], mB = [...m[i], TZ + GH]; faces.push([ci, mA, O], [ci, O, mB]); }
       faces.map(f => ({ f, d: f.reduce((a, p) => a + K.depth(p[0], p[1]), 0) })).sort((a, b) => a.d - b.d).forEach(({ f }) => { s += K.face(f, 'cu'); });
       // schlanker Kupfer-Spitzhelm (achteckig durch Rippen), Spitze ≈ 97,7 m über dem Gelände
-      s += lathe(K, CX, CY, [[TZ + GH - 1.5, 3.4], [TZ + GH + 4, 2.8], [TZ + GH + 12, 1.7], [TZ + GH + 21, .8], [98.6, .12]], 'cu', 4, [0]);
+      const zq = TZ + GH;
+      s += lathe(K, CX, CY, [[zq - 2, 4.6], [zq + .6, 3.1]], 'cu', 4, [1]);                                  // Fuß des Dachreiters
+      s += lathe(K, CX, CY, [[zq + .6, 2.5], [zq + 5.2, 2.5]], 'cu', 4, [1]);                                // offene Laterne mit Schallöffnungen
+      { const v = Math.atan2(K.view[1], K.view[0]); let w = ''; for (let i = -2; i <= 2; i++) { const a = v + i * .62, q = (aa, z) => K.P(CX + 2.55 * Math.cos(aa), CY + 2.55 * Math.sin(aa), z), p = [q(a - .19, zq + 1.3), q(a - .19, zq + 4.2), q(a, zq + 4.9), q(a + .19, zq + 4.2), q(a + .19, zq + 1.3)]; w += `<path class="wn hi" data-f="5" d="M${p.map(e => e.map(f2).join(' ')).join('L')}Z"/>`; } s += wins(w); }
+      s += lathe(K, CX, CY, [[zq + 5.2, 3.3], [zq + 6, 3.1], [zq + 8.4, 2.2], [zq + 14, 1.35], [98.6, .12]], 'cu', 4, [1]);
       return s + `<path class="dt cu-d" d="${K.path([[CX, CY, 98.4], [CX, CY, 100.4]])}"/><path class="dt cu-d" d="${K.path([[CX - .5, CY, 99.6], [CX + .5, CY, 99.6]])}"/>`;
     } });
 

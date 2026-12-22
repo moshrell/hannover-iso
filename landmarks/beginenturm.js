@@ -13,11 +13,6 @@
     const dk = (K, a) => Math.sin(a) * K.view[0] - Math.cos(a) * K.view[1] < 0;
     const pathOf = pts => 'M' + hull(pts).map(p => p.map(f2).join(' ')).join('L') + 'Z';
     const rAt = z => z < 4.2 ? 5.35 - (5.35 - R - .1) * z / 4.2 : R + .1 - .1 * Math.min(1, (z - 4.2) / 3);   // verbreiterter Sockel, darüber fast zylindrisch
-    // sichtbare Schattenhälfte (nur die Wand): wie fr/sd bei den Kastenwänden
-    const half = (K, prof, cls) => {
-      const pts = []; prof.forEach(([z, r]) => { for (let i = 0; i < 60; i++) { const a = TAU * i / 60; if (vis(K, a) && dk(K, a)) pts.push(K.P(C + r * Math.cos(a), C + r * Math.sin(a), z)); } });
-      return pts.length > 2 ? `<path class="${cls} sd" d="${pathOf(pts)}"/>` : '';
-    };
     // Fläche der sichtbaren Mantelhälfte zwischen zwei Höhen (für Anstrahlung unten / Abdunklung oben, wie wsh/wsl bei K.wall)
     const band = (K, z0, z1) => {
       const pts = []; for (let i = 0; i < 60; i++) { const a = TAU * i / 60; if (vis(K, a)) [z0, z1].forEach(z => pts.push(K.P(C + rAt(z) * Math.cos(a), C + rAt(z) * Math.sin(a), Z0 + z))); }
@@ -29,11 +24,10 @@
 
     M.push({ id: 'bt', fp: [0, 0, 10, 10], draw: K => {
       const wall = [[Z0, 5.35], [Z0 + 4.2, R + .1], [Z0 + ZW, R - .05]];
-      let s = lathe(K, C, C, wall, 'rs fr', 0) + half(K, wall, 'rs');
+      let s = lathe(K, C, C, wall, 'rs fr', 0) + H.round(K, C, C, wall);
       // Licht am Abend: Anstrahlung des Sockels, Abdunklung nach oben (Klassen wsl/wsh, Deckkraft kommt aus dem CSS)
-      const lo = band(K, 0, 5.2), lo2 = band(K, 0, 2.4), hi = band(K, 11, ZW), hi2 = band(K, 15.2, ZW);
-      [hi, hi2].forEach(d => { if (d) s += `<path class="wsh" fill="#000" opacity="0" d="${d}"/>`; });
-      [lo, lo2].forEach(d => { if (d) s += `<path class="wsl" fill="#FFCF73" opacity="0" d="${d}"/>`; });
+      for (let i = 0; i < 9; i++) { const u = band(K, 0, 1 + i * 1.1), o = band(K, 7 + i * 1.3, ZW);
+        if (u) s += `<path class="wsl" fill="#FFCF73" fill-opacity=".32" opacity="0" d="${u}"/>`; if (o) s += `<path class="wsh" fill="#000" fill-opacity=".4" opacity="0" d="${o}"/>`; }
 
       // Bruchsteinmauerwerk: unregelmäßige Lagen mit Lücken und kurzen Stoßfugen (ein Pfad, damit die Karte leicht bleibt)
       setSeed(11);

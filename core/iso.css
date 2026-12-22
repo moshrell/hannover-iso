@@ -13,7 +13,7 @@
     --bk-f-on:#8E4A30; --bk-s-on:#5F3020; --bk-t-on:#6E3926; --bk-l-on:#C8805C;
     --sl-f:#15191B; --sl-s:#0F1214; --sl-l:#2C3236;
     --sl-f-on:#3A454B; --sl-s-on:#283035; --sl-l-on:#6E7E86;
-    --gb-f:#272010; --gb-s:#1D170B; --gb-t:#2C2513; --gb-l:#453A1E; --gb-f-on:#A4823F; --gb-s-on:#6E5526; --gb-t-on:#86693A; --gb-l-on:#DDB86A;
+    --gb-f:#272010; --gb-s:#1D170B; --gb-t:#2C2513; --gb-l:#453A1E; --gb-f-on:#A8733A; --gb-s-on:#714A25; --gb-t-on:#8A5F36; --gb-l-on:#DFA962;
     --rs-f:#1A1713; --rs-s:#13110E; --rs-t:#1F1B16; --rs-l:#35302A; --rs-f-on:#6A5A44; --rs-s-on:#4A3E2F; --rs-t-on:#5A4C3A; --rs-l-on:#A08C6C;
     --pl-f:#24221C; --pl-s:#1A1915; --pl-t:#2A2822; --pl-l:#3C392F; --pl-f-on:#B9AD8C; --pl-s-on:#857B62; --pl-t-on:#9D9276; --pl-l-on:#E6DCBC;
     --kc-f:#1E1F1C; --kc-s:#161714; --kc-l:#33342F; --kc-f-on:#77756A; --kc-s-on:#55544C; --kc-l-on:#A8A597;
@@ -137,3 +137,11 @@
   .rh.lit .glb { fill:#2C4250; stroke:#7FA3B5; } .rh.lit .glb.sd { fill:#1E2F39; } .rh.lit .glb.tp { fill:#36505F; }
 
   .rh .jet { fill:#BFD6E2; stroke:none; opacity:.78; }
+
+  /* dunkler Klinker (Anzeiger-Hochhaus), Leuchtröhren, Leuchtbuchstaben, begrünte Dächer, Flutlicht */
+  .rh .kl { fill:#1B100D; stroke:#33201A; stroke-width:.7; stroke-linejoin:round; } .rh .kl.sd { fill:#140B09; } .rh .kl.tp { fill:#1F1410; }
+  .rh.lit .kl { fill:#55302A; stroke:#8F5A48; } .rh.lit .kl.sd { fill:#3A201C; } .rh.lit .kl.tp { fill:#46302A; }
+  .rh .on-kl .dt { stroke:#33201A; } .rh.lit .on-kl .dt { stroke:#7E4E40; }
+  .rh .neon { fill:#1A2426; } .rh.win .neon { fill:#8CE6EE; } .rh .ltr { fill:#2A2418; } .rh.win .ltr { fill:#FFC64A; }
+  .rh .grf { fill:#101A12; stroke:#1D2B20; stroke-width:.6; } .rh.lit .grf { fill:#2B3F2A; stroke:#4F6B49; }
+  .rh .spot { fill:#FFF3CF; opacity:0; } .rh .spot.w { fill:#FFC765; } .rh.lit .spot { opacity:1; }

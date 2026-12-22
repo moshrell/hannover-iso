@@ -62,6 +62,8 @@ ISO.landmark('heinzvonheidenarena', H => {
     [[x0, 1], [x1, -1]].forEach(([xe, sg]) => { const x2 = xe + sg * 16.5, x3 = xe + sg * 5.5, ya = C0[1] - 20.2, yb = C0[1] + 20.2, yc = C0[1] - 9.2, yd = C0[1] + 9.2;
       d += L([xe, ya], [x2, ya]) + L([x2, ya], [x2, yb]) + L([x2, yb], [xe, yb]) + L([xe, yc], [x3, yc]) + L([x3, yc], [x3, yd]) + L([x3, yd], [xe, yd]); });
     let c = ''; for (let j = 0; j <= 36; j++) { const a = j / 36 * 2 * Math.PI, p = K.P(C0[0] + 9.15 * Math.cos(a), C0[1] + 9.15 * Math.sin(a), Z0 + .5); c += (j ? 'L' : 'M') + p.map(f2).join(' '); }
+    // Flutlicht auf dem Rasen
+    s += `<path class="spot" fill-opacity=".13" d="${K.path(PR.map(p => pz(p, .5)))}Z"/>`;
     return s + `<path class="dt" d="${d}${c}"/>`;
   };
   // Zuschauerränge: unterer Rang, Fassade/Logen, oberer Rang; Sektoren entlang der Strahlen
@@ -128,16 +130,21 @@ ISO.landmark('heinzvonheidenarena', H => {
   } });
   add({ id: 'dach', fp: [0, 0, W, D], above: 'fassade', draw: K => {
     let s = '';
-    const MR = R.map(r => lerp2(r.O, r.I, ZMID));
+    // mittlerer Dachring: geglättet (der OSM-Umriss hat Rücksprünge, die sonst als Zacken im blauen Ring erscheinen)
+    const smO = a => { let q = 0; for (let j = -6; j <= 6; j++) q += rayD(OUT, a + j * .05); return q / 13; };
+    const midP = r => { const d1 = rayD(INN, r.a), d0 = smO(r.a); return r.at(d0 + (d1 - d0) * ZMID); };
+    const MR = R.map(midP);
     const band = (A, za, B, zb, cls) => `<path class="${cls}" fill-rule="evenodd" d="${K.path(A.map(p => pz(p, za)))}Z${K.path(B.map(p => pz(p, zb)).reverse())}Z"/>`;
     s += band(R.map(r => r.O), ZE, MR, ZM, 'pl tp') + band(MR, ZM, R.map(r => r.I), ZI, 'glb tp');
     // Paneelfugen: radial alle 6°, grauer Ring nur außen, blauer Ring über die ganze Breite
     let seams = '';
-    BR.forEach((r, i) => { if (i % 1 === 0) { const m = lerp2(r.O, r.I, ZMID); seams += `M${K.P(r.O[0], r.O[1], Z0 + ZE).map(f2).join(' ')}L${K.P(m[0], m[1], Z0 + ZM).map(f2).join(' ')}L${K.P(r.I[0], r.I[1], Z0 + ZI).map(f2).join(' ')}`; } });
+    BR.forEach((r, i) => { if (i % 1 === 0) { const m = midP(r); seams += `M${K.P(r.O[0], r.O[1], Z0 + ZE).map(f2).join(' ')}L${K.P(m[0], m[1], Z0 + ZM).map(f2).join(' ')}L${K.P(r.I[0], r.I[1], Z0 + ZI).map(f2).join(' ')}`; } });
     s += `<path class="dt" d="${seams}"/>`;
     // Innenkante der Öffnung (von der Spielfeldseite sichtbar)
     for (let i = 0; i < BR.length; i++) { const a = BR[i], b = BR[(i + 1) % BR.length];
       s += faceTo(K, [pz(a.I, ZI), pz(b.I, ZI), pz(b.I, ZI - 1.8), pz(a.I, ZI - 1.8)], 'pl', C0[0] - (a.I[0] + b.I[0]) / 2, C0[1] - (a.I[1] + b.I[1]) / 2); }
+    // Flutlichter am Innenrand des Daches
+    { let g = ''; BR.forEach((r, i) => { if (i % 2) return; const p = K.P(r.I[0], r.I[1], Z0 + ZI - .9); g += `<rect class="wn hi" data-f="4" x="${f2(p[0] - 1.1)}" y="${f2(p[1] - .5)}" width="2.2" height="1"/>`; }); s += wins(g); }
     // Kabelring auf Stäben über dem Dachrand
     let posts = '', ring = '', acc = 0, nxt = 0; const per = [];
     for (let i = 0; i < OUTW.length; i++) { const a = OUTW[i], b = OUTW[(i + 1) % OUTW.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); per.push([a, b, L]); }

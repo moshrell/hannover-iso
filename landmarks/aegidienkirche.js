@@ -45,7 +45,7 @@ ISO.landmark('aegidienkirche', H => {
 
   /* ---------- Boden der Ruine (Schiff + Chor), dunkles Pflaster ---------- */
   const floorPts = [[TX1, YN + T], [51.3, YN + T], [51.3, 8.5], ...CI.slice(1, 5).map(p => p), [51.3, 15.1], [51.3, YS - T], [TX1, YS - T]];
-  const ground = K => `<path class="pave" d="${K.path(floorPts.map(p => [p[0], p[1], Z0 + .05]))}Z"/>`;
+  const ground = K => `<path class="pave" d="${K.path(floorPts.map(p => [p[0], p[1], Z0 + .05]))}Z"/><path class="grf" d="${K.path([[TX1 + 2.4, YN + T + 1.6, Z0 + .08], [50, YN + T + 1.6, Z0 + .08], [50, YS - T - 1.6, Z0 + .08], [TX1 + 2.4, YS - T - 1.6, Z0 + .08]])}Z"/>`;
 
   /* ---------- Nordwand (Innenseite sichtbar), Joche mit Giebeln ---------- */
   add({ id: 'aeN', o: .3, fp: [TX1, YN, XE - 1.1, YN + T], draw: K => {

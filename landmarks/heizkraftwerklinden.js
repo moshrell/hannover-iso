@@ -65,8 +65,8 @@
 
     /* --- Maschinenhaus an der Ihme (22 m, dunkles Flachdach) + Anbau am NW-Ende (Backstein, 11 m) --- */
     add({ id: 'hall', fp: [0, 0, 130.2, TY], draw: K => {
-      const cap = (len, h) => `<path class="dt" opacity=".6" d="M0 ${f2(h * .08)}h${f2(len)}"/>`;
-      let s = K.box(0, 0, Z0, 130.2, TY, 22, 'pl', { E: cap }, false) + `<rect class="sl tp" transform="${K.TOP(0, 0, Z0 + 22)}" width="130.2" height="${TY}"/>`;
+      const cap = (len, h) => { let d = `M0 ${f2(h * .08)}h${f2(len)}M0 ${f2(h * .9)}h${f2(len)}`; for (let u = 1.4; u < len; u += 1.4) d += `M${f2(u)} ${f2(h * .08)}V${f2(h * .9)}`; let w = ''; for (let u = 3; u < len - 4; u += 8.4) w += `<rect class="wn dim" data-f="1" x="${f2(u)}" y="${f2(h * .16)}" width="5.6" height="1.1"/>`; return `<path class="dt" opacity=".45" d="${d}"/>` + (len > 40 ? wins(w) : ''); };
+      let s = K.box(0, 0, Z0, 130.2, TY, 22, 'pl', { E: cap, N: cap, S: cap, W: cap }, false) + `<rect class="sl tp" transform="${K.TOP(0, 0, Z0 + 22)}" width="130.2" height="${TY}"/>`;
       for (let x = 14; x < 124; x += 20) s += K.box(x, 7, Z0 + 22, 3.4, 3.4, .5, 'kc', {});     // runde Oberlichter (flach)
       return s;
     } });

@@ -129,7 +129,6 @@ ISO.landmark('opernhaus', H => {
     const eave = dx => ZC + dx / (CW / 2 + .4) * (ZR - ZC);
     [[CX0 + 1.6, 6], [CX0 + 1.6, 18], [CX1 - 2.5, 6], [CX1 - 2.5, 18]].forEach(([x, y]) => { s += K.box(x, y, eave(1.4) - .3, .9, 1.2, 2.6, 'pl', { S: l => hl(0, l, .3), E: l => hl(0, l, .3), W: l => hl(0, l, .3), N: l => hl(0, l, .3) }); });
     const zl = eave(3.6);
-    s += lathe(K, CX0 + 3.6, YG - 6, [[zl, 1.25], [zl + 1.4, 1.25], [zl + 1.6, 1.45], [zl + 2.3, 1.0], [zl + 2.9, .45], [zl + 3.4, .12]], 'cu fr', 4, [1, 2]);
     // Akrotere: Greifen an den Giebelecken, Figurengruppe (zwei Adler mit Lyra) auf Kupfersockel am First
     const at = (x, y, z, d, cls) => { const p = K.P(x, y, z); return `<path class="${cls}" transform="translate(${f2(p[0])} ${f2(p[1])})" d="${d}"/>`; };
     const griffin = 'M-1 0V-.7L-.7 -1.1-.6 -1.6-.2 -1.3 0 -1.9 .3 -1.5 .2 -1.1 .7 -.9 .9 -.4 1 0Z';
@@ -189,6 +188,8 @@ ISO.landmark('opernhaus', H => {
     const XS0 = CX0 - 3.2, WS = CW + 6.4, XP0 = CX0 - 1.2, WP = CW + 2.4;
     let s = K.box(XS0, YF + .1, Z0, WS, 2.7, .4, 'st') + K.box(XS0 + .3, YF + .1, Z0 + .4, WS - .6, 1.8, .4, 'st') + K.box(XS0 + .6, YF + .1, Z0 + .8, WS - 1.2, .9, .4, 'st');
     s += K.box(XP0, YT, Z0, WP, YF - YT + .1, 1.2, 'st', { S: l => hl(0, l, .35), E: l => hl(0, l, .35), W: l => hl(0, l, .35) });
+    // warmes Licht auf dem Boden und in der Tiefe der Säulenhalle
+    s += `<path class="spot w" fill-opacity=".55" d="${K.path([[XP0, YT, Z0 + 1.25], [XP0 + WP, YT, Z0 + 1.25], [XP0 + WP, YF, Z0 + 1.25], [XP0, YF, Z0 + 1.25]])}Z"/>`;
     // Säulen: sechs vorn vor den Achsen (Ecken gekuppelt), zwei je Seite; hinten stehen sie vor den Pfeilern der Bogenhalle
     const col = (x, y) => lathe(K, x, y, [[Z0 + 1.2, .62], [Z0 + 1.6, .5], [ZP - .6, .44], [ZP - .25, .6], [ZP, .66]], 'st fr', 3, [1, 3]);
     const cols = [];

@@ -142,6 +142,16 @@
       if (pts2.length > 1) s += `<path class="${dc}" d="${K.path(pts2)}"/>`; });
     return s;
   }
+  /* weiche Rundung: Schattenseite eines Drehkörpers in n Stufen (statt einer harten Hell-Dunkel-Kante) */
+  function round(K, cx, cy, prof, n = 7, op = .085) {
+    const v = Math.atan2(K.view[1], K.view[0]); let s = '';
+    for (let j = 1; j <= n; j++) {
+      const a1 = v - Math.PI / 2 + Math.PI * .72 * j / n, pts = [];
+      prof.forEach(([z, r]) => { for (let i = 0; i <= 8; i++) { const a = v - Math.PI / 2 + (a1 - v + Math.PI / 2) * i / 8; pts.push(K.P(cx + r * Math.cos(a), cy + r * Math.sin(a), z)); } });
+      s += `<path fill="#000" opacity="${op}" d="M${hull(pts).map(p => p.map(f2).join(' ')).join('L')}Z"/>`;
+    }
+    return s;
+  }
   const dcOf = mat => mat === 'tl' ? 'dt tl-d' : mat === 'sl' ? 'dt sl-d' : 'dt cu-d';
   function hip(K, x0, y0, x1, y1, ze, zr, mat = 'tl') {
     const w = x1 - x0, d = y1 - y0, alongX = w >= d, h = Math.min(w, d) / 2;
@@ -209,7 +219,7 @@
   /* ---------- Wahrzeichen-Register ----------
      ISO.landmark(name, factory): factory(H) → { mods, lc: [lcx, lcy], z0, s?, ground?(K), label, fact } */
   const LM = {};
-  const H = { C, S, f2, rnd, setSeed, vari, arch, hl, vl, winR, winA, wins, garch, winG, niche, louvre, frieze, groupM, gableD, gable, sgable, clockSVG, star, hull, lathe, hip, saddle, roofPlane };
+  const H = { C, S, f2, rnd, setSeed, vari, arch, hl, vl, winR, winA, wins, garch, winG, niche, louvre, frieze, groupM, gableD, gable, sgable, clockSVG, star, hull, lathe, round, hip, saddle, roofPlane };
   function landmark(name, factory) { LM[name] = factory; }
   function drawLandmark(name, place) {
     const def = LM[name](H);

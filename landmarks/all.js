@@ -48,7 +48,7 @@ ISO.landmark('aegidienkirche', H => {
 
   /* ---------- Boden der Ruine (Schiff + Chor), dunkles Pflaster ---------- */
   const floorPts = [[TX1, YN + T], [51.3, YN + T], [51.3, 8.5], ...CI.slice(1, 5).map(p => p), [51.3, 15.1], [51.3, YS - T], [TX1, YS - T]];
-  const ground = K => `<path class="pave" d="${K.path(floorPts.map(p => [p[0], p[1], Z0 + .05]))}Z"/>`;
+  const ground = K => `<path class="pave" d="${K.path(floorPts.map(p => [p[0], p[1], Z0 + .05]))}Z"/><path class="grf" d="${K.path([[TX1 + 2.4, YN + T + 1.6, Z0 + .08], [50, YN + T + 1.6, Z0 + .08], [50, YS - T - 1.6, Z0 + .08], [TX1 + 2.4, YS - T - 1.6, Z0 + .08]])}Z"/>`;
 
   /* ---------- Nordwand (Innenseite sichtbar), Joche mit Giebeln ---------- */
   add({ id: 'aeN', o: .3, fp: [TX1, YN, XE - 1.1, YN + T], draw: K => {
@@ -208,10 +208,10 @@ ISO.landmark('aegidienkirche', H => {
       // zwei Dachflächenfenster in der SO-Dachfläche (Kader v_06)
       const zr = x => RG_NW - (x - 11) / 11 * (RG_NW - EA);
       [[13.5, 17, 7.5, 12], [13.5, 17, 23, 27.5]].forEach(([x0, x1, y0, y1]) => { s += K.poly([[x0, y0, zr(x0)], [x0, y1, zr(x0)], [x1, y1, zr(x1)], [x1, y0, zr(x1)]], 'gl'); });
-      s += K.wall([0, LY], [22, LY], EA, EA + .01, 'bk', () => groupM('bk', frieze(22, -.4) + sgable(22, RG_NW - EA, 4, 'bk', shade(K, 0, 1), 3, 3)));
+      s += K.wall([0, LY], [22, LY], EA, EA + .01, 'bk', () => groupM('bk', frieze(22, -.4) + sgable(22, (RG_NW - EA) * 1.3, 5, 'bk', shade(K, 0, 1), 4, 3)));
       // Nordostseite (Kader v_01, v_03, v_10): Arkade, zwei Fensterreihen, Treppengiebel
       s += K.wall([22, 0], [0, 0], Z0, EA, 'bk', brick(4.4));
-      s += K.wall([22, 0], [0, 0], EA, EA + .01, 'bk', () => groupM('bk', frieze(22, -.4) + sgable(22, RG_NW - EA, 4, 'bk', shade(K, 0, -1), 3, 3)));
+      s += K.wall([22, 0], [0, 0], EA, EA + .01, 'bk', () => groupM('bk', frieze(22, -.4) + sgable(22, (RG_NW - EA) * 1.3, 5, 'bk', shade(K, 0, -1), 4, 3)));
       // Nordwest-Dachfläche (zur Marktkirche) und Marktfront (Kader v_07–v_09): Arkade, drei Zwerchhäuser bei ≈ 22 %, 52 %, 80 % der Breite
       s += roofPlane(K, [[0, LY, EA], [0, 0, EA], [11, 0, RG_NW], [11, LY, RG_NW]]);
       s += K.wall([0, 0], [0, LY], Z0, EA, 'bk', brick(4.46));
@@ -254,12 +254,12 @@ ISO.landmark('aegidienkirche', H => {
       s += K.wall([XS, LY], [LX, LY], Z0, EA, 'bk', brick(4.1));
       s += K.wall([LX, LY], [LX, 0], Z0, EA, 'bk', brick(4.5));
       s += roofPlane(K, [[LX, LY, EA], [LX, 0, EA], [XR, 0, RG_SO], [XR, LY, RG_SO]]);
-      s += K.wall([XS, LY], [LX, LY], EA, EA + .01, 'bk', () => groupM('bk', frieze(LX - XS, -.4) + sgable(LX - XS, RG_SO - EA + .8, 3, 'bk', shade(K, 0, 1), 2, 3)));
+      s += K.wall([XS, LY], [LX, LY], EA, EA + .01, 'bk', () => groupM('bk', frieze(LX - XS, -.4) + sgable(LX - XS, (RG_SO - EA) * 1.5, 4, 'bk', shade(K, 0, 1), 3, 3)));
       // Nordostseite des Südostbaus (Kader v_01, v_03): Arkade, Fensterreihen, Treppengiebel
       s += K.wall([LX, 0], [XS, 0], Z0, EA, 'bk', brick(4.1));
       s += roofPlane(K, [[XS, 0, EA], [XS, LY, EA], [XR, LY, RG_SO], [XR, 0, RG_SO]]);
-      s += K.wall([LX, 0], [XS, 0], EA, EA + .01, 'bk', () => groupM('bk', frieze(LX - XS, -.4) + sgable(LX - XS, RG_SO - EA + .8, 3, 'bk', shade(K, 0, -1), 2, 3)));
-      s += K.wall([LX, 26.85], [LX, 8.85], EA, EA + .01, 'bk', () => groupM('bk', frieze(18, -.4) + sgable(18, 11, 4, 'bk', shade(K, 1, 0), 3, 3)));
+      s += K.wall([LX, 0], [XS, 0], EA, EA + .01, 'bk', () => groupM('bk', frieze(LX - XS, -.4) + sgable(LX - XS, (RG_SO - EA) * 1.5, 4, 'bk', shade(K, 0, -1), 3, 3)));
+      s += K.wall([LX, 26.85], [LX, 8.85], EA, EA + .01, 'bk', () => groupM('bk', frieze(18, -.4) + sgable(18, 11, 4, 'bk', shade(K, 1, 0), 4, 3)));
       return s;
     } });
 
@@ -281,7 +281,7 @@ ISO.landmark('aegidienkirche', H => {
     const PITCH = 2.3;                                    // Pfeilerabstand
     const HT = 39;                                        // Traufe (Oberkante Gesims) über Gelände: Gesamthöhe 51 m (structurae, archiweb, Aurubis) – Kuppel 12 m = 39 m bis Gesims
     const MX1 = 32.3, MY1 = 14.2, WX0 = 4.9, WX1 = 26.9, WY1 = 23.6;   // Ostriegel (y 0–MY1) / Westvorbau (y MY1–WY1)
-    const DCX = MX1 / 2, DCY = WY1 / 2, DR = 9.0, DH = 12;   // Kuppelmitte, -radius (Ø ≈ 18 m ≈ 0,8 × Breite der Schriftfassade, Nachtfoto) und -höhe (12 m)
+    const DCX = MX1 / 2, DCY = WY1 / 2, DR = 10.1, DH = 12;   // Kuppelmitte, -radius (Ø ≈ 18 m ≈ 0,8 × Breite der Schriftfassade, Nachtfoto) und -höhe (12 m)
 
     /* ---------- Fassade (Wandkoordinaten: u entlang, y von der Oberkante nach unten) ---------- */
     const bays = len => { const a = [], n = Math.max(1, Math.round(len / PITCH)), p = len / n; for (let i = 0; i < n; i++) a.push([i * p, p]); return a; };
@@ -293,37 +293,38 @@ ISO.landmark('aegidienkirche', H => {
         w += `<rect class="wn hi" data-f="4" x="${f2(u + p / 2 - .17)}" y="3.9" width=".34" height="3.6"/>`;                      // Schlitzfenster unter dem Gesims
         for (let r = 0; r < rows; r++) w += winR(u + .6, 9.3 + r * 3.3, p - 1.2, 2.2, Math.min(4, 1 + Math.floor(r / 3)));       // Fensterreihen
         w += winG(u + .55, h - 5, p - 1.1, 4.5, 0, ' off');                                                                      // Arkadengeschoss unten
-        if (i) led += `<rect class="wn hi" data-f="4" x="${f2(u - .05)}" y="1" width=".1" height="${f2(h - 6)}"/>`;               // Leuchtbänder an den Pfeilern (Nachtfoto)
+        if (i) led += `<rect class="neon" x="${f2(u - .09)}" y=".6" width=".18" height="${f2(h - 6)}"/>`;               // Leuchtbänder an den Pfeilern (Nachtfoto)
       });
-      let s = groupM('bk', q) + wins(w + led);
-      if (letters) s += `<g class="wins"><text class="wn hi" data-f="4" x="${f2(len * .12)}" y="3.2" font-size="2.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" textLength="${f2(len * .76)}" lengthAdjust="spacing">ANZEIGER</text></g>`;
+      let s = groupM('kl', q) + wins(w + led);
+      if (letters) s += `<g class="wins"><text class="ltr" x="${f2(len * .1)}" y="3.5" font-size="3.3" font-weight="700" font-family="Arial,Helvetica,sans-serif" textLength="${f2(len * .8)}" lengthAdjust="spacing">ANZEIGER</text></g>`;
       return s;
     };
     // spitze Pfeilerköpfe auf dem Gesims
-    const crown = len => { let s = ''; bays(len).forEach(([u], i) => { if (i) s += `<path class="bk fr" d="M${f2(u - .38)} 0V-1L${f2(u)} -1.9L${f2(u + .38)} -1V0Z"/>`; }); return s; };
+    const crown = len => { let s = ''; bays(len).forEach(([u], i) => { if (i) s += `<path class="kl fr" d="M${f2(u - .38)} 0V-1L${f2(u)} -1.9L${f2(u + .38)} -1V0Z"/>`; }); return s; };
 
     /* ---------- Westvorbau (hinten) und Ostriegel (vorn), beide bis zur Traufe ---------- */
     add({ id: 'azBody', fp: [0, 0, MX1, WY1], draw: K => {
       const f = l => facade(l, HT, false);
-      const west = () => K.box(WX0, MY1, Z0, WX1 - WX0, WY1 - MY1, HT, 'bk', { N: f, E: f, W: f, S: l => facade(l, HT, true) }, true);   // S = Westfassade: Schrift
-      const east = () => K.box(0, 0, Z0, MX1, MY1, HT, 'bk', { N: f, E: f, S: f, W: f }, true);
+      const west = () => K.box(WX0, MY1, Z0, WX1 - WX0, WY1 - MY1, HT, 'kl', { N: f, E: f, W: f, S: l => facade(l, HT, true) }, true);   // S = Westfassade: Schrift
+      const east = () => K.box(0, 0, Z0, MX1, MY1, HT, 'kl', { N: f, E: f, S: f, W: f }, true);
       let s = K.view[1] > 0 ? east() + west() : west() + east();                                                                             // je nach Blickrichtung: was weiter hinten liegt, zuerst
-      s += K.wall([MX1, 0], [MX1, MY1], Z0 + HT, Z0 + HT + .01, 'bk', crown) + K.wall([MX1, MY1], [0, MY1], Z0 + HT, Z0 + HT + .01, 'bk', crown);
+      s += K.wall([MX1, 0], [MX1, MY1], Z0 + HT, Z0 + HT + .01, 'kl', crown) + K.wall([MX1, MY1], [0, MY1], Z0 + HT, Z0 + HT + .01, 'kl', crown);
       return s;
     } });
 
     /* ---------- Kuppel: überhöhte Halbkugel (12 m hoch, Ø ≈ 18 m) mit Rippen, Fugenringen und kleiner Laterne ---------- */
     add({ id: 'azDome', fp: [0, 0, MX1, WY1], above: 'azBody', draw: K => {
-      const zk = Z0 + HT, prof = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push([zk + DH * Math.sin(t * Math.PI / 2), DR * Math.cos(t * Math.PI / 2) + .1]); }
-      let s = lathe(K, DCX, DCY, prof, 'cu', 12, []);
+      const zk = Z0 + HT, prof = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push([zk + DH * Math.sin(t * Math.PI / 2), DR * Math.pow(Math.cos(t * Math.PI / 2), .94) + .1]); }
+      let s = lathe(K, DCX, DCY, [[zk, DR + .7], [zk + .9, DR + .7]], 'kl tp', 0) + lathe(K, DCX, DCY, prof, 'cu', 0, []) + H.round(K, DCX, DCY, prof, 7, .07);
+      { let d = ''; for (let i = 0; i < 28; i++) { const a = Math.PI * 2 * i / 28; if (K.facing(Math.cos(a), Math.sin(a)) > 0) d += K.path(prof.slice(0, 13).map(([z, r]) => [DCX + r * Math.cos(a), DCY + r * Math.sin(a), z])); } s += `<path class="dt cu-d" opacity=".75" d="${d}"/>`; }
       // Fugenringe: sichtbare Hälfte, an Lücken unterbrochen (keine Sehne quer über die Kuppel)
-      [3, 6, 9].forEach(i => {
+      [2, 4, 6, 8, 10].forEach(i => {
         const [z, r] = prof[i]; let seg = [], d = '';
         for (let j = 0; j <= 72; j++) { const a = Math.PI * 2 * j / 72; if (K.facing(Math.cos(a), Math.sin(a)) > .02) seg.push([DCX + r * Math.cos(a), DCY + r * Math.sin(a), z]); else { if (seg.length > 1) d += K.path(seg); seg = []; } }
         if (seg.length > 1) d += K.path(seg);
         s += `<path class="dt cu-d" d="${d}"/>`;
       });
-      s += lathe(K, DCX, DCY, [[zk + DH - .2, 1.5], [zk + DH + .9, 1.3]], 'cu', 0, []);   // Laterne auf dem Scheitel
+      s += lathe(K, DCX, DCY, [[zk + DH - .5, 3], [zk + DH, 3.1], [zk + DH + .9, .2]], 'cu', 6, [1]);   // Laterne auf dem Scheitel
       return s;
     } });
 
@@ -348,11 +349,6 @@ ISO.landmark('aegidienkirche', H => {
     const dk = (K, a) => Math.sin(a) * K.view[0] - Math.cos(a) * K.view[1] < 0;
     const pathOf = pts => 'M' + hull(pts).map(p => p.map(f2).join(' ')).join('L') + 'Z';
     const rAt = z => z < 4.2 ? 5.35 - (5.35 - R - .1) * z / 4.2 : R + .1 - .1 * Math.min(1, (z - 4.2) / 3);   // verbreiterter Sockel, darüber fast zylindrisch
-    // sichtbare Schattenhälfte (nur die Wand): wie fr/sd bei den Kastenwänden
-    const half = (K, prof, cls) => {
-      const pts = []; prof.forEach(([z, r]) => { for (let i = 0; i < 60; i++) { const a = TAU * i / 60; if (vis(K, a) && dk(K, a)) pts.push(K.P(C + r * Math.cos(a), C + r * Math.sin(a), z)); } });
-      return pts.length > 2 ? `<path class="${cls} sd" d="${pathOf(pts)}"/>` : '';
-    };
     // Fläche der sichtbaren Mantelhälfte zwischen zwei Höhen (für Anstrahlung unten / Abdunklung oben, wie wsh/wsl bei K.wall)
     const band = (K, z0, z1) => {
       const pts = []; for (let i = 0; i < 60; i++) { const a = TAU * i / 60; if (vis(K, a)) [z0, z1].forEach(z => pts.push(K.P(C + rAt(z) * Math.cos(a), C + rAt(z) * Math.sin(a), Z0 + z))); }
@@ -364,11 +360,10 @@ ISO.landmark('aegidienkirche', H => {
 
     M.push({ id: 'bt', fp: [0, 0, 10, 10], draw: K => {
       const wall = [[Z0, 5.35], [Z0 + 4.2, R + .1], [Z0 + ZW, R - .05]];
-      let s = lathe(K, C, C, wall, 'rs fr', 0) + half(K, wall, 'rs');
+      let s = lathe(K, C, C, wall, 'rs fr', 0) + H.round(K, C, C, wall);
       // Licht am Abend: Anstrahlung des Sockels, Abdunklung nach oben (Klassen wsl/wsh, Deckkraft kommt aus dem CSS)
-      const lo = band(K, 0, 5.2), lo2 = band(K, 0, 2.4), hi = band(K, 11, ZW), hi2 = band(K, 15.2, ZW);
-      [hi, hi2].forEach(d => { if (d) s += `<path class="wsh" fill="#000" opacity="0" d="${d}"/>`; });
-      [lo, lo2].forEach(d => { if (d) s += `<path class="wsl" fill="#FFCF73" opacity="0" d="${d}"/>`; });
+      for (let i = 0; i < 9; i++) { const u = band(K, 0, 1 + i * 1.1), o = band(K, 7 + i * 1.3, ZW);
+        if (u) s += `<path class="wsl" fill="#FFCF73" fill-opacity=".32" opacity="0" d="${u}"/>`; if (o) s += `<path class="wsh" fill="#000" fill-opacity=".4" opacity="0" d="${o}"/>`; }
 
       // Bruchsteinmauerwerk: unregelmäßige Lagen mit Lücken und kurzen Stoßfugen (ein Pfad, damit die Karte leicht bleibt)
       setSeed(11);
@@ -1298,7 +1293,7 @@ ISO.landmark('gartenkirche', H => {
    Fotos: ref/hauptbahnhof/ (Wikimedia Commons, Quellen in quellen.txt). Zeichnung nach den Fotos, nichts kopiert; ohne Logos (DB, Läden).
    Empfangsgebäude 1876–1879 (Hubert Stier), gelber Backstein mit Sandsteingliederung: Mittelbau mit zwei Eckrisaliten (Uhren), drei großen Bogenfenstern
    mit Archivolten und Medaillons, darüber drei Arkadengruppen zu je fünf Bögen, Rundbogenfries und durchbrochene Brüstung; unten Sockel aus Naturstein
-   mit drei Portalen unter Glasvordächern. Niedrige Seitenflügel (oben Bogenfenster in Dreiergruppen, unten Ladenfront), flache Metalldächer.
+   mit drei Portalen unter Glasvordächern. Niedrige Seitenflügel (oben Bogenfenster in Dreiergruppen, unten Ladenfront), an beiden Enden dreigeschossige Eckpavillons (OSM: Gesamtlänge 168 m), Walmdächer aus Metall.
    Davor das Reiterstandbild Ernst Augusts (Albert Wolff, 1861): Pferd blickt zur Stadt (+y), Schwanz zum Bahnhof. */
 ISO.landmark('hauptbahnhof', H => {
   const { f2, hl, vl, winR, winA, wins, hip, roofPlane } = H;
@@ -1319,13 +1314,16 @@ ISO.landmark('hauptbahnhof', H => {
     d += `M${f2(u - gw * .45)} ${f2(spring)}A${f2(gw * .45)} ${f2(gw * .45)} 0 0 1 ${f2(u + gw * .45)} ${f2(spring)}`;
     return s + `<path class="mul" d="${d}"/>`;
   };
-  // Bahnsteighallen hinter dem Empfangsgebäude
-  add({ id: 'hbHalls', o: .6, fp: [0, -54, 140, -2], draw: K => {
+  // Bahnsteigdächer hinter dem Empfangsgebäude (Google Earth, Blick 331° und 46°): sechs lange, flache Dächer, in der Mitte helle Glasfelder
+  add({ id: 'hbHalls', o: .6, fp: [0, -84, 168, -8], draw: K => {
     let s = '';
-    for (let i = 0; i < 3; i++) { const y0 = -54 + i * 17, y1 = y0 + 15;
-      s += roofPlane(K, [[0, y1, Z0 + 9], [140, y1, Z0 + 9], [140, (y0 + y1) / 2, Z0 + 13], [0, (y0 + y1) / 2, Z0 + 13]], 'sl', 3);
-      s += roofPlane(K, [[140, y0, Z0 + 9], [0, y0, Z0 + 9], [0, (y0 + y1) / 2, Z0 + 13], [140, (y0 + y1) / 2, Z0 + 13]], 'sl', 3);
-      s += K.wall([140, y1], [140, y0], Z0 + 9, Z0 + 9.01, 'gb', len => `<path class="gb sd" d="M0 0L${f2(len / 2)} -4L${f2(len)} 0Z"/>`); }
+    for (let i = 0; i < 6; i++) { const y0 = -83 + i * 12.6, y1 = y0 + 9.6, ym = (y0 + y1) / 2, a = i % 2 ? 0 : 6, e = 168 - (i % 3) * 4, zr = Z0 + 9.6, ze = Z0 + 8.4;
+      s += K.wall([e, y1], [e, y0], Z0 + 7.4, ze, 'sl') + K.wall([a, y1], [e, y1], Z0 + 7.4, ze, 'sl', len => { let w = ''; for (let u = 3; u < len - 2; u += 7) w += `<rect class="wn" data-f="0" x="${f2(u)}" y=".35" width="4.2" height=".4"/>`; return wins(w); });
+      s += roofPlane(K, [[a, y1, ze], [e, y1, ze], [e, ym, zr], [a, ym, zr]], 'sl', 6) + roofPlane(K, [[e, y0, ze], [a, y0, ze], [a, ym, zr], [e, ym, zr]], 'sl', 6);
+      s += K.wall([e, y1], [e, y0], ze, ze + .01, 'sl', len => `<path class="sl sd" d="M0 0L${f2(len / 2)} -1.2L${f2(len)} 0Z"/>`);
+      if (K.facing(0, 0, 1) > 0) { const g0 = 62 - i * 2, g1 = 106 - i * 2, k = .12, q = (x, t, sg) => { const yy = sg > 0 ? y1 + (ym - y1) * t : y0 + (ym - y0) * t; return [x, yy, ze + (zr - ze) * t + .15]; };
+        [-1, 1].forEach(sg => { s += K.poly([q(g0, k, sg), q(g1, k, sg), q(g1, 1 - k, sg), q(g0, 1 - k, sg)], 'gl'); let d = ''; for (let x = g0 + 4; x < g1; x += 4) d += K.path([q(x, k, sg), q(x, 1 - k, sg)]); s += `<path class="gz" d="${d}"/>`; }); }
+    }
     return s;
   } });
   // Seitenflügel (13 m): oben Bogenfenster in Dreiergruppen mit Säulchen, unten verglaste Ladenfront unter dem Vordach
@@ -1340,10 +1338,31 @@ ISO.landmark('hauptbahnhof', H => {
     for (let u = 1; u < len - 3; u += 4) w += `<rect class="wn dim" data-f="0" x="${f2(u + .4)}" y="9" width="3.2" height="${f2(h - 9.8)}"/>`;
     return q + wins(w);
   };
-  add({ id: 'hbWW', o: .3, fp: [0, 0, 42, 26], draw: K => K.box(0, 0, Z0, 42, 26, 13, 'gb', { S: wingF, W: wingF }) + K.box(-.3, -.3, Z0 + 13, 42.6, 26.6, .7, 'st') + hip(K, 0, 0, 42, 26, Z0 + 13.7, Z0 + 16.3, 'sl') });
-  add({ id: 'hbWE', o: .3, fp: [98, 0, 140, 26], draw: K => K.box(98, 0, Z0, 42, 26, 13, 'gb', { S: wingF, E: wingF }) + K.box(97.7, -.3, Z0 + 13, 42.6, 26.6, .7, 'st') + hip(K, 98, 0, 140, 26, Z0 + 13.7, Z0 + 16.3, 'sl') });
+  const wing = (id, x0, w) => add({ id, o: .3, fp: [x0, 1.5, x0 + w, 26], draw: K => K.box(x0, 1.5, Z0, w, 24.5, 13, 'gb', { S: wingF, N: wingF }) + K.box(x0, 1.2, Z0 + 13, w, 25.1, .7, 'st') + hip(K, x0 - 9, 1.5, x0 + w + 9, 26, Z0 + 13.7, Z0 + 17.4, 'sl') });
+  wing('hbWW', 19, 39); wing('hbWE', 116, 33);
+  // Eckpavillons (drei Geschosse): große Bogenfenster unten, Rundbogenpaare, oben Arkadenreihe, Eckquader, Fries, Brüstung mit Aufsätzen, Walmdach
+  const pavF = (len, h) => {
+    let q = band(len, [6.4, 13.4]) + hl(0, len, 2.1) + hl(0, len, 7.1) + hl(0, len, 7.5) + hl(0, len, 13.9) + hl(0, len, h - 1.6) + arcs(.3, len - .3, .3, .95, .4) + arcs(.4, len - .4, 2.4, 1.3, .48), w = '';
+    q += `<rect class="st fr" x="0" y="0" width=".7" height="${f2(h)}"/><rect class="st fr" x="${f2(len - .7)}" y="0" width=".7" height="${f2(h)}"/>` + vl(1.6, 2.1, h) + vl(len - 1.6, 2.1, h);
+    const n = Math.max(3, Math.round((len - 4) / 5)), st = (len - 4) / n;
+    for (let i = 0; i < n; i++) { const u = 2 + st * (i + .5);
+      for (let j = -1; j < 2; j++) w += winA(u + j * 1.35 - .5, 3.6, 1, 2.6, 3);
+      w += winA(u - 1.5, 8.6, 1.25, 3.8, 2) + winA(u + .25, 8.6, 1.25, 3.8, 2);
+      w += winA(u - 1.25, h - 7.2, 2.5, 5.4, 1); q += `<path class="dt" d="M${f2(u - 1.75)} ${f2(h - 1.8)}V${f2(h - 5.9)}A1.75 1.75 0 0 1 ${f2(u + 1.75)} ${f2(h - 5.9)}V${f2(h - 1.8)}"/>`; }
+    return q + wins(w);
+  };
+  const pav = (id, x0) => add({ id, o: .35, fp: [x0, -1, x0 + 19, 28.5], draw: K => {
+    const H0 = 22.4; let s = K.box(x0, -1, Z0, 19, 29.5, H0, 'gb', { S: pavF, E: pavF, W: pavF, N: pavF }) + K.box(x0 - .4, -1.4, Z0 + H0, 19.8, 30.3, .8, 'st');
+    s += hip(K, x0 + .6, -.4, x0 + 18.4, 27.9, Z0 + H0 + .8, Z0 + H0 + 6, 'sl');
+    [[x0 - .2, -1.2], [x0 + 17.8, -1.2], [x0 - .2, 27.3], [x0 + 17.8, 27.3]].forEach(([x, y]) => { s += K.box(x, y, Z0 + H0 + .8, 1.4, 1.4, 1.5, 'st'); });
+    return s;
+  } });
+  pav('hbPW', 0); pav('hbPE', 149);
+  // Portikus mit zwei Bögen vor dem südöstlichen Eckpavillon
+  add({ id: 'hbPorch', o: .15, fp: [153, 28.5, 164, 33.5], parent: 'hbPE', side: 'S', draw: K => { const ar = n => (len, h) => { let w = ''; const st = len / n; for (let i = 0; i < n; i++) w += winA(st * (i + .5) - 1.5, 1.5, 3, h - 1.6, 0, ' dim'); return hl(0, len, .5) + hl(0, len, .9) + wins(w); };
+    return K.box(153, 28.5, Z0, 11, 5, 8, 'gb', { S: ar(2), E: ar(1), W: ar(1) }) + K.box(152.7, 28.5, Z0 + 8, 11.6, 5.3, .5, 'st'); } });
   // Mittelbau: Natursteinsockel (4,4 m) + Backsteingeschosse bis 30 m über Gelände, flaches Dach
-  add({ id: 'hbCenter', o: .4, fp: [42, -4, 98, 30], draw: K => {
+  add({ id: 'hbCenter', o: .4, fp: [58, -4, 116, 30], draw: K => {
     const AC = [13.4, 28, 42.6], GW = 3.9, BOT = 25.2, APEX = 14.6, SPR = APEX + GW;   // Wandkoordinaten: v nach unten ab Oberkante (z = 30)
     const plinth = (len, h) => {
       let q = hl(0, len, 1.1) + hl(0, len, 2.2) + hl(0, len, 3.3), w = '';
@@ -1373,27 +1392,27 @@ ISO.landmark('hauptbahnhof', H => {
       return q + wins(w) + H.clockSVG(3.5, 7.4, 1.35) + H.clockSVG(len - 3.5, 7.4, 1.35);
     };
     const side = (len, h) => band(len, [5.5, 6.1]) + hl(0, len, 1.9) + arcs(0, len, .2, .9, .4) + wins([0, 1, 2, 3, 4, 5, 6].map(i => winA(4 + i * (len - 8) / 6 - .7, 6.5, 1.4, 5.5, 1)).join(''));
-    let s = K.box(42, -4, Z0, 56, 34, 4.4, 'rs', { S: plinth }, false);
-    s += K.box(42, -4, Z0 + 4.4, 56, 34, 25.6, 'gb', { S: front, E: side, W: side });
-    s += K.box(41.6, -4.4, Z0 + 30, 56.8, 34.8, .8, 'st');                                    // Kranzgesims
+    let s = K.box(59, -4, Z0, 56, 34, 4.4, 'rs', { S: plinth }, false);
+    s += K.box(59, -4, Z0 + 4.4, 56, 34, 25.6, 'gb', { S: front, E: side, W: side });
+    s += K.box(58.6, -4.4, Z0 + 30, 56.8, 34.8, .8, 'st');                                    // Kranzgesims
     // Akroterien (Greifen) auf den Eckrisaliten
-    [[42.2, 28.2], [96.2, 28.2], [42.2, -3.4], [96.2, -3.4]].forEach(([x, y]) => { s += K.box(x, y, Z0 + 30.8, 1.6, 1.2, 1.4, 'st') + K.box(x + .3, y + .2, Z0 + 32.2, 1.0, .8, .9, 'st'); });
-    return s + hip(K, 42, -4, 98, 30, Z0 + 30.8, Z0 + 33.4, 'sl');
+    [[59.2, 28.2], [66, 28.2], [106.4, 28.2], [113.2, 28.2], [59.2, -3.4], [113.2, -3.4]].forEach(([x, y]) => { s += K.box(x, y, Z0 + 30.8, 1.6, 1.2, 1.4, 'st') + K.box(x + .3, y + .2, Z0 + 32.2, 1.0, .8, .9, 'st'); });
+    return s + hip(K, 60, -3, 114, 29, Z0 + 30.8, Z0 + 38.4, 'sl');
   } });
   // Vordächer aus grünem Glas: durchgehend vor dem Mittelbau (über den Portalen) und über den Ladenfronten der Flügel
-  add({ id: 'hbCanopy', o: .1, fp: [0, 26, 140, 34], parent: 'hbCenter', side: 'S', draw: K =>
-    K.box(0, 26, Z0 + 5.6, 42, 3.6, .5, 'gl') + K.box(98, 26, Z0 + 5.6, 42, 3.6, .5, 'gl') + K.box(44, 30, Z0 + 4.4, 52, 3.6, .5, 'gl') });
+  add({ id: 'hbCanopy', o: .1, fp: [19, 26, 149, 34], parent: 'hbCenter', side: 'S', draw: K =>
+    K.box(19, 26, Z0 + 5.6, 39, 3.6, .5, 'gl') + K.box(116, 26, Z0 + 5.6, 33, 3.6, .5, 'gl') + K.box(61, 30, Z0 + 4.4, 52, 3.6, .5, 'gl') });
   // Ernst-August-Denkmal: Natursteinsockel (Fuß, Sockelkörper, Gesims, Inschriftfeld „Dem Landesvater sein treues Volk“, Platte) und Reiterfigur als Schattenriss nach dem Foto
-  add({ id: 'hbStatue', o: .8, fp: [66, 52, 74, 61.5], obj: false, draw: K => {
+  add({ id: 'hbStatue', o: .8, fp: [83, 52, 91, 61.5], obj: false, draw: K => {
     const lines = (len, h) => `<path class="dt" d="M${f2(len * .2)} ${f2(h * .32)}H${f2(len * .8)}M${f2(len * .4)} ${f2(h * .52)}H${f2(len * .6)}M${f2(len * .27)} ${f2(h * .72)}H${f2(len * .73)}"/>`
       + `<rect class="dt" x="${f2(len * .1)}" y="${f2(h * .12)}" width="${f2(len * .8)}" height="${f2(h * .76)}"/>`;
     const panel = (len, h) => `<rect class="dt" x="${f2(len * .2)}" y="${f2(h * .2)}" width="${f2(len * .6)}" height="${f2(h * .6)}"/><circle class="dt" cx="${f2(len / 2)}" cy="${f2(h / 2)}" r="${f2(Math.min(len, h) * .22)}"/>`;
-    let s = K.box(66, 52.4, Z0, 5.2, 8.8, .5, 'rs')                                          // Fuß
-      + K.box(66.4, 52.8, Z0 + .5, 4.4, 8.0, 2.6, 'rs', { E: (l, h) => hl(0, l, h * .5), S: (l, h) => hl(0, l, h * .5) })
-      + K.box(66.2, 52.6, Z0 + 3.1, 4.8, 8.4, .6, 'rs')                                      // Gesims
-      + K.box(66.6, 53.0, Z0 + 3.7, 4.0, 7.6, 2.8, 'rs', { E: lines, S: panel })             // Sockelkörper mit Inschrift (Ostseite = lange Seite zum Betrachter)
-      + K.box(66.2, 52.6, Z0 + 6.5, 4.8, 8.4, .7, 'rs')                                      // Kranz
-      + K.box(66.5, 52.9, Z0 + 7.2, 4.2, 7.8, .4, 'st');                                     // Deckplatte
+    let s = K.box(83, 52.4, Z0, 5.2, 8.8, .5, 'rs')                                          // Fuß
+      + K.box(83.4, 52.8, Z0 + .5, 4.4, 8.0, 2.6, 'rs', { E: (l, h) => hl(0, l, h * .5), S: (l, h) => hl(0, l, h * .5) })
+      + K.box(83.2, 52.6, Z0 + 3.1, 4.8, 8.4, .6, 'rs')                                      // Gesims
+      + K.box(83.6, 53.0, Z0 + 3.7, 4.0, 7.6, 2.8, 'rs', { E: lines, S: panel })             // Sockelkörper mit Inschrift (Ostseite = lange Seite zum Betrachter)
+      + K.box(83.2, 52.6, Z0 + 6.5, 4.8, 8.4, .7, 'rs')                                      // Kranz
+      + K.box(83.5, 52.9, Z0 + 7.2, 4.2, 7.8, .4, 'st');                                     // Deckplatte
     const Zt = Z0 + 7.6, k = .0112, T = ([x, y]) => [(x - 462) * k, (y - 803) * k];
     // Schattenriss (Foto-Umriss, Pixel → Meter): Pferd im Schritt, linkes Vorderbein gehoben, Reiter in Husarenuniform mit Tschako und Federbusch, Schweif nach hinten
     const OUT = [[462,437],[470,424],[486,382],[495,332],[498,306],[508,298],[520,308],[536,300],[560,291],[590,286],[608,298],[632,312],[652,322],[674,332],[686,352],
@@ -1409,11 +1428,11 @@ ISO.landmark('hauptbahnhof', H => {
     const pt = ([x, y]) => T([x, y]).map(f2).join(' ');
     const dPath = d => d.replace(/([MLQ])([^MLQ]+)/g, (m, c, r) => { const n = r.trim().split(/[ ,]+/).map(Number), o = []; for (let i = 0; i < n.length; i += 2) o.push(pt([n[i], n[i + 1]])); return c + o.join(' '); });
     const fig = (x, cls, extra) => K.facing(1, 0) > 0 ? K.g(K.plane([x, 60.6, Zt], [0, -1, 0], [0, 0, -1]), `<path class="${cls}" d="M${OUT.map(pt).join('L')}Z"/>${extra || ''}`) : '';
-    s += fig(68.25, 'iron sd');                                                              // Rückseite der Figur (Tiefe)
-    s += fig(68.6, 'brz', `<path class="gz" d="${DET.map(dPath).join('')}"/>`);
+    s += fig(85.25, 'iron sd');                                                              // Rückseite der Figur (Tiefe)
+    s += fig(85.6, 'brz', `<path class="gz" d="${DET.map(dPath).join('')}"/>`);
     return s;
   } });
-  return { mods: M, lc: [70, 13], z0: 0, top: [70, 13, 39], label: 'Hauptbahnhof', h: 39, len: 140 };
+  return { mods: M, lc: [84, 13], z0: 0, top: [87, 13, 40], label: 'Hauptbahnhof', pin: [87, 13, 44], h: 39, len: 168 };
 });
 
 
@@ -1680,6 +1699,8 @@ ISO.landmark('heinzvonheidenarena', H => {
     [[x0, 1], [x1, -1]].forEach(([xe, sg]) => { const x2 = xe + sg * 16.5, x3 = xe + sg * 5.5, ya = C0[1] - 20.2, yb = C0[1] + 20.2, yc = C0[1] - 9.2, yd = C0[1] + 9.2;
       d += L([xe, ya], [x2, ya]) + L([x2, ya], [x2, yb]) + L([x2, yb], [xe, yb]) + L([xe, yc], [x3, yc]) + L([x3, yc], [x3, yd]) + L([x3, yd], [xe, yd]); });
     let c = ''; for (let j = 0; j <= 36; j++) { const a = j / 36 * 2 * Math.PI, p = K.P(C0[0] + 9.15 * Math.cos(a), C0[1] + 9.15 * Math.sin(a), Z0 + .5); c += (j ? 'L' : 'M') + p.map(f2).join(' '); }
+    // Flutlicht auf dem Rasen
+    s += `<path class="spot" fill-opacity=".13" d="${K.path(PR.map(p => pz(p, .5)))}Z"/>`;
     return s + `<path class="dt" d="${d}${c}"/>`;
   };
   // Zuschauerränge: unterer Rang, Fassade/Logen, oberer Rang; Sektoren entlang der Strahlen
@@ -1746,16 +1767,21 @@ ISO.landmark('heinzvonheidenarena', H => {
   } });
   add({ id: 'dach', fp: [0, 0, W, D], above: 'fassade', draw: K => {
     let s = '';
-    const MR = R.map(r => lerp2(r.O, r.I, ZMID));
+    // mittlerer Dachring: geglättet (der OSM-Umriss hat Rücksprünge, die sonst als Zacken im blauen Ring erscheinen)
+    const smO = a => { let q = 0; for (let j = -6; j <= 6; j++) q += rayD(OUT, a + j * .05); return q / 13; };
+    const midP = r => { const d1 = rayD(INN, r.a), d0 = smO(r.a); return r.at(d0 + (d1 - d0) * ZMID); };
+    const MR = R.map(midP);
     const band = (A, za, B, zb, cls) => `<path class="${cls}" fill-rule="evenodd" d="${K.path(A.map(p => pz(p, za)))}Z${K.path(B.map(p => pz(p, zb)).reverse())}Z"/>`;
     s += band(R.map(r => r.O), ZE, MR, ZM, 'pl tp') + band(MR, ZM, R.map(r => r.I), ZI, 'glb tp');
     // Paneelfugen: radial alle 6°, grauer Ring nur außen, blauer Ring über die ganze Breite
     let seams = '';
-    BR.forEach((r, i) => { if (i % 1 === 0) { const m = lerp2(r.O, r.I, ZMID); seams += `M${K.P(r.O[0], r.O[1], Z0 + ZE).map(f2).join(' ')}L${K.P(m[0], m[1], Z0 + ZM).map(f2).join(' ')}L${K.P(r.I[0], r.I[1], Z0 + ZI).map(f2).join(' ')}`; } });
+    BR.forEach((r, i) => { if (i % 1 === 0) { const m = midP(r); seams += `M${K.P(r.O[0], r.O[1], Z0 + ZE).map(f2).join(' ')}L${K.P(m[0], m[1], Z0 + ZM).map(f2).join(' ')}L${K.P(r.I[0], r.I[1], Z0 + ZI).map(f2).join(' ')}`; } });
     s += `<path class="dt" d="${seams}"/>`;
     // Innenkante der Öffnung (von der Spielfeldseite sichtbar)
     for (let i = 0; i < BR.length; i++) { const a = BR[i], b = BR[(i + 1) % BR.length];
       s += faceTo(K, [pz(a.I, ZI), pz(b.I, ZI), pz(b.I, ZI - 1.8), pz(a.I, ZI - 1.8)], 'pl', C0[0] - (a.I[0] + b.I[0]) / 2, C0[1] - (a.I[1] + b.I[1]) / 2); }
+    // Flutlichter am Innenrand des Daches
+    { let g = ''; BR.forEach((r, i) => { if (i % 2) return; const p = K.P(r.I[0], r.I[1], Z0 + ZI - .9); g += `<rect class="wn hi" data-f="4" x="${f2(p[0] - 1.1)}" y="${f2(p[1] - .5)}" width="2.2" height="1"/>`; }); s += wins(g); }
     // Kabelring auf Stäben über dem Dachrand
     let posts = '', ring = '', acc = 0, nxt = 0; const per = [];
     for (let i = 0; i < OUTW.length; i++) { const a = OUTW[i], b = OUTW[(i + 1) % OUTW.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); per.push([a, b, L]); }
@@ -1836,8 +1862,8 @@ ISO.landmark('heinzvonheidenarena', H => {
 
     /* --- Maschinenhaus an der Ihme (22 m, dunkles Flachdach) + Anbau am NW-Ende (Backstein, 11 m) --- */
     add({ id: 'hall', fp: [0, 0, 130.2, TY], draw: K => {
-      const cap = (len, h) => `<path class="dt" opacity=".6" d="M0 ${f2(h * .08)}h${f2(len)}"/>`;
-      let s = K.box(0, 0, Z0, 130.2, TY, 22, 'pl', { E: cap }, false) + `<rect class="sl tp" transform="${K.TOP(0, 0, Z0 + 22)}" width="130.2" height="${TY}"/>`;
+      const cap = (len, h) => { let d = `M0 ${f2(h * .08)}h${f2(len)}M0 ${f2(h * .9)}h${f2(len)}`; for (let u = 1.4; u < len; u += 1.4) d += `M${f2(u)} ${f2(h * .08)}V${f2(h * .9)}`; let w = ''; for (let u = 3; u < len - 4; u += 8.4) w += `<rect class="wn dim" data-f="1" x="${f2(u)}" y="${f2(h * .16)}" width="5.6" height="1.1"/>`; return `<path class="dt" opacity=".45" d="${d}"/>` + (len > 40 ? wins(w) : ''); };
+      let s = K.box(0, 0, Z0, 130.2, TY, 22, 'pl', { E: cap, N: cap, S: cap, W: cap }, false) + `<rect class="sl tp" transform="${K.TOP(0, 0, Z0 + 22)}" width="130.2" height="${TY}"/>`;
       for (let x = 14; x < 124; x += 20) s += K.box(x, 7, Z0 + 22, 3.4, 3.4, .5, 'kc', {});     // runde Oberlichter (flach)
       return s;
     } });
@@ -2567,7 +2593,11 @@ ISO.landmark('kroepcke', H => {
       for (let i = 0; i < 4; i++) { const ci = [...c[i], TZ], mA = [...m[(i + 3) % 4], TZ + GH], mB = [...m[i], TZ + GH]; faces.push([ci, mA, O], [ci, O, mB]); }
       faces.map(f => ({ f, d: f.reduce((a, p) => a + K.depth(p[0], p[1]), 0) })).sort((a, b) => a.d - b.d).forEach(({ f }) => { s += K.face(f, 'cu'); });
       // schlanker Kupfer-Spitzhelm (achteckig durch Rippen), Spitze ≈ 97,7 m über dem Gelände
-      s += lathe(K, CX, CY, [[TZ + GH - 1.5, 3.4], [TZ + GH + 4, 2.8], [TZ + GH + 12, 1.7], [TZ + GH + 21, .8], [98.6, .12]], 'cu', 4, [0]);
+      const zq = TZ + GH;
+      s += lathe(K, CX, CY, [[zq - 2, 4.6], [zq + .6, 3.1]], 'cu', 4, [1]);                                  // Fuß des Dachreiters
+      s += lathe(K, CX, CY, [[zq + .6, 2.5], [zq + 5.2, 2.5]], 'cu', 4, [1]);                                // offene Laterne mit Schallöffnungen
+      { const v = Math.atan2(K.view[1], K.view[0]); let w = ''; for (let i = -2; i <= 2; i++) { const a = v + i * .62, q = (aa, z) => K.P(CX + 2.55 * Math.cos(aa), CY + 2.55 * Math.sin(aa), z), p = [q(a - .19, zq + 1.3), q(a - .19, zq + 4.2), q(a, zq + 4.9), q(a + .19, zq + 4.2), q(a + .19, zq + 1.3)]; w += `<path class="wn hi" data-f="5" d="M${p.map(e => e.map(f2).join(' ')).join('L')}Z"/>`; } s += wins(w); }
+      s += lathe(K, CX, CY, [[zq + 5.2, 3.3], [zq + 6, 3.1], [zq + 8.4, 2.2], [zq + 14, 1.35], [98.6, .12]], 'cu', 4, [1]);
       return s + `<path class="dt cu-d" d="${K.path([[CX, CY, 98.4], [CX, CY, 100.4]])}"/><path class="dt cu-d" d="${K.path([[CX - .5, CY, 99.6], [CX + .5, CY, 99.6]])}"/>`;
     } });
 
@@ -3482,7 +3512,6 @@ ISO.landmark('opernhaus', H => {
     const eave = dx => ZC + dx / (CW / 2 + .4) * (ZR - ZC);
     [[CX0 + 1.6, 6], [CX0 + 1.6, 18], [CX1 - 2.5, 6], [CX1 - 2.5, 18]].forEach(([x, y]) => { s += K.box(x, y, eave(1.4) - .3, .9, 1.2, 2.6, 'pl', { S: l => hl(0, l, .3), E: l => hl(0, l, .3), W: l => hl(0, l, .3), N: l => hl(0, l, .3) }); });
     const zl = eave(3.6);
-    s += lathe(K, CX0 + 3.6, YG - 6, [[zl, 1.25], [zl + 1.4, 1.25], [zl + 1.6, 1.45], [zl + 2.3, 1.0], [zl + 2.9, .45], [zl + 3.4, .12]], 'cu fr', 4, [1, 2]);
     // Akrotere: Greifen an den Giebelecken, Figurengruppe (zwei Adler mit Lyra) auf Kupfersockel am First
     const at = (x, y, z, d, cls) => { const p = K.P(x, y, z); return `<path class="${cls}" transform="translate(${f2(p[0])} ${f2(p[1])})" d="${d}"/>`; };
     const griffin = 'M-1 0V-.7L-.7 -1.1-.6 -1.6-.2 -1.3 0 -1.9 .3 -1.5 .2 -1.1 .7 -.9 .9 -.4 1 0Z';
@@ -3542,6 +3571,8 @@ ISO.landmark('opernhaus', H => {
     const XS0 = CX0 - 3.2, WS = CW + 6.4, XP0 = CX0 - 1.2, WP = CW + 2.4;
     let s = K.box(XS0, YF + .1, Z0, WS, 2.7, .4, 'st') + K.box(XS0 + .3, YF + .1, Z0 + .4, WS - .6, 1.8, .4, 'st') + K.box(XS0 + .6, YF + .1, Z0 + .8, WS - 1.2, .9, .4, 'st');
     s += K.box(XP0, YT, Z0, WP, YF - YT + .1, 1.2, 'st', { S: l => hl(0, l, .35), E: l => hl(0, l, .35), W: l => hl(0, l, .35) });
+    // warmes Licht auf dem Boden und in der Tiefe der Säulenhalle
+    s += `<path class="spot" fill="#FFCF73" fill-opacity=".42" d="${K.path([[XP0, YT, Z0 + 1.25], [XP0 + WP, YT, Z0 + 1.25], [XP0 + WP, YF, Z0 + 1.25], [XP0, YF, Z0 + 1.25]])}Z"/>`;
     // Säulen: sechs vorn vor den Achsen (Ecken gekuppelt), zwei je Seite; hinten stehen sie vor den Pfeilern der Bogenhalle
     const col = (x, y) => lathe(K, x, y, [[Z0 + 1.2, .62], [Z0 + 1.6, .5], [ZP - .6, .44], [ZP - .25, .6], [ZP, .66]], 'st fr', 3, [1, 3]);
     const cols = [];
@@ -3578,7 +3609,7 @@ ISO.landmark('opernhaus', H => {
 /* Telemax (Fernmeldeturm Hannover-Buchholz, 1992, 282 m) – Modul. Lokal: x Ost, y Süd, z Höhe, Gelände z = 1 (Z0).
    Quadratischer, leicht verjüngter weißer Betonschaft (Mitte bei 22/22), unten pyramidenförmiger grauer Sockel; bei ≈ 105–128 m
    unter der untersten Plattform ein 20-m-Würfel (Betriebskabine, außermittig nach Osten, dunkle Paneele); darüber 7 gestapelte quadratische Plattformen
-   (unten ≈ 32 m breit, oben ≈ 22 m) mit weißen Technikräumen und Untersicht; weißer Kopf mit Öffnungen, oben ein rotbrauner GRP-Zylinder (30 m) mit Stahlspitze.
+   (unten ≈ 32 m breit, oben ≈ 22 m) mit weißen Technikräumen und Untersicht; weißer Kopf mit Öffnungen, oben der rot-weiß gebänderte Antennenmast.
    Plattformzahl und Kabine nach Kadern v_03/v_05 und de.wikipedia (sieben Plattformen, 20-m-Kabine asymmetrisch). Maße geschätzt (siehe README). */
 (() => {
   const Z0 = 1, C0 = 22;
@@ -3606,22 +3637,23 @@ ISO.landmark('opernhaus', H => {
       for (let i = 0; i < segs; i++) { const z = zs + i * dz, hw = 5.2 - (z - zs) * .0095; s += box(K, hw, z, dz + .05, 'pl', all4(seam)); }
       // Betriebskabine: 20-m-Würfel, hängt außermittig (nach Osten) unter der untersten Plattform (Kadr v_03, v_05)
       s += K.box(C0 - 6, C0 - 10, Z0 + 118, 20, 20, 20, 'sl', all4(cabinPanels));
-      // 7 Plattformen: je weißer Technikraum, Untersicht, Platte
-      const P0 = 138, PITCH = 13;
+      // 7 Plattformen: unten die breite Antennenplattform, darüber sechs schmalere; je weißer Technikraum, Unterzüge, Platte mit Geländer
+      const P0 = 138, PITCH = 10.6;
       for (let i = 0; i < 7; i++) {
-        const zb = P0 + i * PITCH, hp = 16 - i * .85;
-        s += box(K, hp * .42, zb, 8.4, 'pl', all4(cabin));
-        s += box(K, hp * .85, zb + 8.4, 2.2, 'sl', all4(brace));
-        s += box(K, hp, zb + 10.6, 2.4, 'st', all4(slabDeco));
+        const zb = P0 + i * PITCH, hp = i ? 11.6 - i * .5 : 16;
+        s += box(K, 5.4 - i * .1, zb, 7.2, 'pl', all4(cabin));
+        s += box(K, hp * .8, zb + 7.2, 1.6, 'sl', all4(brace));
+        s += box(K, hp, zb + 8.8, 1.8, 'pl', all4(slabDeco));
+        if (!i) s += box(K, 9, zb + 10.6, .8, 'pl');
       }
-      // Kopf
-      s += box(K, 5.2, 229, 16, 'pl', all4(head));
-      // Mast: weißer Fuß + rotbrauner GRP-Zylinder (30 m) + Stahlspitze, insgesamt 282 m
-      const prof1 = [], prof2 = [];
-      for (let i = 0; i <= 2; i++) prof1.push([Z0 + 245 + i * 2.5, 2.0]);
-      for (let i = 0; i <= 6; i++) prof2.push([Z0 + 250 + i * 4.3, 1.9 - i * .05]);
-      s += lathe(K, C0, C0, prof1, 'pl', 0, []) + lathe(K, C0, C0, prof2, 'bk', 0, []);
-      s += `<path class="dt" d="${K.path([[C0, C0, Z0 + 275.8], [C0, C0, Z0 + 281]])}"/>`;
+      // weißer Kopf mit Öffnungen
+      s += box(K, 4.9, P0 + 7 * PITCH, 14, 'pl', all4(head));
+      // Antennenmast: rot-weiß gebändert, oben dünner (Fotos Telemax 01/02), insgesamt 282 m
+      const zk = P0 + 7 * PITCH + 14, ST = (ze0, ze1, r0, r1, n) => { let q = ''; for (let i = 0; i < n; i++) { const a = ze0 + (ze1 - ze0) * i / n, b = ze0 + (ze1 - ze0) * (i + 1) / n, r = t => r0 + (r1 - r0) * t; const pf = [[Z0 + a, r(i / n)], [Z0 + b, r((i + 1) / n)]]; q += lathe(K, C0, C0, pf, i % 2 ? 'pl' : 'tl', 0, []) + H.round(K, C0, C0, pf, 3, .13); } return q; };
+      s += lathe(K, C0, C0, [[Z0 + zk, 2.4], [Z0 + zk + 2, 2.2]], 'pl', 0, []) + ST(zk + 2, zk + 34, 2, 1.7, 7) + ST(zk + 34, 279, 1.05, .7, 6);
+      s += `<path class="dt" d="${K.path([[C0, C0, Z0 + 279], [C0, C0, Z0 + 281]])}"/>`;
+      // Flugsicherungslichter
+      [[zk + 34, 1.6], [279.5, 1.6]].forEach(([z, r]) => { const p = K.P(C0, C0, Z0 + z); s += `<g class="wins"><circle class="wn hi" data-f="4" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${r}"/></g>`; });
       return s;
     } });
     return { mods: M, lc: [C0, C0], z0: 0, top: [C0, C0, Z0 + 281], pin: [C0, C0, Z0 + 286], label: 'Telemax', h: 282, len: 44 };
@@ -3649,7 +3681,7 @@ ISO.landmark('opernhaus', H => {
       const all = [], dk = [];
       prof.forEach(([z, r]) => { for (let i = 0; i < 72; i++) { const a = TAU * i / 72, p = K.P(CX + r * Math.cos(a), CY + r * Math.sin(a), Z0 + z); all.push(p); if (vis(K, a) && dark(K, a)) dk.push(p); } });
       let s = `<path class="${cls} ${lit}" d="${P2(hull(all))}"/>`;
-      if (dk.length > 2) s += `<path class="${cls} sd" d="${P2(hull(dk))}"/>`;
+      if (dk.length > 2) s += H.round(K, CX, CY, prof.map(([z, r]) => [Z0 + z, r]));
       if (cap) { const [z, r] = prof[prof.length - 1]; s += `<path class="${cap} tp" d="${P2(ringPts(K, z, r))}"/>`; }
       return s;
     };
@@ -3686,28 +3718,28 @@ ISO.landmark('opernhaus', H => {
     M.push({ id: 'vt', fp: [1, 1, 23, 23], draw: K => {
       let s = '';
       // Schaft (Stahlbeton, leicht verjüngt, am Fuß verbreitert)
-      s += solid(K, [[0, 4.7], [3, 4.2], [14, 3.7], [66, 3.4]], 'st');
+      s += solid(K, [[0, 4.7], [3, 4.2], [14, 3.7], [66, 3.4]], 'pl');
       // Hauptdeck: Brüstung mit Rippen, dunkle verwitterte Oberseite
-      s += solid(K, [[66, 11], [70.5, 11]], 'st', 'st sd') + ribs(K, 66.4, 70.1, 11.02, 96);
+      s += solid(K, [[66, 11], [70.5, 11]], 'pl', 'pl sd') + ribs(K, 66.4, 70.1, 11.02, 96);
       // dunkle gewölbte Trommel über dem Deck
       // eine einzige glatte Hülle (konvex) statt gestapelter Ringe; nur zwei zarte Fugenlinien auf der sichtbaren Hälfte
       const dr = [[70.5, 7.3], [71.3, 7.95], [72.2, 8.15], [76.8, 8.15], [77.8, 7.9], [78.5, 7.5]];
-      s += solid(K, dr, 'st', 'st', 'sd') + arc(K, 73.6, 8.15) + arc(K, 75.4, 8.15);
+      s += solid(K, dr, 'pl', 'pl', 'sd') + arc(K, 73.6, 8.15) + arc(K, 75.4, 8.15);
       // Hals 1 + Scheibe C
-      s += solid(K, [[78.5, 3.4], [83.6, 3.4]], 'st') + neckWins(K, 79.6, 2.6, 3.4, 12, 3);
-      s += solid(K, [[83.6, 7.9], [84.8, 7.9]], 'st', 'st');
+      s += solid(K, [[78.5, 3.4], [83.6, 3.4]], 'pl') + neckWins(K, 79.6, 2.6, 3.4, 12, 3);
+      s += solid(K, [[83.6, 7.9], [84.8, 7.9]], 'pl', 'pl');
       // Hals 2 + Scheibe B
-      s += solid(K, [[84.8, 3.4], [91.2, 3.4]], 'st') + neckWins(K, 86.4, 3, 3.4, 12, 4);
-      s += solid(K, [[91.2, 7.9], [92.4, 7.9]], 'st', 'st');
+      s += solid(K, [[84.8, 3.4], [91.2, 3.4]], 'pl') + neckWins(K, 86.4, 3, 3.4, 12, 4);
+      s += solid(K, [[91.2, 7.9], [92.4, 7.9]], 'pl', 'pl');
       // Hals 3 + oberste Scheibe + dunkler Sockel der Logos
-      s += solid(K, [[92.4, 3.4], [99, 3.4]], 'st') + neckWins(K, 94, 3.2, 3.4, 12, 4);
-      s += solid(K, [[99, 7.9], [100.2, 7.9]], 'st', 'st');
-      s += solid(K, [[100.2, 5.2], [101, 4.4]], 'st', 'st', 'sd');
+      s += solid(K, [[92.4, 3.4], [99, 3.4]], 'pl') + neckWins(K, 94, 3.2, 3.4, 12, 4);
+      s += solid(K, [[99, 7.9], [100.2, 7.9]], 'pl', 'pl');
+      s += solid(K, [[100.2, 5.2], [101, 4.4]], 'pl', 'pl', 'sd');
       // Logos hinter dem Mast, Mast, Logos davor (Tiefe nach K.depth)
       const R = 3.8, zc = 105.6, rr = 4.1, az = [15, 135, 255].map(d => d * Math.PI / 180);
       const dm = K.depth(CX, CY), L = LOGOS ? az.map(a => ({ a, d: K.depth(CX + R * Math.cos(a), CY + R * Math.sin(a)) })) : [];
       L.filter(o => o.d < dm).forEach(o => { s += logo(K, o.a, zc, R, rr); });
-      s += solid(K, [[101, .95], [112, .95]], 'st') + solid(K, [[112, .65], [125, .65]], 'st') + solid(K, [[125, .35], [141, .15]], 'st') + solid(K, [[111.6, 1.3], [112.4, 1.3]], 'st', 'st') + solid(K, [[124.6, .9], [125.4, .9]], 'st', 'st');
+      s += solid(K, [[101, .95], [112, .95]], 'pl') + solid(K, [[112, .65], [125, .65]], 'pl') + solid(K, [[125, .35], [141, .15]], 'pl') + solid(K, [[111.6, 1.3], [112.4, 1.3]], 'pl', 'pl') + solid(K, [[124.6, .9], [125.4, .9]], 'pl', 'pl');
       L.filter(o => o.d >= dm).forEach(o => { s += logo(K, o.a, zc, R, rr); });
       return s;
     } });

@@ -17,7 +17,7 @@
       const all = [], dk = [];
       prof.forEach(([z, r]) => { for (let i = 0; i < 72; i++) { const a = TAU * i / 72, p = K.P(CX + r * Math.cos(a), CY + r * Math.sin(a), Z0 + z); all.push(p); if (vis(K, a) && dark(K, a)) dk.push(p); } });
       let s = `<path class="${cls} ${lit}" d="${P2(hull(all))}"/>`;
-      if (dk.length > 2) s += `<path class="${cls} sd" d="${P2(hull(dk))}"/>`;
+      if (dk.length > 2) s += H.round(K, CX, CY, prof.map(([z, r]) => [Z0 + z, r]));
       if (cap) { const [z, r] = prof[prof.length - 1]; s += `<path class="${cap} tp" d="${P2(ringPts(K, z, r))}"/>`; }
       return s;
     };
@@ -46,7 +46,7 @@
     // rundes Logoschild (verallgemeinert: dunkle Scheibe, heller Ring, einfacher Zickzack – keine Kopie der Marke) senkrecht, Normale nach außen
     const logo = (K, a, zc, R, r) => {
       const nx = Math.cos(a), ny = Math.sin(a), t = [-Math.sin(a), Math.cos(a), 0], at = d => [CX + nx * (R + d), CY + ny * (R + d), Z0 + zc];
-      let s = `<g transform="${K.plane(at(-.9), t, [0, 0, 1])}"><circle class="st sd" r="${f2(r)}"/></g>`;
+      let s = `<g transform="${K.plane(at(-.9), t, [0, 0, 1])}"><circle class="pl sd" r="${f2(r)}"/></g>`;
       if (vis(K, a, .08)) s += `<g transform="${K.plane(at(0), t, [0, 0, 1])}"><circle class="lant" r="${f2(r)}"/><circle fill="#14243B" r="${f2(r * .86)}"/>`
         + `<path fill="none" stroke="#E9EEF3" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round" d="M-2.4 2.1L-1.2 -1.6L0 .6L1.2 -1.6L2.4 2.1"/></g>`;
       return s;
@@ -54,28 +54,28 @@
     M.push({ id: 'vt', fp: [1, 1, 23, 23], draw: K => {
       let s = '';
       // Schaft (Stahlbeton, leicht verjüngt, am Fuß verbreitert)
-      s += solid(K, [[0, 4.7], [3, 4.2], [14, 3.7], [66, 3.4]], 'st');
+      s += solid(K, [[0, 4.7], [3, 4.2], [14, 3.7], [66, 3.4]], 'pl');
       // Hauptdeck: Brüstung mit Rippen, dunkle verwitterte Oberseite
-      s += solid(K, [[66, 11], [70.5, 11]], 'st', 'st sd') + ribs(K, 66.4, 70.1, 11.02, 96);
+      s += solid(K, [[66, 11], [70.5, 11]], 'pl', 'pl sd') + ribs(K, 66.4, 70.1, 11.02, 96);
       // dunkle gewölbte Trommel über dem Deck
       // eine einzige glatte Hülle (konvex) statt gestapelter Ringe; nur zwei zarte Fugenlinien auf der sichtbaren Hälfte
       const dr = [[70.5, 7.3], [71.3, 7.95], [72.2, 8.15], [76.8, 8.15], [77.8, 7.9], [78.5, 7.5]];
-      s += solid(K, dr, 'st', 'st', 'sd') + arc(K, 73.6, 8.15) + arc(K, 75.4, 8.15);
+      s += solid(K, dr, 'pl', 'pl', 'sd') + arc(K, 73.6, 8.15) + arc(K, 75.4, 8.15);
       // Hals 1 + Scheibe C
-      s += solid(K, [[78.5, 3.4], [83.6, 3.4]], 'st') + neckWins(K, 79.6, 2.6, 3.4, 12, 3);
-      s += solid(K, [[83.6, 7.9], [84.8, 7.9]], 'st', 'st');
+      s += solid(K, [[78.5, 3.4], [83.6, 3.4]], 'pl') + neckWins(K, 79.6, 2.6, 3.4, 12, 3);
+      s += solid(K, [[83.6, 7.9], [84.8, 7.9]], 'pl', 'pl');
       // Hals 2 + Scheibe B
-      s += solid(K, [[84.8, 3.4], [91.2, 3.4]], 'st') + neckWins(K, 86.4, 3, 3.4, 12, 4);
-      s += solid(K, [[91.2, 7.9], [92.4, 7.9]], 'st', 'st');
+      s += solid(K, [[84.8, 3.4], [91.2, 3.4]], 'pl') + neckWins(K, 86.4, 3, 3.4, 12, 4);
+      s += solid(K, [[91.2, 7.9], [92.4, 7.9]], 'pl', 'pl');
       // Hals 3 + oberste Scheibe + dunkler Sockel der Logos
-      s += solid(K, [[92.4, 3.4], [99, 3.4]], 'st') + neckWins(K, 94, 3.2, 3.4, 12, 4);
-      s += solid(K, [[99, 7.9], [100.2, 7.9]], 'st', 'st');
-      s += solid(K, [[100.2, 5.2], [101, 4.4]], 'st', 'st', 'sd');
+      s += solid(K, [[92.4, 3.4], [99, 3.4]], 'pl') + neckWins(K, 94, 3.2, 3.4, 12, 4);
+      s += solid(K, [[99, 7.9], [100.2, 7.9]], 'pl', 'pl');
+      s += solid(K, [[100.2, 5.2], [101, 4.4]], 'pl', 'pl', 'sd');
       // Logos hinter dem Mast, Mast, Logos davor (Tiefe nach K.depth)
       const R = 3.8, zc = 105.6, rr = 4.1, az = [15, 135, 255].map(d => d * Math.PI / 180);
       const dm = K.depth(CX, CY), L = LOGOS ? az.map(a => ({ a, d: K.depth(CX + R * Math.cos(a), CY + R * Math.sin(a)) })) : [];
       L.filter(o => o.d < dm).forEach(o => { s += logo(K, o.a, zc, R, rr); });
-      s += solid(K, [[101, .95], [112, .95]], 'st') + solid(K, [[112, .65], [125, .65]], 'st') + solid(K, [[125, .35], [141, .15]], 'st') + solid(K, [[111.6, 1.3], [112.4, 1.3]], 'st', 'st') + solid(K, [[124.6, .9], [125.4, .9]], 'st', 'st');
+      s += solid(K, [[101, .95], [112, .95]], 'pl') + solid(K, [[112, .65], [125, .65]], 'pl') + solid(K, [[125, .35], [141, .15]], 'pl') + solid(K, [[111.6, 1.3], [112.4, 1.3]], 'pl', 'pl') + solid(K, [[124.6, .9], [125.4, .9]], 'pl', 'pl');
       L.filter(o => o.d >= dm).forEach(o => { s += logo(K, o.a, zc, R, rr); });
       return s;
     } });
