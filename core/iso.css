@@ -62,6 +62,7 @@
   .rh .lamp-g { fill:var(--glow); opacity:0; }
   .rh .star { fill:var(--glow-hi); }
   .rh .clockface { fill:var(--win); stroke:var(--st-l); stroke-width:.7; }
+  .rh .hand[data-h="m"] { stroke-width:.8; }
   .rh .hand { stroke:var(--st-l); stroke-width:1.1; stroke-linecap:round; }
   .rh .lant { fill:var(--win); stroke:var(--cu-l); stroke-width:.7; }
   .rh .lant-h { fill:var(--glow); opacity:0; }
@@ -119,7 +120,7 @@
   .rh .plsh { fill:#000; opacity:.42; } .rh .plw { fill:#14181A; } .rh .plp { fill:none; stroke:#14181A; stroke-width:.55; stroke-linecap:round; vector-effect:none; } .rh.win .plp { stroke:#E0A640; }
   .rh .fin-a, .rh .fin-b, .rh .fin-c, .rh .fin-d, .rh .fin-r { fill:#23282B; stroke:#3A3F3D; stroke-width:.4; } .rh.lit .fin-a { fill:#24507E; } .rh.lit .fin-b { fill:#1F3B66; } .rh.lit .fin-c { fill:#3E9AC2; } .rh.lit .fin-d { fill:#2E7F62; } .rh.lit .fin-r { fill:#B5372B; }
   .rh .nav-r, .rh .nav-g { opacity:0; } .rh.win .nav-r { fill:#FF5A48; opacity:1; } .rh.win .nav-g { fill:#4BE38A; opacity:1; }
-  .rh .apron.ns, .rh .tl.ns { stroke:none; } .rh .ltd { fill:#2A2418; } .rh.win .ltd { fill:#FFD98A; }
+  .rh .apron.ns, .rh .pave.ns, .rh .tl.ns { stroke:none; } .rh .ltd { fill:#2A2418; } .rh.win .ltd { fill:#FFD98A; }
   .rh .stl { fill:none; stroke:#4A4120; stroke-width:.7; } .rh.lit .stl { stroke:#8A7430; }
   /* Nikolaikapelle: warmes Licht in den leeren Fenstern und am Mauerfuß */
   .rh .lgt { fill:#FFC765; opacity:0; } .rh.lit .lgt { opacity:.3; } .rh .lamp-w { fill:#FFC765; opacity:0; } .rh.lit .lamp-w { opacity:.055; }

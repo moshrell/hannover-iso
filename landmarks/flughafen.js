@@ -125,7 +125,7 @@ ISO.landmark('flughafen', H => {
     + plane(K, [712, -203], [.75, .75], 'c') + BB.slice(0, 3).map(b => bridge(K, ...b)).join('') + BB.slice(3).map(b => bridge(K, ...b)).join('') + plane(K, [845, -236], [-.5, 1], 'd') + van(K, [858, -181], [1, -.05], 11) + van(K, [876, -182], [1, -.05], 11) });
   add({ id: 'C', fp: [117, -4, 270, 118], above: 'B', draw: K => prism(K, Cc, 0, Z, 'tm', facade(0, ZL, Z), 'rf') + roofLines(K, Cc, Z) + obox(K, P([992, -160]), P([1092, -165]), 9, Z, Z + 3, 'kc') + sky(K, P([1036, -196]), .04, Z, 5, 3)
     + BC2.slice(0, 2).map(b => bridge(K, ...b)).join('') + plane(K, [976, -238], [.6, .9], 'b') + BC2.slice(2).map(b => bridge(K, ...b)).join('') + plane(K, [1069, -283], [-.42, 1], 'a') + plane(K, [1119, -212], [-.85, .75], 'r') });
-  add({ id: 'licht', fp: [-290, 118, 290, 170], above: 'C', draw: K => [[668, -196], [884, -200], [1140, -230]].map(p => mast(K, p)).join('') });
+  add({ id: 'licht', fp: [-290, 118, 290, 170], above: 'C', draw: K => [[668, -196], [884, -200], [1168, -204]].map(p => mast(K, p)).join('') });
 
   // Vorfeld mit Einrolllinien
   const ground = K => {

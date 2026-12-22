@@ -1032,7 +1032,7 @@ ISO.landmark('flughafen', H => {
     + plane(K, [712, -203], [.75, .75], 'c') + BB.slice(0, 3).map(b => bridge(K, ...b)).join('') + BB.slice(3).map(b => bridge(K, ...b)).join('') + plane(K, [845, -236], [-.5, 1], 'd') + van(K, [858, -181], [1, -.05], 11) + van(K, [876, -182], [1, -.05], 11) });
   add({ id: 'C', fp: [117, -4, 270, 118], above: 'B', draw: K => prism(K, Cc, 0, Z, 'tm', facade(0, ZL, Z), 'rf') + roofLines(K, Cc, Z) + obox(K, P([992, -160]), P([1092, -165]), 9, Z, Z + 3, 'kc') + sky(K, P([1036, -196]), .04, Z, 5, 3)
     + BC2.slice(0, 2).map(b => bridge(K, ...b)).join('') + plane(K, [976, -238], [.6, .9], 'b') + BC2.slice(2).map(b => bridge(K, ...b)).join('') + plane(K, [1069, -283], [-.42, 1], 'a') + plane(K, [1119, -212], [-.85, .75], 'r') });
-  add({ id: 'licht', fp: [-290, 118, 290, 170], above: 'C', draw: K => [[668, -196], [884, -200], [1140, -230]].map(p => mast(K, p)).join('') });
+  add({ id: 'licht', fp: [-290, 118, 290, 170], above: 'C', draw: K => [[668, -196], [884, -200], [1168, -204]].map(p => mast(K, p)).join('') });
 
   // Vorfeld mit Einrolllinien
   const ground = K => {
@@ -3186,7 +3186,7 @@ ISO.landmark('nazarethkirche', H => {
   // Uhr: quadratische grünspanfarbene Tafel mit goldenen Strichen und Zeigern
   function dial(cx, cy, r) { let d = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; d += `M${f2(cx + r * .72 * Math.sin(a))} ${f2(cy - r * .72 * Math.cos(a))}L${f2(cx + r * .92 * Math.sin(a))} ${f2(cy - r * .92 * Math.cos(a))}`; }
     const hd = (k, l) => `<line class="hand au" data-h="${k}" data-cx="${f2(cx)}" data-cy="${f2(cy)}" data-l="${f2(l)}" x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(cx)}" y2="${f2(cy - l)}"/>`;
-    return `<rect class="cu fr" x="${f2(cx - r)}" y="${f2(cy - r)}" width="${f2(2 * r)}" height="${f2(2 * r)}"/><path class="hand au" fill="none" d="${d}"/>` + hd('h', r * .5) + hd('m', r * .8); }
+    return `<g class="clk"><rect class="cu fr" x="${f2(cx - r)}" y="${f2(cy - r)}" width="${f2(2 * r)}" height="${f2(2 * r)}"/><path class="hand au" fill="none" d="${d}"/>` + hd('h', r * .5) + hd('m', r * .8) + '</g>'; }
   function crsT(hh, c) { let d = ''; for (let y = 1; y < hh; y += 1.1) { const w = c * (.52 + .48 * y / hh); d += `M${f2(c - w)} ${f2(y)}H${f2(c + w)}`; } return `<path class="dt" opacity=".45" d="${d}"/>`; }
 
   /* ---------- Chor im Osten: Apsis mit Halbkuppel aus Metall, Treppenturm mit Schieferhelm, Sakristei ---------- */
@@ -3629,7 +3629,7 @@ ISO.landmark('nikolaikapelle', H => {
   [[-7.6, 5.2], [-9, 5.2], [-10.4, 5.3]].forEach(([x, y], i) => add({ id: 'g' + i, fp: [x, y, x + .8, y + .2], draw: K => K.box(x, y, 0, .85, .2, 1.5 + (i % 2) * .3, 'st', { S: (l, h) => `<path class="dt" d="${garch(.15, .2, l - .3, h - .5)}"/>` }) }));
   const ground = K => {
     const R = [[-13.5, -5.2], [-2.6, -5.2], [-2.6, -4.7], [-13.5, -4.7]], q = (x0, y0, x1, y1, c) => `<path class="${c}" d="${K.path([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]])}Z"/>`;
-    let s = q(-15, -6.2, 7, 6.4, 'pave'), d = '';
+    let s = q(-15, -6.2, 7, 6.4, 'pave ns'), d = '';
     for (let x = -13; x < 7; x += 2) d += 'M' + K.path([[x, -6.2, 0], [x, 6.4, 0]]).slice(1); for (let y = -4.2; y < 6.4; y += 2) d += 'M' + K.path([[-15, y, 0], [7, y, 0]]).slice(1);
     s += `<path class="pave-d" d="${d}"/>` + q(-13.6, -4.6, -9.7, -3.7, 'court') + q(-13.6, 3.7, -6, 4.6, 'court') + q(-13.6, -3.7, -12.7, 3.7, 'court');
     return s + glow(K, 5.6, 1.6, 2.6) + glow(K, 1.2, 5.4, 2.6) + glow(K, -4.8, 1.5, 2.4) + `<g>${[[5.6, 1.6], [1.2, 5.4], [-4.8, 1.5]].map(([x, y]) => { const [a, b] = K.P(x, y, .1); return `<ellipse class="spot w" cx="${f2(a)}" cy="${f2(b)}" rx=".28" ry=".16"/>`; }).join('')}</g>`;

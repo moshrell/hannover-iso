@@ -167,8 +167,26 @@
     return toV(K.P(...def.top));
   };
   const labels = Object.entries(LMS).map(([name, { K, def }]) => { const [x, y] = pinOf(name, K, def); return { name, label: def.label, x: +f2(x), y: +f2(y) }; });
+  /* Uhren: Lage jeder sichtbaren Uhr (Matrix Wand → Weltbild). Die Kacheln zeigen leere Zifferblätter, die Zeiger zeichnet karte.js live. */
+  function clocks() {
+    const out = [];
+    Object.keys(LMS).forEach(name => {
+      const o = SEQ.find(q => q.s.startsWith(`<g class="lm" data-b="${name}"`)); if (!o || !o.s.includes('data-h="m"')) return;
+      region(o.q);
+      svg.querySelectorAll(`.lm[data-b="${name}"] .clk`).forEach(g => {
+        const h = g.querySelector('[data-h="h"]'), m = g.querySelector('[data-h="m"]'); if (!h || !m) return;
+        const M = svg.getScreenCTM().inverse().multiply(m.getScreenCTM()), x = +m.dataset.cx, y = +m.dataset.cy, X = M.a * x + M.c * y + M.e, Y = M.b * x + M.d * y + M.f, l = +m.dataset.l;
+        svg.style.transform = `translate(${-X * 4 + 400}px, ${-Y * 4 + 400}px) scale(4)`;
+        const hit = [[0, 0], [.4, 0], [-.4, 0], [0, .4], [0, -.4]].filter(([a, b]) => { const u = a * l, v = b * l, e = document.elementFromPoint(400 + (M.a * u + M.c * v) * 4, 400 + (M.b * u + M.d * v) * 4); return e && (e.closest('.clk') === g || (e.closest('.part') && e.closest('.part') === g.closest('.part') && !e.closest('.clk'))); }).length;   // offene Zifferblätter (Marktkirche): dahinter liegt die Wand desselben Bauteils
+        svg.style.transform = '';
+        if (hit < 4) { console.log('Uhr verdeckt', name, hit); return; }
+        const cs = getComputedStyle(m); out.push({ n: name, m: [M.a, M.b, M.c, M.d, M.e, M.f].map(v => +v.toFixed(4)), x, y, h: +h.dataset.l, l, w: +Math.min(parseFloat(cs.strokeWidth), l * .24).toFixed(3), c: cs.stroke });
+      });
+    });
+    return out;
+  }
   window.SCENE = {
-    VW, VH, labels,
+    VW, VH, labels, clocks,
     region,   // Bereich [x0, y0, x1, y1] in Weltbild-Pixeln aufbauen (nur Teile, die hineinragen)
     view(x, y, s) { svg.style.transform = `translate(${-x * s}px, ${-y * s}px) scale(${s})`; },
     ready: true,

@@ -3,3 +3,5 @@ html,body{margin:0;background:#0A0E0C;overflow:hidden}#stage{position:fixed;inse
 /* Auf der Karte zählen Strichstärken in Metern: kleine Bauten brauchen feinere Linien als in der Studie */
 #stage .lm[data-b="nikolaikapelle"] *{stroke-width:.14}#stage .lm[data-b="nikolaikapelle"] .st{stroke-width:.08}#stage .lm[data-b="nazarethkirche"] .hand{stroke-width:.3}
 #stage .lm[data-b="nazarethkirche"] .dt{stroke-width:.34}
+/* Zeiger zeichnet karte.js live (echte Uhrzeit) */
+#stage .hand[data-h]{visibility:hidden}

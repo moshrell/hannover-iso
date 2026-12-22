@@ -107,7 +107,7 @@
     }
     return s + hl(0, w, -.6) + wins(w2);
   }
-  const clockSVG = (cx, cy, r) => `<g class="clk"><circle class="dt" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r + .6)}"/><circle class="clockface" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}"/>`
+  const clockSVG = (cx, cy, r) => `<g class="clk"><circle class="dt" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r + .6)}"/><circle class="clockface" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}"/>` + (r < 1.4 ? '' : `<path class="mul" d="${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, q = i % 3 ? .86 : .76; return `M${f2(cx + r * q * Math.sin(a))} ${f2(cy - r * q * Math.cos(a))}L${f2(cx + r * .95 * Math.sin(a))} ${f2(cy - r * .95 * Math.cos(a))}`; }).join('')}"/>`)
     + `<line class="hand" data-h="h" data-cx="${f2(cx)}" data-cy="${f2(cy)}" data-l="${f2(r * .5)}" x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(cx)}" y2="${f2(cy - r * .5)}"/>`
     + `<line class="hand" data-h="m" data-cx="${f2(cx)}" data-cy="${f2(cy)}" data-l="${f2(r * .8)}" x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(cx)}" y2="${f2(cy - r * .8)}"/></g>`;
   const star = (cx, cy, r, n) => {

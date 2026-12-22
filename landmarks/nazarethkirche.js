@@ -138,7 +138,7 @@ ISO.landmark('nazarethkirche', H => {
   // Uhr: quadratische grünspanfarbene Tafel mit goldenen Strichen und Zeigern
   function dial(cx, cy, r) { let d = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; d += `M${f2(cx + r * .72 * Math.sin(a))} ${f2(cy - r * .72 * Math.cos(a))}L${f2(cx + r * .92 * Math.sin(a))} ${f2(cy - r * .92 * Math.cos(a))}`; }
     const hd = (k, l) => `<line class="hand au" data-h="${k}" data-cx="${f2(cx)}" data-cy="${f2(cy)}" data-l="${f2(l)}" x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(cx)}" y2="${f2(cy - l)}"/>`;
-    return `<rect class="cu fr" x="${f2(cx - r)}" y="${f2(cy - r)}" width="${f2(2 * r)}" height="${f2(2 * r)}"/><path class="hand au" fill="none" d="${d}"/>` + hd('h', r * .5) + hd('m', r * .8); }
+    return `<g class="clk"><rect class="cu fr" x="${f2(cx - r)}" y="${f2(cy - r)}" width="${f2(2 * r)}" height="${f2(2 * r)}"/><path class="hand au" fill="none" d="${d}"/>` + hd('h', r * .5) + hd('m', r * .8) + '</g>'; }
   function crsT(hh, c) { let d = ''; for (let y = 1; y < hh; y += 1.1) { const w = c * (.52 + .48 * y / hh); d += `M${f2(c - w)} ${f2(y)}H${f2(c + w)}`; } return `<path class="dt" opacity=".45" d="${d}"/>`; }
 
   /* ---------- Chor im Osten: Apsis mit Halbkuppel aus Metall, Treppenturm mit Schieferhelm, Sakristei ---------- */

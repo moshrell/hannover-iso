@@ -186,6 +186,11 @@ _n = len(B); B = [b for b in B if not any(inside_mar(*cen(b['p']), v) for v in L
 print('entfernt im Bereich der Wahrzeichen:', _n - len(B), file=sys.stderr)
 # Straßen, Wasser, Parks, Bäume
 RD = collections.defaultdict(list); WA, PK, TR = [], [], []
+# meta `ohneWeg`: OSM-Wege, die in Wirklichkeit Teil eines Platzes sind (sonst läuft eine Straße mit Laternen durchs Gebäude); `platz`: gepflasterte Fläche [Ost, Nord] in m ab Mitte des OSM-Umrisses/`platz0`
+OHNE = {i for m in META.values() for i in m.get('ohneWeg', [])}
+for n, m in META.items():
+    if m.get('platz'):
+        la, lo = m['platz0']; RD['area'].append([tuple(q) for q in proj([{'lat': la + b / 110540, 'lon': lo + a / KX} for a, b in m['platz']])])
 RW, TW, AP = collections.defaultdict(list), [], []      # Flughafen: Startbahnen (je Bezeichnung), Rollwege, Vorfelder
 for e in d['elements']:
     t = e.get('tags', {})
@@ -199,6 +204,7 @@ for e in d['elements']:
             if r: AP.append(r)
         continue
     if 'highway' in t and e['type'] == 'way' and 'geometry' in e:
+        if e['id'] in OHNE: continue
         hw = t['highway']
         if t.get('area') == 'yes' or hw == 'platform':
             r = ring(e['geometry'])

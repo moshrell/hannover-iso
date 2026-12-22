@@ -45,7 +45,7 @@ ISO.landmark('nikolaikapelle', H => {
   [[-7.6, 5.2], [-9, 5.2], [-10.4, 5.3]].forEach(([x, y], i) => add({ id: 'g' + i, fp: [x, y, x + .8, y + .2], draw: K => K.box(x, y, 0, .85, .2, 1.5 + (i % 2) * .3, 'st', { S: (l, h) => `<path class="dt" d="${garch(.15, .2, l - .3, h - .5)}"/>` }) }));
   const ground = K => {
     const R = [[-13.5, -5.2], [-2.6, -5.2], [-2.6, -4.7], [-13.5, -4.7]], q = (x0, y0, x1, y1, c) => `<path class="${c}" d="${K.path([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]])}Z"/>`;
-    let s = q(-15, -6.2, 7, 6.4, 'pave'), d = '';
+    let s = q(-15, -6.2, 7, 6.4, 'pave ns'), d = '';
     for (let x = -13; x < 7; x += 2) d += 'M' + K.path([[x, -6.2, 0], [x, 6.4, 0]]).slice(1); for (let y = -4.2; y < 6.4; y += 2) d += 'M' + K.path([[-15, y, 0], [7, y, 0]]).slice(1);
     s += `<path class="pave-d" d="${d}"/>` + q(-13.6, -4.6, -9.7, -3.7, 'court') + q(-13.6, 3.7, -6, 4.6, 'court') + q(-13.6, -3.7, -12.7, 3.7, 'court');
     return s + glow(K, 5.6, 1.6, 2.6) + glow(K, 1.2, 5.4, 2.6) + glow(K, -4.8, 1.5, 2.4) + `<g>${[[5.6, 1.6], [1.2, 5.4], [-4.8, 1.5]].map(([x, y]) => { const [a, b] = K.P(x, y, .1); return `<ellipse class="spot w" cx="${f2(a)}" cy="${f2(b)}" rx=".28" ry=".16"/>`; }).join('')}</g>`;

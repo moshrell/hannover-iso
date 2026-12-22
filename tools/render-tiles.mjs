@@ -16,12 +16,15 @@ let page = null;
 async function freshPage() {
   if (page) await page.close();
   page = await browser.newPage({ viewport: { width: BLOCK, height: BLOCK }, deviceScaleFactor: DPR });
+  page.on('console', m => { if (/^Uhr/.test(m.text())) console.log(m.text()); });
   page.on('pageerror', e => console.error('pageerror', e.message));
   await page.goto('file://' + path.join(root, 'tools/render.html'));
   await page.waitForFunction(() => window.SCENE && window.SCENE.ready, null, { timeout: 60000 });
 }
 await freshPage();
 const { VW, VH, labels } = await page.evaluate(() => ({ VW: SCENE.VW, VH: SCENE.VH, labels: SCENE.labels }));
+
+const clocks = await page.evaluate(() => SCENE.clocks()); console.log('Uhren', clocks.length, [...new Set(clocks.map(c => c.n))].join(' '));
 
 // Blöcke ganz außerhalb des Datengebiets werden nicht gerendert; feine Stufen nur in der Innenstadt (data/bbox.json: all / core, je S,W,N,E)
 const BB = JSON.parse(readFileSync(path.join(root, 'data/bbox.json'), 'utf8'));
@@ -87,6 +90,6 @@ const qx = quadAll.map(p => p[0]), qy = quadAll.map(p => p[1]), cx = quadCore.ma
 const box = [Math.max(0, Math.min(...qx) - 40), Math.max(0, Math.min(...qy) - 80), Math.min(VW, Math.max(...qx) + 40), Math.min(VH, Math.max(...qy) + 40)].map(v => +v.toFixed(1));   // Datengebiet im Weltbild (für Start-/Gesamtansicht)
 const core = [Math.min(...cx), Math.min(...cy), Math.max(...cx), Math.max(...cy)].map(v => +v.toFixed(1));   // Innenstadt: hier gibt es alle Stufen
 const extra = quadsExtra.map(q => [Math.min(...q.map(p => p[0])), Math.min(...q.map(p => p[1])), Math.max(...q.map(p => p[0])), Math.max(...q.map(p => p[1]))].map(v => +v.toFixed(1)));
-const meta = { box, core, extra, outerMax: OUTER_MAX, VW: +VW.toFixed(2), VH: +VH.toFixed(2), tile: 256, block: BLOCK, dpr: DPR, levels: LEVELS.map(s => ({ s, w: Math.ceil(VW * s), h: Math.ceil(VH * s) })), labels };
+const meta = { box, core, extra, clocks, outerMax: OUTER_MAX, VW: +VW.toFixed(2), VH: +VH.toFixed(2), tile: 256, block: BLOCK, dpr: DPR, levels: LEVELS.map(s => ({ s, w: Math.ceil(VW * s), h: Math.ceil(VH * s) })), labels };
 writeFileSync(`${tmp}/meta.json`, JSON.stringify(meta));
 execFileSync('python3', ['-I', path.join(root, 'tools/cut-tiles.py'), tmp, path.join(root, 'tiles'), ...(RECTS ? ['--merge'] : [])], { stdio: 'inherit' });

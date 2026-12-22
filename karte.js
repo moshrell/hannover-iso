@@ -53,6 +53,21 @@
       .catch(() => { cache.delete(id); });
     return e;
   }
+  /* Turmuhren: Zeiger live (Uhrzeit des Besuchers), die Zifferblätter stecken in den Kacheln. So zeigen alle Uhren in jeder Zoomstufe dasselbe. */
+  let minute = -1;
+  function hands() {
+    const d = new Date(), mi = d.getMinutes(), am = mi / 30 * Math.PI, ah = (d.getHours() % 12 + mi / 60) / 6 * Math.PI; minute = mi;
+    (M.clocks || []).forEach(c => {
+      if (c.l * v.z < 1.6) return;
+      const [a, b, q, e, tx, ty] = c.m, X = v.x + (a * c.x + q * c.y + tx) * v.z, Y = v.y + (b * c.x + e * c.y + ty) * v.z;
+      if (X < -40 || Y < -40 || X > cw + 40 || Y > ch + 40) return;
+      const k = DPR * v.z; ctx.setTransform(k * a, k * b, k * q, k * e, DPR * X, DPR * Y);
+      ctx.strokeStyle = c.c; ctx.lineCap = 'round';
+      [[ah, c.h, c.w], [am, c.l, c.w * .7]].forEach(([t, l, w]) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(l * Math.sin(t), -l * Math.cos(t)); ctx.stroke(); });
+    });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  setInterval(() => { if (M && !document.hidden && new Date().getMinutes() !== minute) apply(); }, 2000);
   function tiles() {
     fno++;
     const L = levelFor(v.z), T = M.tile, now = performance.now();
@@ -77,6 +92,7 @@
       }
     }
     ctx.globalAlpha = 1;
+    hands();
     if (cache.size > 260) { const old = [...cache.entries()].filter(([id, e]) => !id.startsWith('0/') && e.u < fno - 30).sort((a, b) => a[1].u - b[1].u);
       for (let n = 0; n < old.length && cache.size > 200; n++) cache.delete(old[n][0]); }
     map.classList.toggle('far', v.z < .8);
