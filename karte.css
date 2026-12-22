@@ -64,13 +64,13 @@ html.km-lock { overflow:hidden; }
           min-height:48px; text-decoration:none; -webkit-tap-highlight-color:transparent;
           transition:background .25s, border-color .25s, color .25s, transform .2s var(--km-e); }
 .km-btn svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-.km-btn:hover { background:rgba(201,169,110,.16); border-color:var(--km-gold); color:#fff; }
+@media (hover:hover) { .km-btn:hover { background:rgba(201,169,110,.16); border-color:var(--km-gold); color:#fff; } }
 .km-btn:active { transform:scale(.93); background:rgba(201,169,110,.26); }
 .km-btn:focus-visible { outline:2px solid var(--km-glow); outline-offset:3px; }
 .km-btn:disabled { opacity:.35; cursor:default; pointer-events:none; }
 .km-ic { width:48px; padding:0; }
 .km-gold { background:var(--km-gold); border-color:var(--km-gold); color:#0A0E0C; }
-.km-gold:hover { background:#E8D3A4; border-color:#E8D3A4; color:#0A0E0C; }
+@media (hover:hover) { .km-gold:hover { background:#E8D3A4; border-color:#E8D3A4; color:#0A0E0C; } }
 /* Hinweis: eine Zeile, verschwindet bei der ersten Berührung */
 .km-hint { display:inline-block; max-width:100%; font:500 .72rem/1 var(--km-mono); letter-spacing:.06em; color:var(--km-txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
            background:rgba(10,14,12,.78); border:1px solid rgba(201,169,110,.3); border-radius:999px; padding:.65rem .95rem;
@@ -94,7 +94,7 @@ html.km-full { overflow:hidden; }
            border:1px solid var(--km-line); background:transparent; color:var(--km-txt); font:500 .88rem/1 var(--km-sans); white-space:nowrap; -webkit-tap-highlight-color:transparent;
            transition:background .25s, border-color .25s, color .25s; }
 .km-chip small { font:500 .68rem/1 var(--km-mono); color:var(--km-mut); }
-.km-chip:hover { border-color:rgba(201,169,110,.55); }
+@media (hover:hover) { .km-chip:hover { border-color:rgba(201,169,110,.55); } }
 .km-chip:focus-visible { outline:2px solid var(--km-glow); outline-offset:2px; }
 .km-chip[aria-pressed="true"] { background:var(--km-gold); border-color:var(--km-gold); color:#0A0E0C; }
 .km-chip[aria-pressed="true"] small { color:rgba(10,14,12,.65); }
@@ -127,7 +127,7 @@ html.km-full { overflow:hidden; }
   .km-pick-head { position:sticky; top:32px; }
   .km-chips { flex-direction:column; overflow:visible; margin:26px 0 0; padding:0; gap:6px; }
   .km-chip { justify-content:space-between; width:100%; border-color:transparent; border-radius:12px; padding:0 14px; }
-  .km-chip:hover { background:rgba(201,169,110,.08); border-color:transparent; }
+  @media (hover:hover) { .km-chip:hover { background:rgba(201,169,110,.08); border-color:transparent; } }
   .km-grid { margin:0; }
 }
 @media (min-width:1200px) { .km-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
@@ -199,7 +199,7 @@ html.km-full { overflow:hidden; }
 .km-foot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--km-line); }
 .km-nav { display:flex; gap:10px; }
 .km-nav .km-btn { background:transparent; }
-.km-nav .km-btn:hover { background:rgba(201,169,110,.16); }
+@media (hover:hover) { .km-nav .km-btn:hover { background:rgba(201,169,110,.16); } }
 @media (min-width:900px) {
   .km-detail { inset:0; margin:auto; width:min(1320px, 100vw - 48px); height:min(880px, 100svh - 48px); transform:translateY(24px) scale(.975); opacity:0;
                transition:transform .42s var(--km-e), opacity .3s var(--km-e); }
