@@ -7,3 +7,6 @@ data/osm_mitte_klein.json
 data/mitte_gross.js
 
 _fotos/
+blender/out/
+blender/roh/
+blender/__pycache__/
