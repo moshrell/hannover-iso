@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ганновер ночью в Blender</title>
+<meta name="claude:search" content="Интерактивная ночная 3D-карта Ганновера, отрендеренная в Blender. Карту можно двигать и приближать, выбрать одно из 31 здания, открыть его крупно и переключить ночь на вечерний свет, сравнить с прежней рисованной версией. Тёмно-синий фон, тёплые окна и фонари.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0b1420;--pl:#111d2c;--ink:#f2ead9;--mut:#a9b3bf;--li:#ffcf86;--ra:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--li);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.map{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.zieht{cursor:grabbing}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;transition:opacity .25s}
+.pin i{width:13px;height:13px;border-radius:50%;background:var(--li);box-shadow:0 0 0 4px rgba(11,20,32,.62),0 0 16px 4px rgba(255,207,134,.5)}
+.pin.aus{opacity:0;pointer-events:none}
+.kopf{position:absolute;left:16px;top:14px;pointer-events:none;text-shadow:0 1px 10px #0b1420}
+.kopf h1{font-size:21px;line-height:1.15;font-weight:650;margin:0}
+.kopf p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+.zoom button,.zu{width:46px;height:46px;border-radius:50%;background:rgba(17,29,44,.86);display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wahl{display:flex;background:rgba(17,29,44,.92);border-radius:99px;padding:4px}
+.wahl button{height:40px;padding:0 16px;border-radius:99px;font-size:15px;color:var(--mut);transition:background .2s,color .2s}
+.wahl button[aria-pressed=true]{background:var(--li);color:#1a1206;font-weight:600}
+.map>.wahl{position:absolute;left:12px;bottom:14px}
+.osm{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);text-shadow:0 0 6px #0b1420;text-decoration:none}
+.laedt{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--li);transform-origin:0 0;transform:scaleX(0);transition:transform .25s,opacity .4s}
+</style>
+<div class="app">
+  <div class="map" id="map" aria-label="Ночная карта Ганновера">
+    <canvas id="cv"></canvas><div id="pins"></div>
+    <div class="kopf"><h1>Ганновер ночью, Blender</h1><p id="stand"></p></div>
+    <div class="zoom">
+      <button id="zp" type="button" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zm" type="button" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    </div>
+    <div class="wahl" id="stil"><button type="button" data-s="b" aria-pressed="true">Blender</button><button type="button" data-s="z" aria-pressed="false">Как сейчас на сайте</button></div>
+    <a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende (ODbL)</a>
+    <div class="laedt" id="laedt"></div>
+  </div>
+<style>
+.liste{background:var(--pl);display:flex;gap:10px;overflow-x:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}
+.liste::-webkit-scrollbar{display:none}
+.liste button{flex:none;width:104px;text-align:left;scroll-snap-align:start}
+.liste img{display:block;width:104px;height:78px;object-fit:cover;border-radius:10px;background:#0b1420}
+.liste span{display:block;margin-top:6px;font-size:13px;line-height:1.25;height:2.5em;overflow:hidden}
+.liste button[aria-current=true] img{box-shadow:0 0 0 2px var(--li)}
+@media(min-width:1000px){
+ .app{grid-template:minmax(0,1fr)/336px minmax(0,1fr)}
+ .liste{order:-1;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:16px 12px;overflow:hidden auto;padding:20px 18px;scrollbar-width:thin;scrollbar-color:#2a3b50 transparent}
+ .liste button{width:auto}.liste img{width:100%;height:112px}.liste span{font-size:14px}
+ .kopf{left:22px;top:18px}.kopf h1{font-size:28px}.kopf p{font-size:15px}
+ .zoom{right:18px;top:18px}.map>.wahl{left:22px;bottom:20px}
+}
+</style>
+  <nav class="liste" id="liste" aria-label="Здания"></nav>
+</div>
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog::backdrop{background:rgba(5,10,17,.8)}
+.k{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.bild{position:relative;overflow:hidden;background:#0b1420}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
+.bild .wahl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+.zu{position:absolute;right:12px;top:12px}
+.txt{padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--pl)}
+.txt h2{font-size:26px;line-height:1.12;margin:0 0 6px;font-weight:650;text-wrap:balance}
+.txt p{margin:0;color:var(--mut);font-size:15px}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{height:46px;border-radius:99px;background:#1c2c40;padding:0 18px;display:flex;align-items:center;gap:8px;font-size:15px}
+.nav .haupt{flex:1;justify-content:center;background:var(--li);color:#1a1206;font-weight:600}
+@media(min-width:800px){
+ dialog{margin:auto;width:min(1180px,94vw);height:min(760px,90vh);border-radius:22px}
+ .k{grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}.txt{display:flex;flex-direction:column;justify-content:center;padding:32px 30px}
+ .txt h2{font-size:32px}.nav{flex-wrap:wrap;margin-top:26px}.nav .haupt{flex:1 0 100%}
+}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="k">
+  <div class="bild"><img id="iN" alt=""><img id="iA" alt=""><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
+    <button class="zu" id="zu" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="txt"><h2 id="dt"></h2><p id="dj"></p><p id="da"></p>
+    <div class="nav"><button class="haupt" id="zeig" type="button">Показать на карте</button><button id="vor" type="button" aria-label="Предыдущее здание"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="nach" type="button" aria-label="Следующее здание"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+</div></dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

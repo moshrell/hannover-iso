@@ -531,7 +531,7 @@ def anstrahlen(coll, d, kraft=1.):
         for i in range(k):
             p = L.interpolate(i / k, True); q = L.interpolate((i / k + .004) % 1, True); t = np.array([q.x - p.x, q.y - p.y]); t /= (np.linalg.norm(t) or 1); nn = np.array([t[1], -t[0]])
             if g.contains(sg.Point(p.x + nn[0], p.y + nn[1])): nn = -nn
-            z = min(17, fuss + hgt * .5); a = (p.x + nn[0] * 3.2, p.y + nn[1] * 3.2, max(.4, fuss + .5)); lampe(coll, 'SPOT', a, (p.x - nn[0] * 4, p.y - nn[1] * 4, z * .8), 2700 * kraft * min(1.6, max(.25, z / 9)), kegel=150, groesse=.6); n += 1
+            z = min(17, fuss + hgt * .5); a = (p.x + nn[0] * 3.2, p.y + nn[1] * 3.2, max(.4, fuss + .5)); lampe(coll, 'SPOT', a, (p.x - nn[0] * 4, p.y - nn[1] * 4, z * .8), 2300 * kraft * min(1.6, max(.25, z / 9)), kegel=150, groesse=.6); n += 1
     ts = [p for p in top if p[2] > hgt * .62]
     if hgt > 24 and ts:
         c = np.mean(ts, 0)

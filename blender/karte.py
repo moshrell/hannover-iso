@@ -53,13 +53,13 @@ def lauf(li, spp, n):
     return len(K) - n
 if __name__ == '__main__':
     was = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
-    if was == 'kern': r = lauf(4, 10, n)
-    elif was == 'nah': r = lauf(5, 16, n)
-    elif was == 'stadt': r = lauf(1, 12, n)
+    if was == 'kern': r = lauf(4, 9, n)
+    elif was == 'nah': r = lauf(5, 12, n)
+    elif was == 'stadt': r = lauf(1, 8, n)
     else:               # Einzelbilder für die Karten: Abendlicht und Nacht, Seitenverhältnis 1:1
         L = [x for x in (['neuesRathaus', 'ihmezentrum'] + list(LB)) if not os.path.exists(f'{ROH}/karten/{x}-nacht.webp')]; L = list(dict.fromkeys(L))
         for x in L[:n]:
-            b = LB[x]; w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; px = 1280
-            A, N_ = stueck((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), px / w, 24, ['a', 'n']); sichern(A, f'{ROH}/karten/{x}-abend.webp', 88); sichern(N_, f'{ROH}/karten/{x}-nacht.webp', 88)
+            b = LB[x]; w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; px = 1080      # Abendlicht wird in pyramide.py aus den fertigen Kacheln geschnitten (gleicher Ausschnitt)
+            N_ = stueck((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), px / w, 12, None, abend_=0)[0]; sichern(N_, f'{ROH}/karten/{x}-nacht.webp', 88)
         r = len(L) - n
     sys.exit(0 if r <= 0 else 3)
