@@ -30,17 +30,20 @@
   .rh.static * { transition:none !important; }
   .stage svg.out { opacity:0; transform:scale(.97); }
   .ctrl { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
-  .btn { appearance:none; border:1px solid rgba(255,231,163,.35); background:rgba(255,231,163,.06); color:var(--txt);
-         font:500 .95rem/1 inherit; padding:.85rem 1.1rem; border-radius:999px; cursor:pointer; display:inline-flex; gap:.6rem; align-items:center; min-height:48px; -webkit-tap-highlight-color:transparent;
-         transition:background .3s, border-color .3s, box-shadow .3s, transform .2s; }
-  .btn:hover { background:rgba(255,231,163,.12); }
-  .btn:active { transform:scale(.95); background:rgba(255,231,163,.2); }
-  .btn:focus-visible { outline:2px solid var(--glow); outline-offset:3px; }
-  .btn[aria-pressed="true"] { background:rgba(255,231,163,.18); border-color:var(--glow); box-shadow:0 0 22px rgba(255,231,163,.25); }
-  .btn i { width:9px; height:9px; border-radius:50%; background:var(--glow); box-shadow:0 0 10px var(--glow); flex:none; }
-  .btn.ic { width:48px; padding:0; justify-content:center; font-size:1.25rem; }
-  .side { font:500 .78rem/1.5 ui-monospace, Menlo, monospace; letter-spacing:.08em; color:var(--glow-d); min-width:12ch; text-align:center; }
-  .read { flex:1 1 100%; font:500 .78rem/1.5 ui-monospace, Menlo, monospace; color:var(--mut); letter-spacing:.06em; }
+  /* Lichtschalter: zwei Felder, der helle Knopf gleitet zum gewählten; an = goldgelb mit Schein, aus = kühles Nachtblau */
+  .sw { appearance:none; -webkit-appearance:none; position:relative; display:grid; grid-template-columns:1fr 1fr; width:272px; max-width:100%; min-height:52px; padding:4px; border-radius:999px; cursor:pointer;
+        border:1px solid rgba(237,232,221,.2); background:rgba(237,232,221,.05); color:var(--txt); -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+        transition:border-color .45s var(--ease), box-shadow .45s var(--ease), background .45s var(--ease); }
+  .sw::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:999px; background:#33414F;
+                transition:transform .45s var(--ease), background .45s var(--ease), box-shadow .45s var(--ease); }
+  .sw-o { position:relative; display:flex; align-items:center; justify-content:center; gap:.5rem; font:500 .95rem/1 Geist, ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; white-space:nowrap; transition:color .35s var(--ease); }
+  .sw-o svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; transition:fill .35s var(--ease); }
+  .sw-n { color:#fff; } .sw-l { color:var(--mut); }
+  .sw[aria-checked="true"] { border-color:var(--glow); background:rgba(255,231,163,.08); box-shadow:0 0 34px rgba(255,214,120,.28); }
+  .sw[aria-checked="true"]::before { transform:translateX(100%); background:var(--glow); box-shadow:0 0 22px rgba(255,214,120,.6); }
+  .sw[aria-checked="true"] .sw-n { color:var(--mut); } .sw[aria-checked="true"] .sw-l { color:#1A1408; } .sw[aria-checked="true"] .sw-l svg { fill:rgba(255,150,30,.45); }
+  .sw:active::before { filter:brightness(1.15); } .sw:focus-visible { outline:2px solid var(--glow); outline-offset:3px; }
+  @media (hover:hover) { .sw:hover { border-color:rgba(255,231,163,.55); } }
 
   .credit { margin-top:2rem; font:.72rem/1.5 ui-monospace, Menlo, monospace; color:rgba(237,232,221,.35); }
 
@@ -53,14 +56,13 @@
   /* Einbettung in die Karte (?embed): nur Zeichnung + Knopf */
   html.embed .intro, html.embed .credit { display:none; }
   html.embed .wrap { display:block; min-height:0; padding:8px 12px 16px; max-width:none; }
-  html.embed .stage { width:min(100%, calc((100svh - 112px) * var(--ar))); margin:0 auto; }
+  html.embed .stage { width:min(100%, calc((100svh - 92px) * var(--ar))); margin:0 auto; }
   /* In der Karte darf der Rahmen selbst nie scrollen: sonst „klebt“ ein Wisch über der Zeichnung am Rahmen (Chrome), und die Karte darunter lässt sich auf dem Telefon nicht weiterschieben */
   html.embed, html.embed body { height:100%; overflow:hidden; }
   html.embed .side-col { max-width:880px; margin:0 auto; }
   @media (max-width:899px) { html.embed .wrap { min-height:100svh; display:flex; flex-direction:column; justify-content:center; } }
   /* Bedienleiste in der Einbettung: mittig und fest, damit nichts springt */
   html.embed .ctrl { flex-direction:column; justify-content:center; align-items:center; gap:8px; }
-  html.embed .read { flex:none; width:100%; text-align:center; min-height:1.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   /* Abendlicht-Ablauf: der Ablauf wird in studio.js getaktet; hier nur die Keyframes. Kurzes Aufflackern beim Einschalten (wflick, nur einzelne Fenster),
      Sterne und Laternenkrone atmen, Deckfenster (.ov) blenden einzelne Fenster weich aus und wieder ein. */

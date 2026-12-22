@@ -68,14 +68,14 @@
   const setMask = on => { ['webkitMaskImage', 'maskImage'].forEach(k => { lit.style[k] = on ? MASK : ''; }); ['webkitMaskSize', 'maskSize'].forEach(k => { lit.style[k] = on ? '100% 300%' : ''; }); };
   const setPos = p => { lit.style.webkitMaskPosition = lit.style.maskPosition = `0% ${p}%`; };
   const DUR = 5200 * (calm ? .4 : 1);
-  const state = { lit: false }, bLight = document.getElementById('b-light'), read = document.getElementById('read');
+  const state = { lit: false }, bLight = document.getElementById('b-light');
   let doneT = 0;
   function applyLight() {
     const on = state.lit, quick = svg.classList.contains('instant');
     clearTimeout(doneT);
     const EZ = `${DUR}ms cubic-bezier(.45,.05,.35,1)`, trans = quick ? 'none' : `-webkit-mask-position ${EZ}, mask-position ${EZ}`;
     lit.style.transition = 'none'; svg.style.visibility = '';
-    if (quick) { setMask(false); lit.style.visibility = on ? 'visible' : 'hidden'; svg.style.visibility = on ? 'hidden' : ''; life(on, true); finish(on); return; }
+    if (quick) { setMask(false); lit.style.visibility = on ? 'visible' : 'hidden'; svg.style.visibility = on ? 'hidden' : ''; life(on, true); return; }
     lit.style.visibility = 'visible'; setMask(true); setPos(on ? 0 : 100); lit.getBoundingClientRect();   // Startwert festhalten
     lit.style.transition = trans;
     life(on, false);
@@ -86,9 +86,7 @@
       if (on) { svg.style.visibility = 'hidden'; } else { lit.style.visibility = 'hidden'; }
       life(on, true);
     }, DUR + 120);
-    finish(on);
   }
-  const finish = on => { read.textContent = on ? 'Abendlicht · Fenster, Fassade' : 'Nacht'; };
   /* Ruhezustand: Laternenkrone und Sterne atmen; ein paar Prozent der Fenster gehen immer wieder weich aus und wieder an. */
   const NS = 'http://www.w3.org/2000/svg', rr = (a, b) => a + Math.random() * (b - a);
   let pool = null, ovs = [], gen = 0;
@@ -134,9 +132,8 @@
     setTimeout(() => old.forEach(o => o.el.remove()), 2000);
   }
   let demo = [];
-  const setLit = v => { state.lit = v; bLight.setAttribute('aria-pressed', v); applyLight(); };
+  const setLit = v => { state.lit = v; bLight.setAttribute('aria-checked', v); applyLight(); };
   bLight.addEventListener('click', () => { demo.forEach(clearTimeout); demo = []; setLit(!state.lit); });
-  read.textContent = 'Nacht';
     if (q.has('sofort')) { svg.classList.add('instant'); setLit(true); }
   else demo = [setTimeout(() => setLit(true), 700)];   // bleibt an; der Knopf schaltet zurück auf Nacht
 })();

@@ -1,6 +1,6 @@
 /* Telemax (Fernmeldeturm Hannover-Buchholz, 1992, 282 m) – Modul. Lokal: x Ost, y Süd, z Höhe, Gelände z = 1 (Z0).
-   Quadratischer, leicht verjüngter weißer Betonschaft (Mitte bei 22/22), unten pyramidenförmiger grauer Sockel; bei ≈ 105–128 m
-   unter der untersten Plattform ein 20-m-Würfel (Betriebskabine, außermittig nach Osten, dunkle Paneele); darüber 7 gestapelte quadratische Plattformen
+   Quadratischer, leicht verjüngter weißer Betonschaft (Mitte bei 22/22), unten pyramidenförmiger grauer Sockel; der Schaft reicht
+   bis unter die unterste Plattform, bei ≈ 118–135 m sitzt an ihm die helle Betriebskabine (nach Osten versetzt); darüber 7 gestapelte quadratische Plattformen
    (unten ≈ 32 m breit, oben ≈ 22 m) mit weißen Technikräumen und Untersicht; weißer Kopf mit Öffnungen, oben der rot-weiß gebänderte Antennenmast.
    Plattformzahl und Kabine nach Kadern v_03/v_05 und de.wikipedia (sieben Plattformen, 20-m-Kabine asymmetrisch). Maße geschätzt (siehe README). */
 (() => {
@@ -12,7 +12,7 @@
       for (let i = 0; i < n; i++) d += `M${f2(i * st)} 0L${f2(i * st + st / 2)} ${f2(h)}L${f2((i + 1) * st)} 0`; return `<path class="dt sl-d" d="${d}"/>`; };
     const slabDeco = (len, h) => hl(0, len, h * .5);
     const panel = (len, h) => `<path class="dt" d="M${f2(len * .12)} ${f2(h * .1)}H${f2(len * .88)}V${f2(h * .9)}H${f2(len * .12)}Z"/>` + hl(len * .12, len * .88, h * .5) + `<path class="dt" d="M${f2(len / 2)} ${f2(h * .1)}V${f2(h * .9)}"/>`;
-    const cabinPanels = (len, h) => { let d = ''; for (let i = 1; i < 4; i++) d += `M${f2(len * i / 4)} ${f2(h * .05)}V${f2(h * .95)}`; for (let j = 1; j < 3; j++) d += `M${f2(len * .03)} ${f2(h * j / 3)}H${f2(len * .97)}`; return `<path class="dt" d="${d}"/>`; };
+    const cabinPanels = (len, h) => { let d = ''; for (let i = 1; i < 6; i++) d += `M${f2(len * i / 6)} ${f2(h * .05)}V${f2(h * .95)}`; for (let j = 1; j < 7; j++) d += `M${f2(len * .03)} ${f2(h * j / 7)}H${f2(len * .97)}`; return `<path class="dt" d="${d}"/>`; };
     const head = (len, h) => { let w = ''; for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) w += `<rect class="wn${H.vari()}" data-f="3" x="${f2(len * (.14 + i * .29))}" y="${f2(h * (.12 + r * .29))}" width="${f2(len * .2)}" height="${f2(h * .2)}"/>`; return wins(w); };
     const cabin = (len, h) => wins(winR(len * .18, h * .3, len * .64, h * .42, 2));
     const box = (K, hw, z, h, mat, deco = {}) => K.box(C0 - hw, C0 - hw, Z0 + z, 2 * hw, 2 * hw, h, mat, deco);
@@ -24,11 +24,13 @@
       [[[c - b, c - b], [c + b, c - b], [c + t, c - t], [c - t, c - t]], [[c + b, c - b], [c + b, c + b], [c + t, c + t], [c + t, c - t]],
         [[c + b, c + b], [c - b, c + b], [c - t, c + t], [c + t, c + t]], [[c - b, c + b], [c - b, c - b], [c - t, c - t], [c - t, c + t]]]
         .forEach(q => { s += K.face([[...q[0], z1], [...q[1], z1], [...q[2], z2], [...q[3], z2]], 'sl'); });
-      // Schaft (8 Segmente, Verjüngung 5,2 → 4,3 m Halbbreite, Basis ≈ 11 m laut Wikipedia)
-      const segs = 8, zs = 11, ze = 106, dz = (ze - zs) / segs;
-      for (let i = 0; i < segs; i++) { const z = zs + i * dz, hw = 5.2 - (z - zs) * .0095; s += box(K, hw, z, dz + .05, 'pl', all4(seam)); }
-      // Betriebskabine: 20-m-Würfel, hängt außermittig (nach Osten) unter der untersten Plattform (Kadr v_03, v_05)
-      s += K.box(C0 - 6, C0 - 10, Z0 + 118, 20, 20, 20, 'sl', all4(cabinPanels));
+      // Schaft läuft ohne Lücke bis unter die unterste Plattform (Google Earth 331°, Neigung 75°: links neben der Kabine ist er bis oben zu sehen)
+      const segs = 10, zs = 11, ze = 138, dz = (ze - zs) / segs, HW = z => 5.9 - (z - zs) * .005;
+      for (let i = 0; i < segs; i++) { const z = zs + i * dz; s += box(K, HW(z), z, dz + .05, 'pl', all4(seam)); if (i === 6) s += box(K, HW(z) + 1.1, z + dz - .6, .8, 'pl'); }
+      // Betriebskabine: heller Würfel mit Paneelraster, sitzt fest am Schaft (nach Osten versetzt, vorn 1,7 m vorstehend) und stößt oben an die Plattform
+      s += K.box(C0 - 1.4, C0 - 7.5, Z0 + 118, 15.2, 15, 17.4, 'pl', all4(cabinPanels));
+      // Auskragung unter der untersten Plattform
+      s += K.box(C0 - 5.6, C0 - 7.8, Z0 + 135.4, 19.8, 15.6, 3, 'sl', all4(brace));
       // 7 Plattformen: unten die breite Antennenplattform, darüber sechs schmalere; je weißer Technikraum, Unterzüge, Platte mit Geländer
       const P0 = 138, PITCH = 10.6;
       for (let i = 0; i < 7; i++) {

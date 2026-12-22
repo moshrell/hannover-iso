@@ -157,8 +157,36 @@
   map.addEventListener('dblclick', e => { if (e.target.closest('button') && !e.target.closest('.km-pin')) return; const r = map.getBoundingClientRect(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top); });
   document.getElementById('zin').addEventListener('click', () => { hideHint(); zoomAt(1.5, map.clientWidth / 2, map.clientHeight / 2); settle(); });
   document.getElementById('zout').addEventListener('click', () => { hideHint(); zoomAt(1 / 1.5, map.clientWidth / 2, map.clientHeight / 2); });
-  document.getElementById('zall').addEventListener('click', () => { hideHint(); fly((M.box[0] + M.box[2]) / 2, (M.box[1] + M.box[3]) / 2, zMin); });
-  window.addEventListener('resize', () => { if (M) { fit(); zMin = Math.min(map.clientWidth / (M.box[2] - M.box[0]), map.clientHeight / (M.box[3] - M.box[1])) * .95; clamp(); apply(); } });
+  /* Vollbild: die Karte legt sich über das ganze Fenster (geht überall, auch auf dem iPhone); wo der Browser es kann, verschwindet zusätzlich seine eigene Leiste.
+     Der Platz in der Seite bleibt reserviert, die Seite springt beim Öffnen und Schließen nicht. Schließen: derselbe Knopf, Esc oder „Zurück“. */
+  const bFull = document.getElementById('zfull'), html = document.documentElement;
+  let full = false, scroll0 = 0;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function setFull(on, viaBack) {
+    if (on === full) return; full = on; hideHint();
+    if (on) { scroll0 = window.scrollY; map.parentElement.style.minHeight = map.offsetHeight + 'px'; }
+    map.classList.toggle('full', on); html.classList.toggle('km-full', on);
+    bFull.setAttribute('aria-pressed', on); bFull.setAttribute('aria-label', on ? 'Vollbild beenden' : 'Karte im Vollbild');
+    resized();
+    if (on) {
+      history.pushState({ kmFull: 1 }, '');
+      const rq = html.requestFullscreen || html.webkitRequestFullscreen;
+      if (rq) { try { const p = rq.call(html, { navigationUI: 'hide' }); if (p && p.catch) p.catch(err => console.warn('karte: Vollbild des Browsers nicht möglich', err.message)); } catch (err) { console.warn('karte: Vollbild', err.message); } }
+    } else {
+      map.parentElement.style.minHeight = '';
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      if (!viaBack && history.state && history.state.kmFull) history.back();
+      const back = () => window.scrollTo({ top: scroll0, behavior: 'instant' }); back(); setTimeout(back, 60); setTimeout(back, 350);
+    }
+  }
+  bFull.addEventListener('click', () => setFull(!full));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, () => { if (!fsEl() && full) setFull(false); }));
+  window.addEventListener('popstate', () => { if (full) setFull(false, true); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && full && !dlg.open) setFull(false); });
+  // Größe geändert: die Bildmitte bleibt, wo sie war
+  function resized() { if (!M) return; const w0 = cw, h0 = ch; fit(); v.x += (cw - w0) / 2; v.y += (ch - h0) / 2;
+    zMin = Math.min(map.clientWidth / (M.box[2] - M.box[0]), map.clientHeight / (M.box[3] - M.box[1])) * .95; clamp(); tiles(); }
+  window.addEventListener('resize', resized);
 
   /* ---------- Detailansicht eines Wahrzeichens (eigene Seite im Rahmen, mit Abendlicht) ----------
      Telefon: unterer Bogen (Wischen nach unten, Esc, Tippen daneben, × oder „Zur Karte“ schließen). Rechner: Fenster. */

@@ -8,7 +8,7 @@ ISO.landmark('gartenkirche', H => {
   const Zh = z => Z0 + z;                                   // Höhe über Gelände -> lokales z
 
   /* ---------- Maße (m über Gelände), aus den Kadern geschätzt (Maßstab: Querhausbreite / Strebepfeilerabstand aus OSM) ---------- */
-  const EAVE = 13.5, RIDGE = 25.5, ARM = 21.6;               // Traufe der Halle, First des Hauptdachs, First der Querhausdächer
+  const EAVE = 13.5, RIDGE = 25.5, ARM = 23.8;               // Traufe der Halle, First des Hauptdachs, First der Querhausdächer
   const YN = 8.1, YC = 16.15, YS = 24.2;                      // Nordwand, Mittelachse, Südwand der Halle
   const KZ = (RIDGE - EAVE) / (YS - YC);                      // Dachsteigung (m Höhe je m Tiefe)
   const TX0 = 1.0, TX1 = 8.7, TY0 = 11.0, TY1 = 21.0, TH = 37.0;   // Turm
@@ -176,7 +176,9 @@ ISO.landmark('gartenkirche', H => {
     const len = XB - XA, um = len / 2, xm = XA + um, rise = ARM - EAVE;
     // Dachfläche des Südarms (Ostseite) auf dem Hauptdach: Kehle vom Eckpunkt der Traufe bis zum Firstpunkt
     const vv = YS - (ARM - EAVE) / KZ;
-    let s = K.face([[XB, YF, Zh(EAVE)], [xm, YF, Zh(ARM)], [xm, vv, Zh(ARM)], [XB, YS, Zh(EAVE)]], 'sl');
+    let s = roofPlane(K, [[XA, YF, Zh(EAVE)], [XA, YS, Zh(EAVE)], [xm, vv, Zh(ARM)], [xm, YF, Zh(ARM)]], 'sl', .9);   // Westseite (in der Karteikarte die sichtbare)
+    s += roofPlane(K, [[XB, YS, Zh(EAVE)], [XB, YF, Zh(EAVE)], [xm, YF, Zh(ARM)], [xm, vv, Zh(ARM)]], 'sl', .9);
+    s += K.wall([XA, YS], [XA, YF], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .5, 1.8));
     // Ostwand des Arms (schmaler Streifen) und Südfront bis zur Traufe
     s += K.wall([XB, YF], [XB, YS], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .5, 1.8));
     s += K.wall([XA, YF], [XB, YF], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .6, 1.8) + `<path class="dt" d="${hline(l, h - 1.0)}"/>`);
@@ -187,7 +189,7 @@ ISO.landmark('gartenkirche', H => {
     const r1 = rose(um, z(10.6), 3.0, 2);
     ov += r1.fr + wins(r1.wn);
     // drei Lanzetten im Giebel (mittlere höher)
-    const gl = [[um - 1.45, 15.6, 18.2], [um, 15.2, 19.3], [um + 1.45, 15.6, 18.2]].map(([c, zb, zt]) => lan(ARM, c, zb, zt, .75, 2, 1));
+    const gl = [[um - 1.35, 15.4, 18.9], [um, 15.2, 20.6], [um + 1.35, 15.4, 18.9]].map(([c, zb, zt]) => lan(ARM, c, zb, zt, .75, 2, 1));
     gl.forEach(a => { ov += a.fr + wins(a.wn); });
     // Gesimse unter der Rose und an der Traufe
     ov += `<path class="dt" d="${hline(len, z(4.9))}${hline(len, z(EAVE))}"/>`;
@@ -197,9 +199,10 @@ ISO.landmark('gartenkirche', H => {
     s += K.wall([px0, vp], [px1, vp], Zh(0), Zh(5.0), 'st', (l, h) => {
       return `<path class="dt" d="${garch(l / 2 - 1.15, h - 4.1, 2.3, 4.1)}"/><path class="lv" d="${garch(l / 2 - .95, h - 3.9, 1.9, 3.9)}"/><path class="dt" d="${hline(l, h - 1)}"/>`;
     });
-    s += K.wall([px1, vp], [px1, YF], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8));
+    s += K.wall([px1, vp], [px1, YF], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8)) + K.wall([px0, YF], [px0, vp], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8));
     const pg = shadeK(K, 0, 1);
     s += overlay(K, px0, vp, px1, vp, Zh(5.0), `<path class="st ${pg}" d="M0 0L${f2(pm - px0)} -2.4L${f2(px1 - px0)} 0Z"/><path class="dt" d="M0 0L${f2(pm - px0)} -2.4L${f2(px1 - px0)} 0"/><path class="dt" d="M${f2(pm - px0 - .4)} -.9v-.9h.8v.9"/>`);
+    s += K.face([[px0, YF, Zh(5.0)], [pm, YF, Zh(7.4)], [pm, vp, Zh(7.4)], [px0, vp, Zh(5.0)]], 'sl');
     s += K.face([[px1, vp, Zh(5.0)], [pm, vp, Zh(7.4)], [pm, YF, Zh(7.4)], [px1, YF, Zh(5.0)]], 'sl');
     // Eckpilaster: schlanke Streben an den beiden Enden der Front, mit Fiale
     [[XA + .05, YF - .05], [XB - 1.05, YF - .05]].forEach(([x, y]) => {

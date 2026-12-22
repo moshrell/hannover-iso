@@ -9,7 +9,7 @@
 (() => {
   const Z0 = 1;
   ISO.landmark('marktkirche', H => {
-    const { f2, hl, vl, winG, wins, garch, louvre, groupM, clockSVG, star, lathe, roofPlane } = H, M = [], add = m => (M.push(m), m);
+    const { f2, hl, vl, winG, wins, garch, louvre, groupM, clockSVG, lathe, roofPlane } = H, M = [], add = m => (M.push(m), m);
     const bk = q => groupM('bk', q);
     // ---------- Maße (absolute Höhe: Gelände z = 1) ----------
     const HW = 17, EA = Z0 + HW;                       // Traufe der Schiffe
@@ -56,15 +56,22 @@
         s += K.face([[x + .8, TY1, Z0 + 34.6], [x + .8, TY1, Z0 + 33], [x + .8, TY1 + 1.7, Z0 + 33]], 'cu');
         s += K.face([[x - .8, TY1, Z0 + 34.6], [x - .8, TY1, Z0 + 33], [x - .8, TY1 + 1.7, Z0 + 33]], 'cu');
       });
-      // Giebel (Kadern v_04 Ost, v_06/v_08 Nord, v_05 West): Pentagramm im Ring, darüber ein kleines Kreuz, zwei Schlitze (Ost); Uhren sind auf keinem Kader zu sehen
-      const gab = (len, sh, slits) => () => groupM('bk', `<path class="bk ${sh}" d="M0 0L${f2(len / 2)} ${-GH}L${f2(len)} 0Z"/>${hl(.6, len - .6, -.5)}<path class="dt cu-d" d="M0 0L${f2(len / 2)} ${-GH}L${f2(len)} 0"/>`
-        + vl(len / 2, -GH, -GH - 1.3) + hl(len / 2 - .45, len / 2 + .45, -GH - .8) + star(len / 2, -5.4, 2.1, 5)
-        + (slits ? `<path class="lv" d="${garch(len / 2 - 1.5, -10.6, .6, 1.6)}"/><path class="lv" d="${garch(len / 2 + .9, -10.6, .6, 1.6)}"/>` : ''));
+      // Giebel (Google Earth 0°/90°/180°/270°, 22.12.2026): Nord und Süd Sechsstern im Ring mit goldenem Zifferblatt, Ost umgekehrtes Pentagramm im Ring,
+      // West nur das goldene Zifferblatt. Darüber überall ein gemauertes Kreuz, in Süd und Ost daneben zwei Schlitze.
+      const SY = -5.1, SR = 3.3;
+      const ring = (c, n) => { const p = Array.from({ length: n }, (_, i) => { const t = (n === 5 ? Math.PI / 2 : -Math.PI / 2) + i * 2 * Math.PI / n; return `${f2(c + SR * Math.cos(t))} ${f2(SY + SR * Math.sin(t))}`; });
+        const d = n === 5 ? 'M' + [0, 2, 4, 1, 3].map(i => p[i]).join('L') + 'Z' : `M${p[0]}L${p[2]}L${p[4]}ZM${p[1]}L${p[3]}L${p[5]}Z`;
+        return `<circle class="ink" cx="${f2(c)}" cy="${SY}" r="${SR}"/><path class="ink" d="${d}"/>`; };
+      const dial = c => { let d = ''; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6, co = Math.cos(t), si = Math.sin(t), q = (r, w) => `${f2(c + r * si + w * co)} ${f2(SY - r * co + w * si)}`, w = i % 3 ? .1 : .17; d += `M${q(1.2, -w)}L${q(1.2, w)}L${q(1.8, w)}L${q(1.8, -w)}Z`; }
+        return `<g class="clk"><path class="ltr" d="${d}"/><circle class="ltr" cx="${f2(c)}" cy="${SY}" r=".2"/>` + [['h', .8], ['m', 1.4]].map(([k, l]) => `<line class="hand au" data-h="${k}" data-cx="${f2(c)}" data-cy="${SY}" data-l="${l}" x1="${f2(c)}" y1="${SY}" x2="${f2(c)}" y2="${f2(SY - l)}"/>`).join('') + '</g>'; };
+      const gab = (len, sh, n, clock, slits) => () => { const c = len / 2; return groupM('bk', `<path class="bk ${sh}" d="M0 0L${f2(c)} ${-GH}L${f2(len)} 0Z"/>${hl(.6, len - .6, -.5)}<path class="dt cu-d" d="M0 0L${f2(c)} ${-GH}L${f2(len)} 0"/>`
+        + `<path class="ink" d="M${f2(c)} ${-GH + 1.5}V-8.9M${f2(c - .7)} ${-GH + 2.7}H${f2(c + .7)}"/>`
+        + (slits ? `<path class="lv" d="${garch(c - 1.35, -10.1, .55, 1.4)}"/><path class="lv" d="${garch(c + .8, -10.1, .55, 1.4)}"/>` : '')) + (n ? ring(c, n) : '') + (clock ? dial(c) : ''); };
       const sLen = TX1 - TX0, eLen = TY1 - TY0;
-      s += K.wall([TX0, TY1], [TX1, TY1], TZ, TZ + .01, 'bk', gab(sLen, 'fr', false));    // Süd (nicht auf den Kadern erkennbar, nach Analogie)
-      s += K.wall([TX1, TY1], [TX1, TY0], TZ, TZ + .01, 'bk', gab(eLen, 'sd', true));     // Ost
-      s += K.wall([TX1, TY0], [TX0, TY0], TZ, TZ + .01, 'bk', gab(sLen, 'fr', false));    // Nord
-      s += K.wall([TX0, TY0], [TX0, TY1], TZ, TZ + .01, 'bk', gab(eLen, 'sd', false));    // West (auf v_05 schwach erkennbar)
+      s += K.wall([TX0, TY1], [TX1, TY1], TZ, TZ + .01, 'bk', gab(sLen, 'fr', 6, true, true));      // Süd
+      s += K.wall([TX1, TY1], [TX1, TY0], TZ, TZ + .01, 'bk', gab(eLen, 'sd', 5, false, true));     // Ost
+      s += K.wall([TX1, TY0], [TX0, TY0], TZ, TZ + .01, 'bk', gab(sLen, 'fr', 6, true, false));     // Nord
+      s += K.wall([TX0, TY0], [TX0, TY1], TZ, TZ + .01, 'bk', gab(eLen, 'sd', 0, true, false));     // West
       // Kreuzdach zwischen den vier Giebeln
       const c = [[TX0, TY0], [TX1, TY0], [TX1, TY1], [TX0, TY1]], m = [[CX, TY0], [TX1, CY], [CX, TY1], [TX0, CY]], O = [CX, CY, TZ + GH], faces = [];
       for (let i = 0; i < 4; i++) { const ci = [...c[i], TZ], mA = [...m[(i + 3) % 4], TZ + GH], mB = [...m[i], TZ + GH]; faces.push([ci, mA, O], [ci, O, mB]); }

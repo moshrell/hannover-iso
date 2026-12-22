@@ -915,7 +915,7 @@ ISO.landmark('gartenkirche', H => {
   const Zh = z => Z0 + z;                                   // Höhe über Gelände -> lokales z
 
   /* ---------- Maße (m über Gelände), aus den Kadern geschätzt (Maßstab: Querhausbreite / Strebepfeilerabstand aus OSM) ---------- */
-  const EAVE = 13.5, RIDGE = 25.5, ARM = 21.6;               // Traufe der Halle, First des Hauptdachs, First der Querhausdächer
+  const EAVE = 13.5, RIDGE = 25.5, ARM = 23.8;               // Traufe der Halle, First des Hauptdachs, First der Querhausdächer
   const YN = 8.1, YC = 16.15, YS = 24.2;                      // Nordwand, Mittelachse, Südwand der Halle
   const KZ = (RIDGE - EAVE) / (YS - YC);                      // Dachsteigung (m Höhe je m Tiefe)
   const TX0 = 1.0, TX1 = 8.7, TY0 = 11.0, TY1 = 21.0, TH = 37.0;   // Turm
@@ -1083,7 +1083,9 @@ ISO.landmark('gartenkirche', H => {
     const len = XB - XA, um = len / 2, xm = XA + um, rise = ARM - EAVE;
     // Dachfläche des Südarms (Ostseite) auf dem Hauptdach: Kehle vom Eckpunkt der Traufe bis zum Firstpunkt
     const vv = YS - (ARM - EAVE) / KZ;
-    let s = K.face([[XB, YF, Zh(EAVE)], [xm, YF, Zh(ARM)], [xm, vv, Zh(ARM)], [XB, YS, Zh(EAVE)]], 'sl');
+    let s = roofPlane(K, [[XA, YF, Zh(EAVE)], [XA, YS, Zh(EAVE)], [xm, vv, Zh(ARM)], [xm, YF, Zh(ARM)]], 'sl', .9);   // Westseite (in der Karteikarte die sichtbare)
+    s += roofPlane(K, [[XB, YS, Zh(EAVE)], [XB, YF, Zh(EAVE)], [xm, YF, Zh(ARM)], [xm, vv, Zh(ARM)]], 'sl', .9);
+    s += K.wall([XA, YS], [XA, YF], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .5, 1.8));
     // Ostwand des Arms (schmaler Streifen) und Südfront bis zur Traufe
     s += K.wall([XB, YF], [XB, YS], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .5, 1.8));
     s += K.wall([XA, YF], [XB, YF], Zh(0), Zh(EAVE), 'st', (l, h) => crs(l, h, 1.2, EAVE - .6, 1.8) + `<path class="dt" d="${hline(l, h - 1.0)}"/>`);
@@ -1094,7 +1096,7 @@ ISO.landmark('gartenkirche', H => {
     const r1 = rose(um, z(10.6), 3.0, 2);
     ov += r1.fr + wins(r1.wn);
     // drei Lanzetten im Giebel (mittlere höher)
-    const gl = [[um - 1.45, 15.6, 18.2], [um, 15.2, 19.3], [um + 1.45, 15.6, 18.2]].map(([c, zb, zt]) => lan(ARM, c, zb, zt, .75, 2, 1));
+    const gl = [[um - 1.35, 15.4, 18.9], [um, 15.2, 20.6], [um + 1.35, 15.4, 18.9]].map(([c, zb, zt]) => lan(ARM, c, zb, zt, .75, 2, 1));
     gl.forEach(a => { ov += a.fr + wins(a.wn); });
     // Gesimse unter der Rose und an der Traufe
     ov += `<path class="dt" d="${hline(len, z(4.9))}${hline(len, z(EAVE))}"/>`;
@@ -1104,9 +1106,10 @@ ISO.landmark('gartenkirche', H => {
     s += K.wall([px0, vp], [px1, vp], Zh(0), Zh(5.0), 'st', (l, h) => {
       return `<path class="dt" d="${garch(l / 2 - 1.15, h - 4.1, 2.3, 4.1)}"/><path class="lv" d="${garch(l / 2 - .95, h - 3.9, 1.9, 3.9)}"/><path class="dt" d="${hline(l, h - 1)}"/>`;
     });
-    s += K.wall([px1, vp], [px1, YF], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8));
+    s += K.wall([px1, vp], [px1, YF], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8)) + K.wall([px0, YF], [px0, vp], Zh(0), Zh(5.0), 'st', (l, h) => crs(l, h, 1.2, 4.6, 1.8));
     const pg = shadeK(K, 0, 1);
     s += overlay(K, px0, vp, px1, vp, Zh(5.0), `<path class="st ${pg}" d="M0 0L${f2(pm - px0)} -2.4L${f2(px1 - px0)} 0Z"/><path class="dt" d="M0 0L${f2(pm - px0)} -2.4L${f2(px1 - px0)} 0"/><path class="dt" d="M${f2(pm - px0 - .4)} -.9v-.9h.8v.9"/>`);
+    s += K.face([[px0, YF, Zh(5.0)], [pm, YF, Zh(7.4)], [pm, vp, Zh(7.4)], [px0, vp, Zh(5.0)]], 'sl');
     s += K.face([[px1, vp, Zh(5.0)], [pm, vp, Zh(7.4)], [pm, YF, Zh(7.4)], [px1, YF, Zh(5.0)]], 'sl');
     // Eckpilaster: schlanke Streben an den beiden Enden der Front, mit Fiale
     [[XA + .05, YF - .05], [XB - 1.05, YF - .05]].forEach(([x, y]) => {
@@ -2532,7 +2535,7 @@ ISO.landmark('kroepcke', H => {
 (() => {
   const Z0 = 1;
   ISO.landmark('marktkirche', H => {
-    const { f2, hl, vl, winG, wins, garch, louvre, groupM, clockSVG, star, lathe, roofPlane } = H, M = [], add = m => (M.push(m), m);
+    const { f2, hl, vl, winG, wins, garch, louvre, groupM, clockSVG, lathe, roofPlane } = H, M = [], add = m => (M.push(m), m);
     const bk = q => groupM('bk', q);
     // ---------- Maße (absolute Höhe: Gelände z = 1) ----------
     const HW = 17, EA = Z0 + HW;                       // Traufe der Schiffe
@@ -2579,15 +2582,22 @@ ISO.landmark('kroepcke', H => {
         s += K.face([[x + .8, TY1, Z0 + 34.6], [x + .8, TY1, Z0 + 33], [x + .8, TY1 + 1.7, Z0 + 33]], 'cu');
         s += K.face([[x - .8, TY1, Z0 + 34.6], [x - .8, TY1, Z0 + 33], [x - .8, TY1 + 1.7, Z0 + 33]], 'cu');
       });
-      // Giebel (Kadern v_04 Ost, v_06/v_08 Nord, v_05 West): Pentagramm im Ring, darüber ein kleines Kreuz, zwei Schlitze (Ost); Uhren sind auf keinem Kader zu sehen
-      const gab = (len, sh, slits) => () => groupM('bk', `<path class="bk ${sh}" d="M0 0L${f2(len / 2)} ${-GH}L${f2(len)} 0Z"/>${hl(.6, len - .6, -.5)}<path class="dt cu-d" d="M0 0L${f2(len / 2)} ${-GH}L${f2(len)} 0"/>`
-        + vl(len / 2, -GH, -GH - 1.3) + hl(len / 2 - .45, len / 2 + .45, -GH - .8) + star(len / 2, -5.4, 2.1, 5)
-        + (slits ? `<path class="lv" d="${garch(len / 2 - 1.5, -10.6, .6, 1.6)}"/><path class="lv" d="${garch(len / 2 + .9, -10.6, .6, 1.6)}"/>` : ''));
+      // Giebel (Google Earth 0°/90°/180°/270°, 22.12.2026): Nord und Süd Sechsstern im Ring mit goldenem Zifferblatt, Ost umgekehrtes Pentagramm im Ring,
+      // West nur das goldene Zifferblatt. Darüber überall ein gemauertes Kreuz, in Süd und Ost daneben zwei Schlitze.
+      const SY = -5.1, SR = 3.3;
+      const ring = (c, n) => { const p = Array.from({ length: n }, (_, i) => { const t = (n === 5 ? Math.PI / 2 : -Math.PI / 2) + i * 2 * Math.PI / n; return `${f2(c + SR * Math.cos(t))} ${f2(SY + SR * Math.sin(t))}`; });
+        const d = n === 5 ? 'M' + [0, 2, 4, 1, 3].map(i => p[i]).join('L') + 'Z' : `M${p[0]}L${p[2]}L${p[4]}ZM${p[1]}L${p[3]}L${p[5]}Z`;
+        return `<circle class="ink" cx="${f2(c)}" cy="${SY}" r="${SR}"/><path class="ink" d="${d}"/>`; };
+      const dial = c => { let d = ''; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6, co = Math.cos(t), si = Math.sin(t), q = (r, w) => `${f2(c + r * si + w * co)} ${f2(SY - r * co + w * si)}`, w = i % 3 ? .1 : .17; d += `M${q(1.2, -w)}L${q(1.2, w)}L${q(1.8, w)}L${q(1.8, -w)}Z`; }
+        return `<g class="clk"><path class="ltr" d="${d}"/><circle class="ltr" cx="${f2(c)}" cy="${SY}" r=".2"/>` + [['h', .8], ['m', 1.4]].map(([k, l]) => `<line class="hand au" data-h="${k}" data-cx="${f2(c)}" data-cy="${SY}" data-l="${l}" x1="${f2(c)}" y1="${SY}" x2="${f2(c)}" y2="${f2(SY - l)}"/>`).join('') + '</g>'; };
+      const gab = (len, sh, n, clock, slits) => () => { const c = len / 2; return groupM('bk', `<path class="bk ${sh}" d="M0 0L${f2(c)} ${-GH}L${f2(len)} 0Z"/>${hl(.6, len - .6, -.5)}<path class="dt cu-d" d="M0 0L${f2(c)} ${-GH}L${f2(len)} 0"/>`
+        + `<path class="ink" d="M${f2(c)} ${-GH + 1.5}V-8.9M${f2(c - .7)} ${-GH + 2.7}H${f2(c + .7)}"/>`
+        + (slits ? `<path class="lv" d="${garch(c - 1.35, -10.1, .55, 1.4)}"/><path class="lv" d="${garch(c + .8, -10.1, .55, 1.4)}"/>` : '')) + (n ? ring(c, n) : '') + (clock ? dial(c) : ''); };
       const sLen = TX1 - TX0, eLen = TY1 - TY0;
-      s += K.wall([TX0, TY1], [TX1, TY1], TZ, TZ + .01, 'bk', gab(sLen, 'fr', false));    // Süd (nicht auf den Kadern erkennbar, nach Analogie)
-      s += K.wall([TX1, TY1], [TX1, TY0], TZ, TZ + .01, 'bk', gab(eLen, 'sd', true));     // Ost
-      s += K.wall([TX1, TY0], [TX0, TY0], TZ, TZ + .01, 'bk', gab(sLen, 'fr', false));    // Nord
-      s += K.wall([TX0, TY0], [TX0, TY1], TZ, TZ + .01, 'bk', gab(eLen, 'sd', false));    // West (auf v_05 schwach erkennbar)
+      s += K.wall([TX0, TY1], [TX1, TY1], TZ, TZ + .01, 'bk', gab(sLen, 'fr', 6, true, true));      // Süd
+      s += K.wall([TX1, TY1], [TX1, TY0], TZ, TZ + .01, 'bk', gab(eLen, 'sd', 5, false, true));     // Ost
+      s += K.wall([TX1, TY0], [TX0, TY0], TZ, TZ + .01, 'bk', gab(sLen, 'fr', 6, true, false));     // Nord
+      s += K.wall([TX0, TY0], [TX0, TY1], TZ, TZ + .01, 'bk', gab(eLen, 'sd', 0, true, false));     // West
       // Kreuzdach zwischen den vier Giebeln
       const c = [[TX0, TY0], [TX1, TY0], [TX1, TY1], [TX0, TY1]], m = [[CX, TY0], [TX1, CY], [CX, TY1], [TX0, CY]], O = [CX, CY, TZ + GH], faces = [];
       for (let i = 0; i < 4; i++) { const ci = [...c[i], TZ], mA = [...m[(i + 3) % 4], TZ + GH], mB = [...m[i], TZ + GH]; faces.push([ci, mA, O], [ci, O, mB]); }
@@ -3622,8 +3632,8 @@ ISO.landmark('opernhaus', H => {
 
 ;/* ===== telemax.js ===== */
 /* Telemax (Fernmeldeturm Hannover-Buchholz, 1992, 282 m) – Modul. Lokal: x Ost, y Süd, z Höhe, Gelände z = 1 (Z0).
-   Quadratischer, leicht verjüngter weißer Betonschaft (Mitte bei 22/22), unten pyramidenförmiger grauer Sockel; bei ≈ 105–128 m
-   unter der untersten Plattform ein 20-m-Würfel (Betriebskabine, außermittig nach Osten, dunkle Paneele); darüber 7 gestapelte quadratische Plattformen
+   Quadratischer, leicht verjüngter weißer Betonschaft (Mitte bei 22/22), unten pyramidenförmiger grauer Sockel; der Schaft reicht
+   bis unter die unterste Plattform, bei ≈ 118–135 m sitzt an ihm die helle Betriebskabine (nach Osten versetzt); darüber 7 gestapelte quadratische Plattformen
    (unten ≈ 32 m breit, oben ≈ 22 m) mit weißen Technikräumen und Untersicht; weißer Kopf mit Öffnungen, oben der rot-weiß gebänderte Antennenmast.
    Plattformzahl und Kabine nach Kadern v_03/v_05 und de.wikipedia (sieben Plattformen, 20-m-Kabine asymmetrisch). Maße geschätzt (siehe README). */
 (() => {
@@ -3635,7 +3645,7 @@ ISO.landmark('opernhaus', H => {
       for (let i = 0; i < n; i++) d += `M${f2(i * st)} 0L${f2(i * st + st / 2)} ${f2(h)}L${f2((i + 1) * st)} 0`; return `<path class="dt sl-d" d="${d}"/>`; };
     const slabDeco = (len, h) => hl(0, len, h * .5);
     const panel = (len, h) => `<path class="dt" d="M${f2(len * .12)} ${f2(h * .1)}H${f2(len * .88)}V${f2(h * .9)}H${f2(len * .12)}Z"/>` + hl(len * .12, len * .88, h * .5) + `<path class="dt" d="M${f2(len / 2)} ${f2(h * .1)}V${f2(h * .9)}"/>`;
-    const cabinPanels = (len, h) => { let d = ''; for (let i = 1; i < 4; i++) d += `M${f2(len * i / 4)} ${f2(h * .05)}V${f2(h * .95)}`; for (let j = 1; j < 3; j++) d += `M${f2(len * .03)} ${f2(h * j / 3)}H${f2(len * .97)}`; return `<path class="dt" d="${d}"/>`; };
+    const cabinPanels = (len, h) => { let d = ''; for (let i = 1; i < 6; i++) d += `M${f2(len * i / 6)} ${f2(h * .05)}V${f2(h * .95)}`; for (let j = 1; j < 7; j++) d += `M${f2(len * .03)} ${f2(h * j / 7)}H${f2(len * .97)}`; return `<path class="dt" d="${d}"/>`; };
     const head = (len, h) => { let w = ''; for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) w += `<rect class="wn${H.vari()}" data-f="3" x="${f2(len * (.14 + i * .29))}" y="${f2(h * (.12 + r * .29))}" width="${f2(len * .2)}" height="${f2(h * .2)}"/>`; return wins(w); };
     const cabin = (len, h) => wins(winR(len * .18, h * .3, len * .64, h * .42, 2));
     const box = (K, hw, z, h, mat, deco = {}) => K.box(C0 - hw, C0 - hw, Z0 + z, 2 * hw, 2 * hw, h, mat, deco);
@@ -3647,11 +3657,13 @@ ISO.landmark('opernhaus', H => {
       [[[c - b, c - b], [c + b, c - b], [c + t, c - t], [c - t, c - t]], [[c + b, c - b], [c + b, c + b], [c + t, c + t], [c + t, c - t]],
         [[c + b, c + b], [c - b, c + b], [c - t, c + t], [c + t, c + t]], [[c - b, c + b], [c - b, c - b], [c - t, c - t], [c - t, c + t]]]
         .forEach(q => { s += K.face([[...q[0], z1], [...q[1], z1], [...q[2], z2], [...q[3], z2]], 'sl'); });
-      // Schaft (8 Segmente, Verjüngung 5,2 → 4,3 m Halbbreite, Basis ≈ 11 m laut Wikipedia)
-      const segs = 8, zs = 11, ze = 106, dz = (ze - zs) / segs;
-      for (let i = 0; i < segs; i++) { const z = zs + i * dz, hw = 5.2 - (z - zs) * .0095; s += box(K, hw, z, dz + .05, 'pl', all4(seam)); }
-      // Betriebskabine: 20-m-Würfel, hängt außermittig (nach Osten) unter der untersten Plattform (Kadr v_03, v_05)
-      s += K.box(C0 - 6, C0 - 10, Z0 + 118, 20, 20, 20, 'sl', all4(cabinPanels));
+      // Schaft läuft ohne Lücke bis unter die unterste Plattform (Google Earth 331°, Neigung 75°: links neben der Kabine ist er bis oben zu sehen)
+      const segs = 10, zs = 11, ze = 138, dz = (ze - zs) / segs, HW = z => 5.9 - (z - zs) * .005;
+      for (let i = 0; i < segs; i++) { const z = zs + i * dz; s += box(K, HW(z), z, dz + .05, 'pl', all4(seam)); if (i === 6) s += box(K, HW(z) + 1.1, z + dz - .6, .8, 'pl'); }
+      // Betriebskabine: heller Würfel mit Paneelraster, sitzt fest am Schaft (nach Osten versetzt, vorn 1,7 m vorstehend) und stößt oben an die Plattform
+      s += K.box(C0 - 1.4, C0 - 7.5, Z0 + 118, 15.2, 15, 17.4, 'pl', all4(cabinPanels));
+      // Auskragung unter der untersten Plattform
+      s += K.box(C0 - 5.6, C0 - 7.8, Z0 + 135.4, 19.8, 15.6, 3, 'sl', all4(brace));
       // 7 Plattformen: unten die breite Antennenplattform, darüber sechs schmalere; je weißer Technikraum, Unterzüge, Platte mit Geländer
       const P0 = 138, PITCH = 10.6;
       for (let i = 0; i < 7; i++) {

@@ -147,3 +147,6 @@
   .rh .spot { fill:#FFF3CF; opacity:0; } .rh .spot.w { fill:#FFC765; } .rh.lit .spot { opacity:1; }
   .rh .hb { fill:#1C1512; stroke:#332822; stroke-width:.7; stroke-linejoin:round; } .rh .hb.sd { fill:#15100E; }
   .rh.lit .hb { fill:#5E4638; stroke:#8D6E5A; } .rh.lit .hb.sd { fill:#412F27; }
+  /* dunkle Ziegelzeichnung (Sterne, Kreuz) und goldene Zeiger auf Backstein */
+  .rh .ink { fill:none; stroke:#0E0706; stroke-width:.9; stroke-linejoin:round; } .rh.lit .ink { stroke:#2A0F0A; }
+  .rh .hand.au { stroke:#4A3F22; } .rh.lit .hand.au { stroke:#FFC64A; }
