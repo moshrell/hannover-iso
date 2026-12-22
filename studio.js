@@ -16,7 +16,7 @@
   // Drehung nur in der Karte-Detailansicht: meta `card_phi` (Grad) stellt die schönste Seite nach vorn; auf der Karte bleibt die echte Lage (phi aus OSM / `face`)
   const phi = (+((window.LMETA || {})[name] || {}).card_phi || 0) * Math.PI / 180;
   const K = ISO.kernel({ lcx: def.lc[0], lcy: def.lc[1], phi });
-  const fps = def.mods.map(m => m.fp), x0 = Math.min(...fps.map(f => f[0])) - 10, y0 = Math.min(...fps.map(f => f[1])) - 10, x1 = Math.max(...fps.map(f => f[2])) + 10, y1 = Math.max(...fps.map(f => f[3])) + 10;
+  const fps = def.mods.map(m => m.fp), x0 = Math.min(...fps.map(f => f[0])), y0 = Math.min(...fps.map(f => f[1])), x1 = Math.max(...fps.map(f => f[2])), y1 = Math.max(...fps.map(f => f[3]));
   const r = ISO.drawLandmark(name, { lcx: def.lc[0], lcy: def.lc[1], phi });
   let s = `<defs>
     <filter id="wglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -25,10 +25,8 @@
     <linearGradient id="hallglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A3" stop-opacity="0"/><stop offset=".5" stop-color="#FFE7A3" stop-opacity=".35"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></linearGradient>
     <radialGradient id="aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".14"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient>
   </defs><g id="all">`;
-  const g = [[x0 - 30, y0 - 30, 0], [x1 + 30, y0 - 30, 0], [x1 + 30, y1 + 30, 0], [x0 - 30, y1 + 30, 0]];
-  s += `<path fill="url(#gfade)" d="${K.path(g)}Z"/><path class="pave" d="${K.path([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]])}Z"/>`;
-  const ac = K.P((x0 + x1) / 2, (y0 + y1) / 2, def.h * .45);
-  s += `<g class="flood"><ellipse cx="${f2(ac[0])}" cy="${f2(ac[1])}" rx="${f2((x1 - x0 + y1 - y0) * .55)}" ry="${f2(def.h * .9 + 20)}" fill="url(#aura)"/></g>`;
+  // Bodenschein, Bodenplatte und Lichthof: Größe wird unten an den Bildausschnitt angepasst (sonst schneidet der Rahmen sie als Rechteck ab)
+  s += `<ellipse class="floor" fill="url(#gfade)"/><path class="pave"/><g class="flood"><ellipse class="aura" fill="url(#aura)"/></g>`;
   s += `<g class="bld" data-b="${name}" data-o="0">${r.svg}</g></g>`;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'rh'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Isometrische Zeichnung: ' + def.label);
@@ -42,10 +40,16 @@
   const bb = { x: bx0, y: by0, width: bx1 - bx0, height: by1 - by0 }, pad = Math.max(3, Math.max(bb.width, bb.height) * .09);
   const vb = [bb.x - pad, bb.y - pad * 2.2, bb.width + pad * 2, bb.height + pad * 3.2];
   svg.setAttribute('viewBox', vb.map(f2).join(' '));
+  const setA = (sel, o) => { const el = svg.querySelector(sel); Object.entries(o).forEach(([k, v]) => el.setAttribute(k, typeof v === 'number' ? f2(v) : v)); };
+  const m = pad * .5, P0 = K.P((x0 + x1) / 2, (y0 + y1) / 2, 0), hw = vb[2] * .5, mx = vb[0] + hw;
+  setA('.pave', { d: K.path([[x0 - m, y0 - m, 0], [x1 + m, y0 - m, 0], [x1 + m, y1 + m, 0], [x0 - m, y1 + m, 0]]) + 'Z' });
+  setA('.floor', { cx: mx, cy: P0[1], rx: hw, ry: Math.min(hw * .8, vb[1] + vb[3] - P0[1]) });
+  setA('.aura', { cx: mx, cy: vb[1] + vb[3] * .54, rx: hw, ry: vb[3] * .46 });
   stage.style.setProperty('--ar', (vb[2] / vb[3]).toFixed(4));
   // Sterne
   let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  let st = ''; for (let i = 0; i < 40; i++) st += `<circle class="star" cx="${f2(vb[0] + rnd() * vb[2])}" cy="${f2(vb[1] + rnd() * vb[3] * .3)}" r="${f2(.15 + rnd() * .35)}" opacity="${f2(.15 + rnd() * .5)}"/>`;
+  const sr = Math.min(vb[2] * 1.4, vb[3]) / 130;   // Sterngröße im Verhältnis zum Bild (bei kleinen Motiven sonst Kleckse)
+  let st = ''; for (let i = 0; i < 40; i++) st += `<circle class="star" cx="${f2(vb[0] + rnd() * vb[2])}" cy="${f2(vb[1] + rnd() * vb[3] * .3)}" r="${(sr * (.15 + rnd() * .35)).toFixed(3)}" opacity="${f2(.15 + rnd() * .5)}"/>`;
   svg.querySelector('#all').insertAdjacentHTML('afterbegin', st);
   ISO.clock(svg); setInterval(() => { ISO.clock(svg); if (typeof lit !== 'undefined') ISO.clock(lit); }, 20000);
 

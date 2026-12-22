@@ -1924,7 +1924,8 @@ ISO.landmark('heinzvonheidenarena', H => {
     };
 
     /* ---------- Fassaden (Wandkoordinaten: u nach rechts, v nach unten ab Oberkante) ---------- */
-    const rect = (x, y, w, h) => `M${f2(x)} ${f2(y)}h${f2(w)}v${f2(h)}h${f2(-w)}z`;
+    const f1 = v => (Math.round(v * 10) / 10).toString();
+    const rect = (x, y, w, h) => `M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h${f1(-w)}z`;
     const MAT = { 0: 'kc', 1: 'kc', 2: 'pl' };
     // Fensterfeld: ein Pfad je (Klasse × Etagengruppe)
     function windows(len, h, o) {
@@ -1941,7 +1942,7 @@ ISO.landmark('heinzvonheidenarena', H => {
       }
       return Object.entries(acc).map(([k, v]) => { const [f, ...c] = k.split(' '); return `<path class="wn${c.length ? ' ' + c.join(' ') : ''}" data-f="${f}" d="${v.join('')}"/>`; }).join('');
     }
-    const lines = (len, ys) => ys.length ? `<path class="dt" d="${ys.map(y => `M0 ${f2(y)}H${f2(len)}`).join('')}"/>` : '';
+    const lines = (len, ys) => ys.length && len >= 6 ? `<path class="dt" d="${ys.map(y => `M0 ${f1(y)}H${f1(len)}`).join('')}"/>` : '';
     const STRIP = { fh: 3.1, bay: 3.8, ww: 2.2, wh: 1.4, sill: .9, mx: 1.2, pOff: .42, pDim: .22, pHi: .06 };
     const TOWER = { fh: 3.2, bay: 2.9, ww: 1.9, wh: 1.7, sill: .9, mx: 1.0, pOff: .44, pDim: .22, pHi: .05 };
     function deco(p) {
@@ -1962,6 +1963,15 @@ ISO.landmark('heinzvonheidenarena', H => {
       };
     }
 
+    // Wand wie K.wall, aber Anstrahlungs-Streifen nur bei großen Wänden (spart ~25 % SVG)
+    const wall2 = (K, L, R, z0, z1, mat, deco) => {
+      const dx = R[0] - L[0], dy = R[1] - L[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+      if (K.facing(nx, ny) <= 1e-6) return '';
+      const h = z1 - z0, t = K.plane([L[0], L[1], z1], [dx / len, dy / len, 0], [0, 0, -1]);
+      let sh = '';
+      if (len >= 9 && h >= 9) sh = `<rect class="wsh" fill="#000" opacity="0" width="${f2(len)}" height="${f2(h * .5)}"/><rect class="wsh" fill="#000" opacity="0" width="${f2(len)}" height="${f2(h * .22)}"/><rect class="wsl" fill="#FFCF73" opacity="0" y="${f2(h * .78)}" width="${f2(len)}" height="${f2(h * .22)}"/>`;
+      return `<g transform="${t}"><rect class="${mat} ${ny * K.view[0] - nx * K.view[1] >= 0 ? 'fr' : 'sd'}" width="${f2(len)}" height="${f2(h)}"/>${sh}${deco ? deco(len, h) : ''}</g>`;
+    };
     /* ---------- Zeichnen ---------- */
     const draw = K => {
       let s = '';
@@ -1972,7 +1982,7 @@ ISO.landmark('heinzvonheidenarena', H => {
         const mat = MAT[p.k], v = p.v, n = v.length;
         // Dach eines Teils als EIN Polygon (keine Nähte der Zerlegung), gezeichnet beim ersten Stück
         if (!topDone.has(p.part)) { topDone.add(p.part); const t = T[p.part]; const pts = []; for (let i = 0; i < t.length; i += 2) pts.push([t[i], t[i + 1], Z0 + p.z1]); s += K.poly(pts, mat + ' tp'); }
-        for (let i = 0; i < n; i++) if (p.m >> i & 1) s += K.wall(v[i], v[(i + 1) % n], Z0 + p.z0, Z0 + p.z1, mat, deco(p));
+        for (let i = 0; i < n; i++) if (p.m >> i & 1) s += wall2(K, v[i], v[(i + 1) % n], Z0 + p.z0, Z0 + p.z1, mat, deco(p));
       });
       return s;
     };
@@ -1985,9 +1995,141 @@ ISO.landmark('heinzvonheidenarena', H => {
       return lo.slice(0, -1).concat(up.slice(0, -1));
     })();
     const M = [{ id: 'ihme', fp, draw }];
-    return { mods: M, lc: [0, 0], z0: 0, top: [-140, 60, Z0 + 92], label: 'Ihme-Zentrum', h: 92, len: 150 };
+    return { mods: M, lc: [0, 0], z0: 0, top: [-140, 60, Z0 + 92], pin: [-40, 14, Z0 + 96], label: 'Ihme-Zentrum', h: 92, len: 150 };
   });
 })();
+
+
+;/* ===== kreuzkirche.js ===== */
+/* Kreuzkirche (Schloss- und Stadtkirche St. Crucis, Hannover) – Modul v2, nach Google-Earth-Ansichten (Blick 331°, 61°, 241°) und OSM-Umriss w29348078.
+   Lokal: x Ost (Längsachse), y Süd, z Höhe, Gelände z = 1. Gesamtlänge 46 m.
+   Westturm aus hellem Bruchstein (≈ 9,6 × 11,6 m) mit Kupferzwickeln und achteckigem Glockengeschoss, darüber der barocke Kupferhelm: Glocke, Laterne, schlanke Spitze.
+   Helles Schiff mit Strebepfeilern und roter Dachhaube, polygonaler Chorschluss, Anbau im Nordosten. Höhen aus den Ansichten geschätzt. */
+ISO.landmark('kreuzkirche', H => {
+  const { f2, hl, vl, winG, wins, roofPlane, garch, setSeed, rnd } = H;
+  const Z0 = 1, M = [], add = m => (M.push(m), m);
+  const TX = 9.6, TY0 = 0, TY1 = 11.6;                    // Turm
+  const NX = 38.5, NY0 = -.7, NY1 = 12.6, NC = (NY0 + NY1) / 2, EAVE = 10.5, RIDGE = 21;   // Schiff
+  const TC = [TX / 2, (TY0 + TY1) / 2];
+  // Bruchstein: kurze, unregelmäßige Lagerfugen (ein Pfad)
+  const rubble = (len, h, n = 1) => { let d = ''; setSeed(23); for (let y = 1; y < h - .4; y += 1.05) { let x = rnd() * 2; while (x < len - .6) { const l = .5 + rnd() * 1.1; if (rnd() < .5 * n) d += `M${f2(x)} ${f2(y)}h${f2(Math.min(l, len - x - .1))}`; x += l + .3 + rnd() * 1.2; } } return `<path class="dt" opacity=".45" d="${d}"/>`; };
+  // achteckiger Körper aus einzelnen Flächen (klare Licht-/Schattenkanten)
+  const oct = (K, prof, mat, deco) => {
+    let s = '';
+    for (let j = 0; j < prof.length - 1; j++) {
+      const [z0, r0] = prof[j], [z1, r1] = prof[j + 1], fs = [];
+      for (let i = 0; i < 8; i++) {
+        const a0 = Math.PI * (i / 4 - .125), a1 = a0 + Math.PI / 4, p = (r, a, z) => [TC[0] + r * Math.cos(a), TC[1] + r * Math.sin(a), Z0 + z];
+        fs.push([K.facing(Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2)), p(r0, a1, z0), p(r0, a0, z0), p(r1, a0, z1), p(r1, a1, z1), i]);
+      }
+      fs.sort((a, b) => a[0] - b[0]).forEach(([v, a, b, c, d, i]) => {
+        if (Math.abs(r0 - r1) < .01) { if (v > .01) s += K.wall([a[0], a[1]], [b[0], b[1]], Z0 + z0, Z0 + z1, mat, deco && deco[j]); }
+        else s += K.face([a, b, c, d], mat);
+      });
+    }
+    return s;
+  };
+  /* ---------- Turm ---------- */
+  add({ id: 'kkTower', o: .5, fp: [0, TY0, TX, TY1], draw: K => {
+    const HS = 24, edge = (len, h) => { let q = ''; for (let y = .4; y < h - .4; y += 1.3) { const w = (Math.round(y / 1.3) % 2) ? 1.2 : .75; q += `<path class="dt" d="M0 ${f2(y)}H${f2(w)}V${f2(y + 1.3)}M${f2(len)} ${f2(y)}H${f2(len - w)}V${f2(y + 1.3)}"/>`; } return q; };
+    const west = door => (len, h) => rubble(len, h) + edge(len, h) + hl(0, len, h - 8.2) + hl(0, len, h - 8.5) + hl(0, len, h - 1)
+      + wins(winG(len / 2 - .8, 9.4, 1.6, 4.2, 2) + `<rect class="wn dim" data-f="3" x="${f2(len / 2 - .35)}" y="4" width=".7" height="1.7"/>`
+      + (door ? `<path class="wn dim" data-f="0" d="${garch(len / 2 - 1.3, h - 4.8, 2.6, 4.8)}"/>` : '')) + (door ? `<path class="dt" d="${garch(len / 2 - 1.8, h - 5.5, 3.6, 5.5)}"/>` : '');
+    let s = K.box(0, TY0, Z0, TX, TY1, HS, 'rs', { S: west(false), E: west(false), W: west(true), N: west(false) });
+    // Glockengeschoss: Achteck aus Stein, an den vier Ecken Kupferzwickel
+    const R = 5.45, bell = (len, h) => rubble(len, h, .6) + hl(0, len, .5) + `<path class="lv" d="${garch(len / 2 - .75, 1.5, 1.5, 3.6)}"/><path class="dt" d="M${f2(len / 2)} 1.7V5.1M${f2(len / 2 - .7)} 3h1.4M${f2(len / 2 - .7)} 3.9h1.4"/>`;
+    const c = Math.cos(Math.PI / 8) * R, t = Math.sin(Math.PI / 8) * R, [cx, cy] = TC;
+    [[0, TY0, -1, -1], [TX, TY0, 1, -1], [0, TY1, -1, 1], [TX, TY1, 1, 1]].sort((a, b) => K.facing(a[2], a[3]) - K.facing(b[2], b[3])).forEach(([x, y, sx, sy], i) => {
+      const a = [cx + sx * c, cy + sy * t, Z0 + HS + 4.6], b = [cx + sx * t, cy + sy * c, Z0 + HS + 4.6], e = [x, y, Z0 + HS], ax = [cx + sx * c, y, Z0 + HS], mid = [cx + sx * (c + t) / 2, cy + sy * (c + t) / 2, Z0 + HS + 4.6];
+      if (i === 3) s += '§';                                                                  // Zwickel vorn erst nach dem Achteck
+      s += K.face([e, [cx + sx * c, cy - sy * 0 + sy * t, Z0 + HS], mid], 'cu') + K.face([e, [cx + sx * t, cy + sy * c, Z0 + HS], mid], 'cu');
+    });
+    const [back, front] = s.split('§');
+    s = back + oct(K, [[HS, R], [HS + 6, R]], 'rs', [bell]) + front;
+    // Kupferhelm: Traufe, geschwungene Glocke, Laterne, schlanke Spitze
+    const z = HS + 6;
+    s += oct(K, [[z, R + .55], [z + .9, R + .2], [z + 3, 4.3], [z + 5.4, 2.9]], 'cu');
+    s += oct(K, [[z + 5.4, 3.2], [z + 5.9, 2.6]], 'cu') + oct(K, [[z + 5.9, 2.25], [z + 9.2, 2.25]], 'cu', [(len, h) => wins(`<path class="wn hi" data-f="4" d="${garch(len / 2 - .5, .5, 1, h - .8)}"/>`)]);
+    s += oct(K, [[z + 9.2, 3], [z + 9.8, 2.75], [z + 12.2, 1.85], [z + 17, 1.15], [z + 26.4, .12]], 'cu');
+    s += H.lathe(K, cx, cy, [[Z0 + z + 26.2, .1], [Z0 + z + 26.6, .42], [Z0 + z + 27, .1]], 'cu', 0) + `<path class="dt cu-d" d="${K.path([[cx, cy, Z0 + z + 27], [cx, cy, Z0 + z + 29.4]])}${K.path([[cx, cy - .7, Z0 + z + 28.5], [cx, cy + .7, Z0 + z + 28.5]])}"/>`;
+    return s;
+  } });
+  /* ---------- Schiff mit Chor ---------- */
+  const AP = [[NX, NY1], [NX + 4.6, NY1 - 2.4], [NX + 6.6, NC + 2.6], [NX + 6.6, NC - 2.6], [NX + 4.6, NY0 + 2.4], [NX, NY0]];
+  const bayW = (len, h) => { let q = rubble(len, h, .5) + hl(0, len, .45) + hl(0, len, h - 1.1), w = ''; const n = 6, st = (len - 1) / n;
+    for (let i = 0; i < n; i++) { const u = .6 + (i + .5) * st; w += winG(u - 1, 2, 2, h - 4.2, 1, i % 4 === 3 ? ' dim' : ' '); q += `<path class="dt" d="${garch(u - 1.3, 1.7, 2.6, h - 3.7)}"/>`; }
+    return q + wins(w); };
+  add({ id: 'kkNave', o: .2, fp: [TX, NY0, NX + 7, NY1], draw: K => {
+    const Z = Z0 + EAVE, apse = [];
+    let s = K.wall([NX, NY0], [TX, NY0], Z0, Z, 'pl', bayW) + K.wall([TX, NY1], [NX, NY1], Z0, Z, 'pl', bayW);
+    for (let i = 0; i < 5; i++) apse.push(K.wall(AP[i], AP[i + 1], Z0, Z, 'pl', (len, h) => rubble(len, h, .5) + hl(0, len, .45) + hl(0, len, h - 1.1) + wins(winG(len / 2 - .9, 2, 1.8, h - 4.2, 1, ' hi'))));
+    s += K.facing(0, 1) > 0 ? apse.reverse().join('') : apse.join('');
+    // Strebepfeiler
+    const st = (NX - TX - 1) / 6, but = (x, y, sy) => { const y0 = sy > 0 ? NY1 : NY0 - 1.1; return K.box(x - .45, y0, Z0, .9, 1.1, EAVE - 2.6, 'pl', {}, false) + K.face([[x - .45, y0 + (sy > 0 ? 1.1 : 0), Z0 + EAVE - 2.6], [x + .45, y0 + (sy > 0 ? 1.1 : 0), Z0 + EAVE - 2.6], [x + .45, y0 + (sy > 0 ? 0 : 1.1), Z0 + EAVE - 1.2], [x - .45, y0 + (sy > 0 ? 0 : 1.1), Z0 + EAVE - 1.2]], 'tl'); };
+    const xs = []; for (let i = 1; i <= 6; i++) xs.push(TX + .6 + i * st);
+    if (K.view[0] < 0) xs.reverse();
+    if (K.facing(0, 1) > 0) xs.forEach(x => { s += but(x, NY1, 1); }); else xs.forEach(x => { s += but(x, NY0, -1); });
+    // Dach: steiler Sattel, zum Chor abgewalmt
+    const o = .45, E = [NX - 1.2, NC, Z0 + RIDGE], G = AP.map(([x, y]) => [x + (x > NX ? o : 0), y + (y > NC ? o : -o), Z]);
+    s += roofPlane(K, [[NX, NY0 - o, Z], [TX, NY0 - o, Z], [TX, NC, Z0 + RIDGE], E]);
+    s += K.wall([TX, NY0], [TX, NY1], Z, Z + .01, 'pl', len => `<path class="pl fr" d="M0 0L${f2(len / 2)} ${f2(EAVE - RIDGE)}L${f2(len)} 0Z"/>`);
+    const hips = []; for (let i = 0; i < 5; i++) hips.push(K.face([G[i], G[i + 1], E], 'tl'));
+    s += (K.facing(0, 1) > 0 ? hips.reverse() : hips).join('');
+    s += roofPlane(K, [[TX, NY1 + o, Z], [NX, NY1 + o, Z], E, [TX, NC, Z0 + RIDGE]]);
+    // zwei kleine Gauben
+    [17, 28].forEach(x => { const t = .3, y = (NY1 + o) + (NC - NY1 - o) * t, zz = Z + (Z0 + RIDGE - Z) * t; if (K.facing(0, 1) > 0) s += K.box(x, y - 1, zz, 1.3, 1, .9, 'tl', { S: (l, h) => wins(`<rect class="wn dim" data-f="3" x=".3" y=".2" width="${f2(l - .6)}" height="${f2(h - .3)}"/>`) }, true); });
+    return s;
+  } });
+  /* ---------- Anbau im Nordosten ---------- */
+  add({ id: 'kkAnnex', o: .2, fp: [27, NY0 - 6.5, 42, NY0], parent: 'kkNave', side: 'N', draw: K => {
+    const f = (len, h) => { let w = ''; for (let u = 1.6; u < len - 1.6; u += 3.2) w += winG(u - .1, 1.4, 1.4, 3, 0); return hl(0, len, .4) + wins(w); };
+    return K.box(27, NY0 - 6.5, Z0, 15, 6.5, 6.4, 'pl', { N: f, E: f, W: f }, false) + K.face([[42.3, NY0 - 6.8, Z0 + 6.4], [26.7, NY0 - 6.8, Z0 + 6.4], [26.7, NY0, Z0 + 9.6], [42.3, NY0, Z0 + 9.6]], 'tl')
+      + K.face([[42, NY0 - 6.5, Z0 + 6.4], [42, NY0, Z0 + 6.4], [42, NY0, Z0 + 9.6]], 'pl') + K.face([[27, NY0 - 6.5, Z0 + 6.4], [27, NY0, Z0 + 6.4], [27, NY0, Z0 + 9.6]], 'pl');
+  } });
+  return { mods: M, lc: [23, 5.9], z0: 0, top: [TC[0], TC[1], 60], pin: [TC[0], TC[1], 63], label: 'Kreuzkirche', h: 59, len: 46 };
+});
+
+
+;/* ===== kroepcke.js ===== */
+/* Kröpcke-Uhr (Nachbau 1977 der Uhr von 1885) – Modul v2 nach Fotos (Wikimedia Commons, ref/mitte2/kroepcke_*, ref/kroepcke/).
+   Lokal: x Ost, y Süd, z Höhe, Gelände z = 1. Maße aus dem Foto geschätzt (Sockelplatte 4,2 m, Tisch 3 m, Schaft 2 m, Gesamthöhe ≈ 7,6 m).
+   Steinplatte · vier Balusterfüße · profilierter Tisch · Schaft mit Ecksäulchen und hinterleuchteten Glasfeldern · Uhrengeschoss mit Rundgiebeln · gerippte Haube · Kugel und Zierspitze. */
+ISO.landmark('kroepcke', H => {
+  const { f2, lathe, wins } = H, Z0 = 1, C = 2.1, M = [];
+  const all = f => ({ S: f, E: f, N: f, W: f });
+  const b = (K, r, z, h, d = {}, m = 'iron') => K.box(C - r, C - r, Z0 + z, 2 * r, 2 * r, h, m, d);
+  const quad = (K, r0, r1, z0, z1, seams = 0) => [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([a, c, d, e]) => {
+    const p = (r, t, z) => [C + r * (a + (d - a) * t), C + r * (c + (e - c) * t), Z0 + z];
+    let x = ''; for (let i = 1; i < seams; i++) x += K.path([p(r0, i / seams, z0), p(r1, i / seams, z1)]);
+    return K.face([p(r0, 0, z0), p(r0, 1, z0), p(r1, 1, z1), p(r1, 0, z1)], 'iron', x ? `<path class="gz" d="${x}"/>` : '');
+  }).join('');
+  M.push({ id: 'ku', fp: [0, 0, 2 * C, 2 * C], draw: K => {
+    let s = b(K, 2.1, 0, .22, {}, 'rs') + b(K, 1.45, .22, .16);
+    // vier Balusterfüße, hinten zuerst
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].sort((p, q) => K.depth(...p) - K.depth(...q)).forEach(([x, y]) => {
+      s += lathe(K, C + x, C + y, [[Z0 + .38, .36], [Z0 + .5, .36], [Z0 + .56, .2], [Z0 + .72, .3], [Z0 + .86, .2], [Z0 + .95, .34], [Z0 + 1.05, .36]], 'iron', 2, [1, 4]); });
+    s += b(K, 1.35, 1.02, .1) + b(K, 1.5, 1.12, .14) + b(K, 1.28, 1.26, .14) + quad(K, 1.2, 1.02, 1.4, 1.62);
+    // Schaft: hinterleuchtetes Glasfeld mit Plakat, Ecksäulchen
+    const shaft = (len, h) => `<rect class="iron sd" x=".3" y=".2" width="${f2(len - .6)}" height="${f2(h - .4)}"/>` + wins(`<rect class="wn hi" data-f="0" x=".42" y=".32" width="${f2(len - .84)}" height="${f2(h - .64)}"/>`)
+      + `<path class="mul" d="M${f2(len / 2)} .32V${f2(h - .32)}M.42 ${f2(h * .5)}H${f2(len - .42)}"/><path class="gz" d="M.1 .1V${f2(h - .1)}M.2 .1V${f2(h - .1)}M${f2(len - .1)} .1V${f2(h - .1)}M${f2(len - .2)} .1V${f2(h - .1)}M.02 ${f2(h * .3)}h.26M.02 ${f2(h * .7)}h.26M${f2(len - .28)} ${f2(h * .3)}h.26M${f2(len - .28)} ${f2(h * .7)}h.26"/>`;
+    s += b(K, .92, 1.62, 2.35, all(shaft)) + b(K, 1.06, 3.97, .12) + b(K, 1.14, 4.09, .1);
+    // Uhrengeschoss: vier Zifferblätter, Rundgiebel über jedem Blatt
+    const cl = (len, h) => { const m = len / 2, y = .66; let t = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; t += `M${f2(m + .42 * Math.sin(a))} ${f2(y - .42 * Math.cos(a))}L${f2(m + .52 * Math.sin(a))} ${f2(y - .52 * Math.cos(a))}`; }
+      return `<path class="gz" d="M.08 .1V${f2(h)}M${f2(len - .08)} .1V${f2(h)}"/><g class="clk"><circle class="iron sd" cx="${f2(m)}" cy="${y}" r=".7"/><circle class="clockface" cx="${f2(m)}" cy="${y}" r=".57"/><path class="mul" d="${t}"/>`
+        + [['h', .3], ['m', .46]].map(([k, l]) => `<line class="hand" data-h="${k}" data-cx="${f2(m)}" data-cy="${y}" data-l="${l}" x1="${f2(m)}" y1="${y}" x2="${f2(m)}" y2="${f2(y - l)}"/>`).join('') + '</g>'; };
+    s += b(K, .95, 4.19, 1.3, all(cl));
+    const g = (len) => `<path class="iron fr" d="M-.12 .1H.1A${f2(len / 2 - .1)} ${f2(len / 2 - .22)} 0 0 1 ${f2(len - .1)} .1H${f2(len + .12)}V-.06H${f2(len - .02)}A${f2(len / 2 + .02)} ${f2(len / 2 - .02)} 0 0 0 .02 -.06H-.12Z"/>`;
+    // Haube hinter den Giebeln, dann die Giebel
+    s += quad(K, 1.02, .98, 5.49, 5.85) + b(K, 1.08, 5.85, .1) + quad(K, .98, .9, 5.95, 6.2, 5) + quad(K, .9, .66, 6.2, 6.45, 5) + quad(K, .66, .3, 6.45, 6.6, 5);
+    [[-1, -1, -1, 1], [-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1]].forEach(([a, c, d, e]) => { s += K.wall([C + a, C + c], [C + d, C + e], Z0 + 5.08, Z0 + 5.081, 'iron', g); });
+    // Vasen an den Ecken, Kugel, Zierspitze
+    s += lathe(K, C, C, [[Z0 + 6.6, .3], [Z0 + 6.72, .14], [Z0 + 6.8, .12]], 'iron', 0) + lathe(K, C, C, [[Z0 + 6.78, .1], [Z0 + 6.86, .24], [Z0 + 6.98, .29], [Z0 + 7.1, .24], [Z0 + 7.18, .1]], 'iron', 3, [2]);
+    const p = K.P(C, C, Z0 + 7.16), k = K.s;
+    s += `<g transform="matrix(${f2(k)} 0 0 ${f2(k)} ${f2(p[0])} ${f2(p[1])})"><path class="gz" stroke-width="1" d="M0 0V-1.1M-.22 -.42H.22M-.15 -.27L.15 -.57M.15 -.27L-.15 -.57"/><circle class="lant" cx="0" cy="-.42" r=".09"/></g>`;
+    return s;
+  } });
+  return { mods: M, lc: [C, C], z0: 0, top: [C, C, 9], pin: [C, C, 10.6], label: 'Kröpcke-Uhr', h: 8.2, len: 4.2 };
+});
 
 
 ;/* ===== landesmuseum.js ===== */
@@ -2718,64 +2860,6 @@ ISO.landmark('heinzvonheidenarena', H => {
 })();
 
 
-;/* ===== mitte2.js ===== */
-/* Mitte, zweite Reihe — Module (Stufe „erkennbar“, Details später):
-   Kreuzkirche, Waterloosäule, Kröpcke-Uhr. Lokal: x Ost, y Süd, z Höhe, Gelände z = 1. Vorbilder: ref/mitte2/ (Quellen in quellen.txt). */
-(() => {
-  const Z0 = 1;
-  const grid = (H, len, h, step, rows, f0, cls = '') => { // Fensterraster: rows = [[v, h, f], …]
-    let w = ''; const n = Math.max(1, Math.floor((len - 1) / step)), off = (len - n * step) / 2;
-    for (let i = 0; i < n; i++) rows.forEach(([v, hh, f]) => { w += H.winR(off + i * step + step * .2, v, step * .6, hh, f); });
-    return H.wins(w);
-  };
-
-  /* --- Kreuzkirche (geweiht 1333): Backsteingotik, Westturm mit hohem, grünem Helm --- */
-  ISO.landmark('kreuzkirche', H => {
-    const { f2, hl, vl, winG, wins, lathe, roofPlane } = H, M = [], add = m => (M.push(m), m);
-    add({ id: 'kkTower', fp: [0, 5, 10, 15], parent: 'kkNave', side: 'W', draw: K => {
-      const f = (len, h) => H.groupM('bk', hl(0, len, .5) + hl(0, len, 8) + hl(0, len, 16)) + wins(winG(len / 2 - .8, 2, 1.6, 4.6, 4) + winG(len / 2 - .5, 10, 1, 3.4, 2)) + H.clockSVG(len / 2, 6.6 + 1.6, 1.3);
-      let s = K.box(0, 5, Z0, 10, 10, 30, 'bk', { S: f, E: f, W: f, N: f });
-      return s + lathe(K, 5, 10, [[Z0 + 30, 5.6], [Z0 + 31, 4.6], [Z0 + 36, 2], [Z0 + 46, .7], [Z0 + 56, .15]], 'cu', 4, [1]) + `<path class="dt cu-d" d="${K.path([[5, 10, Z0 + 56], [5, 10, Z0 + 59]])}"/>`;
-    } });
-    add({ id: 'kkNave', fp: [10, 0, 46, 20], draw: K => {
-      const side = (len, h) => { let q = hl(0, len, .5) + hl(0, len, h - 1.4), w = ''; for (let u = 4; u < len - 2; u += 7) { w += winG(u - 1.3, 2, 2.6, h - 4.4, 1, ' dim'); q += vl(u + 3.5, 1, h); } return H.groupM('bk', q) + wins(w); };
-      let s = K.box(10, 0, Z0, 36, 20, 13, 'bk', { S: side, E: (l, h) => H.groupM('bk', hl(0, l, .5)) + wins(winG(l / 2 - 1.6, 2, 3.2, h - 4, 1, ' hi')) });
-      s += roofPlane(K, [[10, 20, Z0 + 13], [46, 20, Z0 + 13], [46, 10, Z0 + 27], [10, 10, Z0 + 27]]) + roofPlane(K, [[46, 0, Z0 + 13], [10, 0, Z0 + 13], [10, 10, Z0 + 27], [46, 10, Z0 + 27]]);
-      s += K.wall([46, 20], [46, 0], Z0 + 13, Z0 + 13.01, 'bk', len => `<path class="bk sd" d="M0 0L${f2(len / 2)} -14L${f2(len)} 0Z"/>`);
-      return s;
-    } });
-    return { mods: M, lc: [24, 10], z0: 0, top: [5, 10, 59], label: 'Kreuzkirche', h: 59, len: 46 };
-  });
-
-  /* --- Waterloosäule (Laves 1832): 46 m, Sockel, kannelierte Säule, Plattform mit Geländer, Viktoria --- */
-  ISO.landmark('waterloo', H => {
-    const { f2, hl, lathe } = H, M = [];
-    M.push({ id: 'ws', fp: [0, 0, 9, 9], draw: K => {
-      let s = K.box(0, 0, Z0, 9, 9, 1.4, 'st') + K.box(1, 1, Z0 + 1.4, 7, 7, 5.6, 'st', { S: l => hl(0, l, .6) + hl(0, l, 4.8), E: l => hl(0, l, .6) + hl(0, l, 4.8) }) + K.box(.7, .7, Z0 + 7, 7.6, 7.6, .8, 'st');
-      s += lathe(K, 4.5, 4.5, [[Z0 + 7.8, 2.2], [Z0 + 9, 1.9], [Z0 + 38, 1.6], [Z0 + 39, 2.4]], 'st fr', 6, [1]);
-      s += K.box(1.8, 1.8, Z0 + 39, 5.4, 5.4, .9, 'st');
-      s += lathe(K, 4.5, 4.5, [[Z0 + 39.9, 1.6], [Z0 + 41.6, 1.4]], 'st fr', 0);
-      const p = K.P(4.5, 4.5, Z0 + 41.6);
-      s += `<path class="brz" d="M${f2(p[0] - .7)} ${f2(p[1])}l.2 -2.6 -.9 -1.2 .9 -.3 .3 -1.4 .6 .1 .2 1.3 1.2 .7 -.6 .5 .1 2.9Z"/>`;
-      return s;
-    } });
-    return { mods: M, lc: [4.5, 4.5], z0: 0, top: [4.5, 4.5, 47], label: 'Waterloosäule', h: 47, len: 9 };
-  });
-
-  /* --- Kröpcke-Uhr: gusseiserne Uhrensäule mit vier Zifferblättern, Treffpunkt --- */
-  ISO.landmark('kroepcke', H => {
-    const { f2, lathe } = H, M = [];
-    M.push({ id: 'ku', fp: [0, 0, 3, 3], draw: K => {
-      let s = K.box(0, 0, Z0, 3, 3, .5, 'st') + K.box(.6, .6, Z0 + .5, 1.8, 1.8, 3.4, 'iron', { S: (l, h) => `<rect class="wn hi" data-f="0" x=".25" y=".6" width="${f2(l - .5)}" height="${f2(h - 1.2)}"/>`, E: (l, h) => `<rect class="wn" data-f="0" x=".25" y=".6" width="${f2(l - .5)}" height="${f2(h - 1.2)}"/>` });
-      s += K.box(.45, .45, Z0 + 3.9, 2.1, 2.1, 1.6, 'iron', { S: l => H.clockSVG(l / 2, .8, .6), E: l => H.clockSVG(l / 2, .8, .6) });
-      s += lathe(K, 1.5, 1.5, [[Z0 + 5.5, 1.1], [Z0 + 6.4, .6], [Z0 + 7, .25]], 'iron', 2);
-      return s;
-    } });
-    return { mods: M, lc: [1.5, 1.5], z0: 0, top: [1.5, 1.5, 7.5], label: 'Kröpcke-Uhr', h: 7.5, len: 3 };
-  });
-})();
-
-
 ;/* ===== neues-rathaus.js ===== */
 /* Neues Rathaus Hannover (1901–1913) — Modul für die Karte. Lokal: x Ost (0…130), y Süd (0 Nordflügel … 66 Südflügel), z Höhe; Gelände z = 3. */
 ISO.landmark('neuesRathaus', H => {
@@ -3253,7 +3337,7 @@ ISO.landmark('neuesRathaus', H => {
       return prism(K, P, Z0 + BASE_H, Z0 + z1, 'glb', curtain({ bay: 2.4 }), false) + green(K, P, Z0 + z1);
     } }));
     // gläsernes Schrägdach über dem Foyer (Südwestseite des Turmfußes)
-    add({ id: 'wedge', fp: [34, 28, 52, 60], draw: K => K.face([[52, 28, Z0 + BASE_H], [54, 54, Z0 + BASE_H], [36, 60, Z0 + 1], [34, 30, Z0 + 1]], 'glb') });
+    add({ id: 'wedge', fp: [34, 28, 52, 60], draw: K => K.facing(-1, 0) > .3 ? K.face([[52, 28, Z0 + BASE_H], [54, 54, Z0 + BASE_H], [36, 60, Z0 + 1], [34, 30, Z0 + 1]], 'glb') : '' });  // aus Südost fast kantenparallel (Spitzen-Artefakt) → nur zeichnen, wenn die Schräge zum Betrachter zeigt
 
     /* ---------- Hof ---------- */
     const COURT = [[18.2, 14.4], [131, 14.4], [131, 41], [103.4, 41], [103.4, 55.2], [84, 55.2], [84, 96.6], [18.2, 96.6]];
@@ -3261,7 +3345,7 @@ ISO.landmark('neuesRathaus', H => {
       + K.poly([[22, 62, Z0 + .1], [40, 66, Z0 + .1], [34, 88, Z0 + .1], [22, 90, Z0 + .1]], 'park')
       + K.poly([[88, 20, Z0 + .1], [126, 22, Z0 + .1], [126, 30, Z0 + .1], [90, 27, Z0 + .1]], 'park');
 
-    return { mods: M, lc: [72.65, 54.55], z0: 0, ground, top: [60, 36, 83], label: 'NORD/LB', h: 83, len: 145.3 };
+    return { mods: M, lc: [72.65, 54.55], z0: 0, ground, top: [60, 36, 83], pin: [66, 46, 90], label: 'NORD/LB', h: 83, len: 145.3 };
   });
 })();
 
@@ -3269,76 +3353,224 @@ ISO.landmark('neuesRathaus', H => {
 ;/* ===== opernhaus.js ===== */
 /* Opernhaus Hannover (Laves, 1845–1852). Lokal: x Ost, y Süd, z Höhe, Gelände z = 1; Front (Portikus) zeigt nach +y.
    Grundriss nach OSM-Way 4816458 (Kreuzform): Flügelblock 81,8 × 55,6 m, Portikus-Arm 29,6 × 17 m vorn, Bühnenarm 29,6 × 11 m hinten (gesamt 83,6 m tief).
-   Vorbilder: ref/oper-hbf-aegi/ (Wikimedia Commons, Quellen in quellen.txt). */
+   Aufbau nach ref/oper-hbf-aegi/01–04 (Wikimedia Commons, Quellen in quellen.txt):
+   · Flügel (Sandstein): Rustika-Erdgeschoss mit Rundbogenfenstern (Lünette über Rechteckfenster), Gurtgesims, Obergeschoss mit Bogenfenstern zwischen Lisenen, Fries mit Feldern, flaches Kupferdach
+   · Mittelbau (heller Putz): Bogenfenster in Rahmenfeldern, Inschriftfries „ERNESTUS AUGUSTUS REX CONDIDIT ARTI ET MUSIS MDCCCXXXXV“, Zahnschnitt, Giebel mit Greifen und Figurengruppe, Dachlaterne
+   · Mittelrisalit (≈ 8 m vor den Flügeln): unten fünf verglaste Bögen, oben fünf hohe Bogenfenster zwischen Halbsäulen, Triglyphenfries, Balustrade mit Vasen;
+     der Mittelbau steht knapp dahinter (die Balustrade verdeckt den Fuß seiner Fenster)
+   · Säulenhalle davor (≈ 9 m tief, Rest des OSM-Arms): Säulen vorn und an den Seiten, Stufen, zwei Kandelaber; auf der Terrasse Statuen vor den Pfeilern
+   · Ostseite: eingeschossige Säulenhalle am Seiteneingang (Kader 01) */
 ISO.landmark('opernhaus', H => {
-  const { f2, hl, vl, winA, wins, lathe, hip, saddle } = H;
+  const { f2, hl, vl, wins, vari, arch, lathe, hip, saddle } = H;
   const Z0 = 1, M = [], add = m => (M.push(m), m);
-  // Maße (m)
-  const W = 81.8, YF = 83.6, YW0 = 11, YW1 = 66.6;   // Gesamtbreite, Vorderkante Portikus, Flügelblock von … bis …
-  const CX0 = 26.2, CX1 = 55.8, CW = CX1 - CX0;      // Mittelbau (Portikus, Zuschauerhaus, Bühne)
-  const HW = 17.6, RF = Z0 + HW + .8;                // Flügelwand, Traufe darüber (Gesims)
-  const ZE = Z0 + 30, ZR = ZE + 5.6;                 // Traufe und First des Mittelbaus
-  const bal = len => hl(0, len, .3) + Array.from({ length: Math.floor(len / .9) }, (_, i) => vl(.45 + i * .9, .3, 1.3)).join('');
-  // Flügelfassade: unten rustiziert mit Rundbogenfenstern, oben Rundbogenfenster mit Pilastern
-  const wing = step => (len, h) => {
-    let q = hl(0, len, .5) + hl(0, len, 1.2) + hl(0, len, 8.2) + hl(0, len, 8.8) + hl(0, len, h - .6), w = '';
-    for (let v = 10; v < h - .8; v += 1.2) q += hl(0, len, v);
-    const n = Math.max(1, Math.floor((len - 2) / step)), off = (len - n * step) / 2 + step / 2;
-    for (let i = 0; i < n; i++) { const u = off + i * step;
-      w += winA(u - 1.05, 1.9, 2.1, 5.2, 1) + winA(u - 1, 10.4, 2, 4.4, 0);
-      if (i < n - 1) q += vl(u + step / 2, 1.2, 8.2); }
+  // ---------- Maße (m) ----------
+  const W = 81.8, YF = 83.6, YW0 = 11, YW1 = 66.6;    // Gesamtbreite, Vorderkante Portikus, Flügelblock y von … bis …
+  const CX0 = 26.2, CX1 = 55.8, CW = CX1 - CX0;       // Mittelbau (Portikus, Zuschauerhaus, Bühne)
+  const HW = 17.6, RF = Z0 + HW + .8;                 // Flügelwand, Oberkante Hauptgesims
+  const ZE = Z0 + 30, ZC = ZE + .7, ZR = ZC + 4.9;     // Mittelbau: Wand bis, Gesims bis, First
+  const YT = YW1 + 8, YG = YT - 1.2;                   // Vorderkante Mittelrisalit (≈ 8 m vor den Flügeln, Kader 01/02), Front des Mittelbaus knapp dahinter
+  const X0 = CX0 - .8, X1 = CX1 + .8;                  // Mittelrisalit etwas breiter als der Mittelbau
+  const ZP = Z0 + 8.6, ZT = Z0 + 11, HT = 9.4;         // Säulenhalle: Säulen bis, Terrasse; Obergeschoss des Risalits
+  const PIER = i => CX0 + i * CW / 5;                  // sechs Pfeiler / Achsen des Mittelrisalits
+
+  // ---------- Fassadenhilfen (Wandkoordinaten: u nach rechts, v nach unten ab Oberkante) ----------
+  // Rundbogenfenster mit Lünette (Fächersprossen), Kämpfer, Sprossenkreuz unten
+  const fanWin = (x, y, w, h, f, cls = '') => {
+    const cx = x + w / 2, sp = y + w / 2, r = w / 2;
+    return `<path class="wn${cls || vari()}" data-f="${f}" d="${arch(x, y, w, h)}"/>`
+      + `<path class="mul" d="M${f2(x)} ${f2(sp)}H${f2(x + w)}M${f2(cx)} ${f2(y)}V${f2(y + h)}M${f2(cx)} ${f2(sp)}L${f2(cx - r * .71)} ${f2(sp - r * .71)}M${f2(cx)} ${f2(sp)}L${f2(cx + r * .71)} ${f2(sp - r * .71)}`
+      + (h - w / 2 > 3 ? `M${f2(x)} ${f2(sp + (h - w / 2) * .5)}H${f2(x + w)}` : '') + `"/>`;
+  };
+  // Archivolte (Bogenrahmen) und Schlussstein
+  const archivolt = (x, y, w, h, o = .35) => `<path class="dt" d="M${f2(x - o)} ${f2(y + h)}V${f2(y + w / 2)}A${f2(w / 2 + o)} ${f2(w / 2 + o)} 0 0 1 ${f2(x + w + o)} ${f2(y + w / 2)}V${f2(y + h)}"/>`
+    + `<path class="dt" d="M${f2(x + w / 2 - .3)} ${f2(y - o - .05)}h.6l-.12 .6h-.36Z"/>`;
+  // Keilsteine um einen Rustika-Bogen
+  const voussoirs = (x, y, w) => { const cx = x + w / 2, cy = y + w / 2, r0 = w / 2, r1 = w / 2 + .7; let d = '';
+    for (let k = 0; k <= 6; k++) { const a = Math.PI * (1 + k / 6); d += `M${f2(cx + r0 * Math.cos(a))} ${f2(cy + r0 * Math.sin(a))}L${f2(cx + r1 * Math.cos(a))} ${f2(cy + r1 * Math.sin(a))}`; }
+    return `<path class="dt" d="${d}"/><path class="dt" d="M${f2(cx - r1)} ${f2(cy)}A${f2(r1)} ${f2(r1)} 0 0 1 ${f2(cx + r1)} ${f2(cy)}"/>`; };
+  const rect = (x, y, w, h) => `<path class="dt" d="M${f2(x)} ${f2(y)}h${f2(w)}v${f2(h)}h${f2(-w)}Z"/>`;
+  const pil = (u, y0, y1, w = .7) => vl(u - w / 2, y0, y1) + vl(u + w / 2, y0, y1);
+  // Zahnschnitt unter dem Gesims
+  const dentils = (len, y, step = .55) => { let d = ''; for (let u = .3; u < len - .2; u += step) d += `M${f2(u)} ${f2(y)}v.32`; return `<path class="dt" d="${d}"/>`; };
+  // Triglyphenfries
+  const triglyph = (len, y0, y1, step = 1.5) => { let d = ''; for (let u = .6; u < len - .3; u += step) d += `M${f2(u)} ${f2(y0)}V${f2(y1)}M${f2(u + .3)} ${f2(y0)}V${f2(y1)}M${f2(u + .6)} ${f2(y0)}V${f2(y1)}`; return `<path class="dt" d="${d}"/>`; };
+  // Balustrade: Handlauf, Docken, Postamente an den Stellen ps (Wandkoordinaten)
+  const balustrade = (ps = []) => (len, h) => {
+    let s = hl(0, len, .25) + hl(0, len, h - .25), d = '';
+    for (let u = .35; u < len - .2; u += .42) if (!ps.some(p => Math.abs(p - u) < .55)) d += `M${f2(u)} .4V${f2(h - .4)}`;
+    s += `<path class="dt" d="${d}"/>`;
+    ps.forEach(p => { s += rect(p - .45, 0, .9, h); });
+    return s;
+  };
+
+  // ---------- Flügel ----------
+  // Fassade eines Flügels: Fenster nur in den Abschnitten rg (die Mitte verdecken Portikus bzw. Bühnenarm)
+  const wingFace = (rg, step) => (len, h) => {
+    let q = hl(0, len, .25) + hl(0, len, .5) + hl(0, len, 1.75) + hl(0, len, 2.1);     // Kranzgesims, Fries, Architrav
+    q += hl(0, len, 9.0) + hl(0, len, 9.45) + hl(0, len, 9.9);                       // Gurtgesims über dem Erdgeschoss
+    for (let v = 10.55; v < h - 1.1; v += .65) q += hl(0, len, v);                    // Rustika
+    q += hl(0, len, h - 1.0) + hl(0, len, h - .45);                                    // Sockel
+    let w = '';
+    rg.forEach(([a, b]) => {
+      const n = Math.max(1, Math.floor((b - a - 1.6) / step)), off = a + (b - a - n * step) / 2;
+      // Friesfelder
+      for (let u = a + .5; u < b - 1.2; u += 1.15) q += rect(u, .72, .8, .82);
+      // Eckquader / Lisenen an den Abschnittsrändern
+      q += pil(a + .45, 2.1, 9.0, .9) + pil(b - .45, 2.1, 9.0, .9);
+      for (let i = 0; i < n; i++) {
+        const u = off + step * (i + .5);
+        w += fanWin(u - 1.15, 3.0, 2.3, 5.6, 2) + fanWin(u - 1.05, 11.0, 2.1, 5.0, 1);
+        q += archivolt(u - 1.15, 3.0, 2.3, 5.6) + rect(u - 1.4, 8.6, 2.8, .3) + voussoirs(u - 1.05, 11.0, 2.1);
+        if (i < n - 1) q += pil(off + step * (i + 1), 2.1, 9.0);
+      }
+    });
     return q + wins(w);
   };
-  // 1) Flügelblock mit niedrigen Kupferdächern über beiden Seitenflügeln
   add({ id: 'opWing', o: .2, fp: [0, YW0, W, YW1], draw: K => {
-    let s = K.box(0, YW0, Z0, W, YW1 - YW0, HW, 'st', { S: wing(4.4), E: wing(4.6), W: wing(4.6), N: wing(4.4) }, false);
-    s += K.box(-.4, YW0 - .4, Z0 + HW, W + .8, YW1 - YW0 + .8, .8, 'st');
-    s += hip(K, 0, YW0, CX0, YW1, RF, RF + 2.6, 'cu') + hip(K, CX1, YW0, W, YW1, RF, RF + 2.6, 'cu');
+    const fr = [[0, CX0], [CX1, W]], sd = len => [[0, len]];
+    let s = K.box(0, YW0, Z0, W, YW1 - YW0, HW, 'st', { S: wingFace(fr, 4.4), N: wingFace(fr, 4.4), E: (l, h) => wingFace(sd(l), 4.6)(l, h), W: (l, h) => wingFace(sd(l), 4.6)(l, h) }, false);
+    s += K.box(-.45, YW0 - .45, Z0 + HW, W + .9, YW1 - YW0 + .9, .8, 'st', { S: l => hl(0, l, .4), E: l => hl(0, l, .4), W: l => hl(0, l, .4), N: l => hl(0, l, .4) });
+    s += hip(K, -.2, YW0 - .2, CX0, YW1 + .2, RF, RF + 2.2, 'cu') + hip(K, CX1, YW0 - .2, W + .2, YW1 + .2, RF, RF + 2.2, 'cu');
     return s;
   } });
-  // 2) Bühnenarm hinten (Bühnenhaus, von unten bis zur Traufe des Mittelbaus)
+  // Säulenhalle am Seiteneingang (Ostseite, hinterer Teil; Kader 01)
+  add({ id: 'opLoggia', o: .25, fp: [W, 14, W + 3.2, 31], parent: 'opWing', side: 'E', draw: K => {
+    const x1 = W + 3.0, z1 = Z0 + 6.8;
+    let s = K.box(W, 14, Z0, 3.2, 17, .5, 'st');
+    [14.6, 20.4, 26.2, 30.4].forEach(y => { s += lathe(K, x1 - .5, y, [[Z0 + .5, .5], [Z0 + .9, .42], [z1 - .5, .38], [z1, .55]], 'st fr', 2, [1]); });
+    s += K.box(W, 14, z1, 3.2, 17, 1.2, 'st', { E: l => hl(0, l, .35) + hl(0, l, .7), S: l => hl(0, l, .35), N: l => hl(0, l, .35) });
+    return s;
+  } });
+
+  // ---------- Bühnenarm hinten: unten wie die Flügel, oben Putz bis zur Traufe des Mittelbaus ----------
+  const plainUp = (step, y0 = 2.6, ww = 2.2, wh = 5.2) => (len, h) => {
+    let q = hl(0, len, .3) + hl(0, len, .65) + dentils(len, .7) + hl(0, len, 2.1), w = '';
+    const n = Math.max(1, Math.floor((len - 1.4) / step)), off = (len - n * step) / 2;
+    for (let i = 0; i < n; i++) { const u = off + step * (i + .5);
+      q += rect(u - ww / 2 - .6, y0 - .5, ww + 1.2, wh + 1.1); w += fanWin(u - ww / 2, y0, ww, wh, 4);
+      if (i < n - 1) q += pil(off + step * (i + 1), 2.1, h - .3, .8); }
+    return q + hl(0, len, h - .3) + wins(w);
+  };
   add({ id: 'opRear', o: .5, fp: [CX0, 0, CX1, YW0], draw: K => {
-    const side = (l, h) => { let q = hl(0, l, .6) + hl(0, l, 1.2) + hl(0, l, h - .6), w = '';
-      for (let u = 2.4; u < l - 2; u += 4.8) { w += winA(u - 1, 6, 2, 4.2, 4) + winA(u - 1, 14, 2, 4.4, 4); } return q + wins(w); };
-    return K.box(CX0, 0, Z0, CW, YW0, ZE - Z0, 'st', { S: () => '', N: side, E: side, W: side }, false);
+    const lo = (len, h) => wingFace([[0, len]], 4.6)(len, h);
+    let s = K.box(CX0, 0, Z0, CW, YW0, HW, 'st', { N: lo, E: lo, W: lo }, false);
+    s += K.box(CX0, 0, Z0 + HW, CW, YW0, .8, 'st', { N: l => hl(0, l, .4), E: l => hl(0, l, .4), W: l => hl(0, l, .4) }, false);
+    s += K.box(CX0, 0, RF, CW, YW0, ZE - RF, 'pl', { N: plainUp(4.9), E: plainUp(5.2), W: plainUp(5.2) }, false);
+    return s;
   } });
-  // 3) Mittelbau über dem Flügeldach: Rundbogenfenster, Giebel mit Figurengruppe
-  add({ id: 'opCenter', o: .4, fp: [CX0, YW0, CX1, YW1], above: 'opWing', draw: K => {
+
+  // ---------- Mittelbau (Zuschauerhaus) über dem Flügeldach: heller Putz; Front steht knapp hinter der Balustrade des Risalits ----------
+  const ped = len => `<path class="pl fr" d="M0 0L${f2(len / 2)} -4.9L${f2(len)} 0Z"/><path class="dt" d="M1.2 -.45L${f2(len / 2)} -4.15L${f2(len - 1.2)} -.45Z"/><path class="dt" d="M.4 -.25H${f2(len - .4)}"/>`;
+  add({ id: 'opCenter', o: .4, fp: [CX0, YW0, CX1, YG], above: 'opWing', draw: K => {
     const hC = ZE - RF;
-    const up = (len, h) => { let q = hl(0, len, .5) + hl(0, len, 1.1) + hl(0, len, h - .8), w = '';
-      for (let i = 0; i < 5; i++) { const u = 4.9 + i * (len - 9.8) / 4; w += winA(u - 1.3, 2.6, 2.6, 4, 4, ' hi'); if (i < 4) q += vl(u + (len - 9.8) / 8, 1.1, h - .8); }
+    // Front: fünf Bogenfenster in Rahmenfeldern, Inschriftfries
+    const front = (len, h) => {
+      let q = hl(0, len, .3) + hl(0, len, .65) + dentils(len, .7) + hl(0, len, 1.1) + hl(0, len, 2.25), w = '';
+      for (let i = 0; i < 5; i++) { const u = (i + .5) * len / 5;
+        q += rect(u - 2.0, 2.7, 4.0, 7.4) + archivolt(u - 1.3, 3.3, 2.6, 6.0, .3); w += fanWin(u - 1.3, 3.3, 2.6, 6.0, 5, ' hi');
+        if (i > 0) q += pil(i * len / 5, 2.25, h - .3, .9); }
+      w += `<text class="wn dim" data-f="5" x="1.2" y="1.92" font-size=".82" font-family="Georgia,'Times New Roman',serif" textLength="${f2(len - 2.4)}" lengthAdjust="spacingAndGlyphs">ERNESTUS·AUGUSTUS·REX·CONDIDIT·ARTI·ET·MUSIS·MDCCCXXXXV</text>`;
+      return q + wins(w);
+    };
+    let s = K.box(CX0, YW0, RF, CW, YG - YW0, hC, 'pl', { S: front, E: plainUp(6.2), W: plainUp(6.2) }, false);
+    // Hauptgesims rundum (auch über dem Bühnenarm), Satteldach aus Kupfer, Giebel vorn und hinten
+    s += K.box(CX0 - .4, -.4, ZE, CW + .8, YG + .8, .7, 'pl', { S: l => hl(0, l, .35), E: l => hl(0, l, .35), W: l => hl(0, l, .35), N: l => hl(0, l, .35) }, false);
+    s += saddle(K, [CX0 - .4, YG + .4], [CX1 + .4, YG + .4], [0, -(YG + .8)], ZC, ZR, 'cu');
+    s += K.wall([CX0 - .4, YG + .4], [CX1 + .4, YG + .4], ZC, ZC + .01, 'pl', ped);
+    s += K.wall([CX1 + .4, -.4], [CX0 - .4, -.4], ZC, ZC + .01, 'pl', ped);
+    // Schornsteine an der Traufe hinten, Dachlaterne vorn links
+    const eave = dx => ZC + dx / (CW / 2 + .4) * (ZR - ZC);
+    [[CX0 + 1.6, 6], [CX0 + 1.6, 18], [CX1 - 2.5, 6], [CX1 - 2.5, 18]].forEach(([x, y]) => { s += K.box(x, y, eave(1.4) - .3, .9, 1.2, 2.6, 'pl', { S: l => hl(0, l, .3), E: l => hl(0, l, .3), W: l => hl(0, l, .3), N: l => hl(0, l, .3) }); });
+    const zl = eave(3.6);
+    s += lathe(K, CX0 + 3.6, YG - 6, [[zl, 1.25], [zl + 1.4, 1.25], [zl + 1.6, 1.45], [zl + 2.3, 1.0], [zl + 2.9, .45], [zl + 3.4, .12]], 'cu fr', 4, [1, 2]);
+    // Akrotere: Greifen an den Giebelecken, Figurengruppe (zwei Adler mit Lyra) auf Kupfersockel am First
+    const at = (x, y, z, d, cls) => { const p = K.P(x, y, z); return `<path class="${cls}" transform="translate(${f2(p[0])} ${f2(p[1])})" d="${d}"/>`; };
+    const griffin = 'M-1 0V-.7L-.7 -1.1-.6 -1.6-.2 -1.3 0 -1.9 .3 -1.5 .2 -1.1 .7 -.9 .9 -.4 1 0Z';
+    s += at(CX0 + .2, YG + .4, ZC, griffin, 'cu fr') + at(CX1 - .2, YG + .4, ZC, griffin, 'cu fr');
+    const cx = (CX0 + CX1) / 2;
+    s += K.box(cx - 1.3, YG - 1.2, ZR - .6, 2.6, 1.6, 1.4, 'cu', {});
+    s += at(cx, YG + .2, ZR + .8, 'M-2.4 0L-2.2 -1.1-1.7 -1.5-1.9 -2.3-1.3 -2-1 -1.2-.55 -1.3-.45 -2.5 0 -3.1 .45 -2.5 .55 -1.3 1 -1.2 1.3 -2 1.9 -2.3 1.7 -1.5 2.2 -1.1 2.4 0Z', 'cu fr');
+    s += at(cx, YG + .2, ZR + 3.6, 'M0 0V-3.4', 'dt cu-d');
+    return s;
+  } });
+
+  // ---------- Mittelrisalit (springt ~8 m vor die Flügel): unten Bogenhalle (Rückwand der Säulenhalle), oben fünf hohe Bogenfenster zwischen Halbsäulen ----------
+  add({ id: 'opTier', o: .3, fp: [X0, YW1, X1, YT], parent: 'opCenter', side: 'S', draw: K => {
+    const WT = X1 - X0, D = YT - YW1, ztop = ZT + HT, off = CX0 - X0;
+    // Erdgeschoss: fünf verglaste Bögen (Eingänge) vorn, je ein Bogen an den Seiten (Kader 01)
+    const arcade = (n, o = 0, ww) => (len, h) => { let q = hl(0, len, .3) + hl(0, len, h - .3), w = ''; const b = (ww || len) / n;
+      for (let i = 0; i < n; i++) { const u = o + (i + .5) * b, aw = Math.min(b * .62, 4.0);
+        w += fanWin(u - aw / 2, 2.6, aw, h - 2.9, 1, ' dim'); q += archivolt(u - aw / 2, 2.6, aw, h - 2.9, .3) + rect(u - aw / 2 - .5, 2.6 + aw / 2, .5, .35) + rect(u + aw / 2, 2.6 + aw / 2, .5, .35); }
+      for (let v = 3.2; v < h - .5; v += .7) { /* Rustika nur auf den Pfeilern: kurze Fugen */ for (let i = 0; i <= n; i++) { const u = o + i * b; q += `<path class="dt" d="M${f2(u - .9)} ${f2(v)}H${f2(u + .9)}"/>`; } }
       return q + wins(w); };
-    const sideW = (l, h) => { let q = hl(0, l, .5) + hl(0, l, 1.2) + hl(0, l, h - .8), w = ''; for (let u = 4; u < l - 2; u += 6.4) { w += winA(u - 1.2, 2.4, 2.4, 5.6, 4); q += vl(u + 3.2, 1.2, h - .8); } return q + wins(w); };
-    let s = K.box(CX0, YW0, RF, CW, YW1 - YW0, hC, 'st', { S: up, E: sideW, W: sideW }, false);
-    s += saddle(K, [CX0 - .3, YW1], [CX1 + .3, YW1], [0, -YW1], ZE, ZR, 'cu');
-    s += K.wall([CX0, YW1], [CX1, YW1], ZE, ZE + .01, 'st', len => `<path class="st fr" d="M0 0L${f2(len / 2)} -5.6L${f2(len)} 0Z"/><path class="dt" d="M1.6 -.5L${f2(len / 2)} -4.8L${f2(len - 1.6)} -.5Z"/><path class="dt" d="M4 1.6H${f2(len - 4)}"/>`);
-    const g = K.P((CX0 + CX1) / 2, YW1, ZR + .4);
-    s += `<path class="brz" d="M${f2(g[0] - 2.4)} ${f2(g[1] + 1.2)}l.6 -2.4 .8 .4 .4 -2 .8 1.1 .8 -1.5 .7 1.3 1 -.9 .2 1.8 .6 .3 .1 1.8Z"/>`;
-    return s;
-  } });
-  // 4) Portikus-Arm: Stufen, Arkadenwand, acht Säulen, Gebälk mit Terrasse
-  add({ id: 'opPorch', o: .1, fp: [CX0 - 1, YW1, CX1 + 1, YF + 1.2], parent: 'opWing', side: 'S', draw: K => {
-    let s = K.box(CX0 - 1, YW1, Z0, CW + 2, YF - YW1 + 1.2, 1.2, 'st', { S: l => hl(0, l, .4), E: l => hl(0, l, .4), W: l => hl(0, l, .4) });
-    s += K.wall([CX0, YW1], [CX1, YW1], Z0 + 1.2, Z0 + 9.8, 'st', (len, h) => wins([0, 1, 2, 3, 4, 5, 6].map(i => winA(len / 14 + i * len / 7 - 1.2, 1.4, 2.4, h - 1.6, 0, ' dim')).join('')));
-    for (let i = 0; i < 8; i++) { const x = CX0 + 1.1 + i * (CW - 2.2) / 7;
-      s += lathe(K, x, YF - 1.2, [[Z0 + 1.2, .75], [Z0 + 1.7, .6], [Z0 + 9.2, .55], [Z0 + 9.8, .8]], 'st fr', 2, [1]); }
-    s += K.box(CX0, YW1, Z0 + 9.8, CW, YF - YW1, 1.2, 'st', { S: l => hl(0, l, .5), E: l => hl(0, l, .5), W: l => hl(0, l, .5) });
-    s += K.wall([CX0, YF - .1], [CX1, YF - .1], Z0 + 11, Z0 + 12.3, 'st', bal) + K.wall([CX1, YF - .1], [CX1, YF - 4.4], Z0 + 11, Z0 + 12.3, 'st', bal) + K.wall([CX0, YF - 4.4], [CX0, YF - .1], Z0 + 11, Z0 + 12.3, 'st', bal);
-    return s;
-  } });
-  // 5) Obergeschoss über dem Portikus: fünf hohe Bogenfenster, Pilaster, Balustrade
-  add({ id: 'opTier', o: .3, fp: [CX0 - .8, YW1, CX1 + .8, YF - 4.4], above: 'opPorch', parent: 'opCenter', side: 'S', draw: K => {
-    const zT = Z0 + 11, hT = 9.6, YT = YF - 4.6;
-    const fr = (len, h) => { let q = hl(0, len, .5) + hl(0, len, 1.1) + hl(0, len, h - .5), w = '';
-      for (let i = 0; i < 5; i++) { const u = 4 + i * (len - 8) / 4; w += winA(u - 1.3, 1.9, 2.6, 6.2, 3, ' hi'); q += vl(u - (len - 8) / 8, 1.1, h - .5); }
-      q += vl(len - (len - 8) / 8 + (len - 8) / 4 * 0 - .0, 1.1, h - .5);
+    let s = K.box(X0, YW1, Z0 + 1.2, WT, D, ZT - Z0 - 1.2, 'st', { S: arcade(5, off, CW), E: arcade(1), W: arcade(1) }, false);
+    // Obergeschoss
+    const ent = l => hl(0, l, .3) + hl(0, l, .6) + dentils(l, .62) + triglyph(l, 1.0, 1.75, 1.2) + hl(0, l, 1.85) + hl(0, l, 2.15);
+    const fr = (len, h) => { let q = ent(len) + hl(0, len, h - .35), w = '';
+      for (let i = 0; i < 5; i++) { const u = off + (i + .5) * CW / 5;
+        w += fanWin(u - 1.45, 2.9, 2.9, 6.1, 3, ' hi'); q += archivolt(u - 1.45, 2.9, 2.9, 6.1, .35) + rect(u - 1.75, 9.0, 3.5, .25); }
+      for (let i = 0; i <= 5; i++) q += pil(off + i * CW / 5, 2.15, h - .35, 1.1);
       return q + wins(w); };
-    const fs = (len, h) => hl(0, len, .5) + hl(0, len, 1.1) + hl(0, len, h - .5) + wins(winA(len / 2 - 3.4, 1.9, 2.4, 6.2, 3) + winA(len / 2 + 1, 1.9, 2.4, 6.2, 3));
-    let s = K.box(CX0 - .8, YW1, zT, CW + 1.6, YT - YW1, hT, 'st', { S: fr, E: fs, W: fs });
-    s += K.wall([CX0 - .8, YT], [CX1 + .8, YT], zT + hT, zT + hT + 1.3, 'st', bal) + K.wall([CX1 + .8, YT], [CX1 + .8, YW1], zT + hT, zT + hT + 1.3, 'st', bal) + K.wall([CX0 - .8, YW1], [CX0 - .8, YT], zT + hT, zT + hT + 1.3, 'st', bal);
+    const fs = (len, h) => { let q = ent(len) + hl(0, len, h - .35); const u = len / 2;
+      q += archivolt(u - 1.3, 2.9, 2.6, 6.1, .35) + pil(.6, 2.15, h - .35, .9) + pil(len - .6, 2.15, h - .35, .9);
+      return q + wins(fanWin(u - 1.3, 2.9, 2.6, 6.1, 3)); };
+    s += K.box(X0, YW1, ZT, WT, D, HT, 'st', { S: fr, E: fs, W: fs }, false);
+    // Halbsäulen vor den Pfeilern (an den Ecken gekuppelt)
+    const hs = [];
+    for (let i = 0; i <= 5; i++) hs.push(PIER(i));
+    hs.push(PIER(0) - 1.0, PIER(5) + 1.0);
+    hs.sort((a, b) => K.depth(a, YT) - K.depth(b, YT)).forEach(x => { s += lathe(K, x, YT + .25, [[ZT + .3, .5], [ZT + .7, .42], [ztop - 2.6, .38], [ztop - 2.25, .52]], 'st fr', 3, [1, 3]); });
+    // Gesimsplatte nur dort, wo der Mittelbau sie nicht verdeckt (vorn und an den Seiten), Balustrade mit Postamenten und Vasen
+    const lid = (x, y, w, d) => K.box(x, y, ztop, w, d, .45, 'st', { S: l => hl(0, l, .22), E: l => hl(0, l, .22), W: l => hl(0, l, .22) });
+    s += lid(X0 - .3, YG, WT + .6, YT - YG + .3) + lid(X0 - .3, YW1, CX0 - X0 + .3, YG - YW1) + lid(CX1, YW1, X1 - CX1 + .3, YG - YW1);
+    const zb = ztop + .45, hb = 1.3, yb = YT - .1;
+    const ps = Array.from({ length: 6 }, (_, i) => PIER(i) - (X0 - .1));
+    s += K.wall([X0 - .1, yb], [X1 + .1, yb], zb, zb + hb, 'st', balustrade(ps))
+      + K.wall([X1 + .1, yb], [X1 + .1, YW1 + .3], zb, zb + hb, 'st', balustrade([.45, yb - YW1 - .75]))
+      + K.wall([X0 - .1, YW1 + .3], [X0 - .1, yb], zb, zb + hb, 'st', balustrade([.45, yb - YW1 - .75]));
+    const URN = 'M-.2 0L-.14 -.18-.42 -.42-.46 -.72-.34 -.9-.4 -1.0H.4L.34 -.9 .46 -.72 .42 -.42 .14 -.18 .2 0Z';
+    const urn = (x, y) => { const p = K.P(x, y, zb + hb); return `<path class="st fr" transform="translate(${f2(p[0])} ${f2(p[1])})" d="${URN}"/><path class="dt" transform="translate(${f2(p[0])} ${f2(p[1])})" d="M-.44 -.7H.44"/>`; };
+    const urns = [];
+    for (let i = 0; i <= 5; i++) urns.push([PIER(i), yb]);
+    urns.push([X1 + .1, YW1 + 1.0], [X0 - .1, YW1 + 1.0]);
+    urns.sort((a, b) => K.depth(...a) - K.depth(...b)).forEach(([x, y]) => { s += urn(x, y); });
     return s;
   } });
-  return { mods: M, lc: [W / 2, YF / 2], z0: 0, top: [W / 2, 38, 40], pin: [W / 2, 40, ZR + 4], label: 'Opernhaus', h: 40, len: 83.6 };
+
+  // ---------- Säulenhalle vor dem Risalit (~9 m tief): Stufen, Säulen vorn und an den Seiten, Gebälk mit Terrasse, Statuen, Kandelaber ----------
+  add({ id: 'opPorch', o: .1, fp: [CX0 - 4.2, YT, CX1 + 4.2, YF + 3.2], parent: 'opTier', side: 'S', draw: K => {
+    const XS0 = CX0 - 3.2, WS = CW + 6.4, XP0 = CX0 - 1.2, WP = CW + 2.4;
+    let s = K.box(XS0, YF + .1, Z0, WS, 2.7, .4, 'st') + K.box(XS0 + .3, YF + .1, Z0 + .4, WS - .6, 1.8, .4, 'st') + K.box(XS0 + .6, YF + .1, Z0 + .8, WS - 1.2, .9, .4, 'st');
+    s += K.box(XP0, YT, Z0, WP, YF - YT + .1, 1.2, 'st', { S: l => hl(0, l, .35), E: l => hl(0, l, .35), W: l => hl(0, l, .35) });
+    // Säulen: sechs vorn vor den Achsen (Ecken gekuppelt), zwei je Seite; hinten stehen sie vor den Pfeilern der Bogenhalle
+    const col = (x, y) => lathe(K, x, y, [[Z0 + 1.2, .62], [Z0 + 1.6, .5], [ZP - .6, .44], [ZP - .25, .6], [ZP, .66]], 'st fr', 3, [1, 3]);
+    const cols = [];
+    for (let i = 0; i <= 5; i++) cols.push([PIER(i), YF - .7]);
+    cols.push([PIER(0) + 1.4, YF - .7], [PIER(5) - 1.4, YF - .7]);
+    [YT + 2.6, YT + 5.6].forEach(y => { cols.push([XP0 + .6, y], [XP0 + WP - .6, y]); });
+    cols.sort((a, b) => K.depth(...a) - K.depth(...b)).forEach(([x, y]) => { s += col(x, y); });
+    // Gebälk: Architrav, Triglyphenfries, Gesims; Oberseite = Terrasse
+    const ent = l => hl(0, l, .35) + hl(0, l, .7) + triglyph(l, .85, 1.55, 1.48) + hl(0, l, 1.65) + hl(0, l, 2.05);
+    s += K.box(XP0, YT, ZP, WP, YF - YT, ZT - ZP, 'st', { S: ent, E: ent, W: ent });
+    // eiserne Brüstung an der Terrassenkante
+    const rail = (L, R) => { const dx = R[0] - L[0], dy = R[1] - L[1], len = Math.hypot(dx, dy); let d = `M0 0H${f2(len)}M0 .9H${f2(len)}`;
+      for (let u = .3; u < len; u += .6) d += `M${f2(u)} 0V.9`;
+      return K.g(K.plane([L[0], L[1], ZT + .9], [dx / len, dy / len, 0], [0, 0, -1]), `<path class="dt" d="${d}"/>`); };
+    s += rail([XP0 + .2, YT + .2], [XP0 + .2, YF - .2]) + rail([XP0 + WP - .2, YT + .2], [XP0 + WP - .2, YF - .2]) + rail([XP0 + .2, YF - .2], [XP0 + WP - .2, YF - .2]);
+    // Statuen auf der Terrasse vor den Pfeilern des Obergeschosses (Gewandfiguren als Schattenriss auf Sockeln)
+    const FIG = 'M-.42 0L-.36 -.9-.3 -1.55-.38 -1.95-.3 -2.2-.12 -2.28-.14 -2.42A.2 .2 0 1 1 .14 -2.42L.12 -2.28 .32 -2.2 .46 -1.85 .5 -1.45 .34 -1.4 .3 -1.6 .32 -.9 .44 0Z';
+    const statue = (x, y) => { const p = K.P(x, y, ZT + .7);
+      return K.box(x - .5, y - .5, ZT, 1.0, 1.0, .7, 'st', { S: l => hl(0, l, .2), E: l => hl(0, l, .2), W: l => hl(0, l, .2), N: l => hl(0, l, .2) })
+        + `<path class="st fr" transform="translate(${f2(p[0])} ${f2(p[1])})" d="${FIG}"/>`; };
+    for (let i = 0; i <= 5; i++) s += statue(PIER(i), YT + 1.3);
+    // Kandelaber vor den Ecken
+    [CX0 - 2.4, CX1 + 2.4].forEach(x => { const y = YF + 2.2;
+      s += K.box(x - .55, y - .55, Z0 + .4, 1.1, 1.1, 1.0, 'st') + lathe(K, x, y, [[Z0 + 1.4, .2], [Z0 + 2.2, .14], [Z0 + 5.4, .1]], 'brz', 0);
+      [[-.65, 0, 5.5], [.65, 0, 5.5], [0, 0, 6.2]].forEach(([dx, dy, dz]) => { const p = K.P(x + dx, y + dy, Z0 + dz); s += `<g class="wins"><circle class="wn hi" data-f="1" cx="${f2(p[0])}" cy="${f2(p[1])}" r=".42"/></g>`; }); });
+    return s;
+  } });
+
+  return { mods: M, lc: [W / 2, YF / 2], z0: 0, top: [W / 2, 38, ZR + 3], pin: [W / 2, 40, ZR + 4], label: 'Opernhaus', h: 40, len: 83.6 };
 });
 
 
@@ -3593,6 +3825,58 @@ ISO.landmark('opernhaus', H => {
     return { mods: M, lc: [27, 10], z0: 0, top: [27, 10, 19], label: 'Wangenheimpalais', h: 19, len: 52, pin: [26.8, 9.6, ZR + 4] };   // Punkt über der Mitte des Hauptbaus
   });
 })();
+
+
+;/* ===== waterloo.js ===== */
+/* Waterloosäule (Georg Ludwig Friedrich Laves, 1826–1832) – Modul v2 nach Fotos (Wikimedia Commons, ref/mitte2/, ref/waterloo/).
+   Lokal: x Ost, y Süd, z Höhe, Gelände z = 1. Gesamthöhe ≈ 46 m; Maße aus Foto waterloo_2 abgenommen (Sockel 6,6 m breit, Schaft Ø 4 m).
+   Stufen, geböschter Sockelfuß, Postament mit Bronzetür, Inschrift und Nischen mit Kanonenrohren, kannelierter dorischer Schaft, Plattform mit Gitter, Zylinder, Kugel und Viktoria mit Kranz. */
+ISO.landmark('waterloo', H => {
+  const { f2, hl, lathe } = H, Z0 = 1, C = 5, M = [];
+  const b = (K, r, z, h, m, d = {}, top = true) => K.box(C - r, C - r, Z0 + z, 2 * r, 2 * r, h, m, d, top);
+  const all = f => ({ S: f, E: f, N: f, W: f });
+  const frus = (K, r0, r1, z0, z1, m) => [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([a, c, d, e]) => K.face([[C + a * r0, C + c * r0, Z0 + z0], [C + d * r0, C + e * r0, Z0 + z0], [C + d * r1, C + e * r1, Z0 + z1], [C + a * r1, C + c * r1, Z0 + z1]], m)).join('');
+  M.push({ id: 'ws', fp: [0, 0, 10, 10], draw: K => {
+    const door = (len, h) => {
+      const m = len / 2, n = x => `<path class="lv" d="M${f2(x - .42)} 4.3V1.6A.42 .42 0 0 1 ${f2(x + .42)} 1.6V4.3Z"/><path class="brz" d="M${f2(x - .16)} 4.2L${f2(x - .1)} 1.7H${f2(x + .1)}L${f2(x + .16)} 4.2Z"/>`;
+      return `<rect class="dt" x="${f2(m - 1.35)}" y=".5" width="2.7" height="1.3"/><path class="dt" d="M${f2(m - 1.1)} .85H${f2(m + 1.1)}M${f2(m - .8)} 1.2H${f2(m + .8)}M${f2(m - 1.2)} 2.15H${f2(m + 1.2)}"/>`
+        + `<rect class="glb fr" x="${f2(m - .72)}" y="2.5" width="1.44" height="${f2(h - 2.5)}"/><path class="dt" d="M${f2(m)} 2.5V${f2(h)}M${f2(m - .72)} 3.6h1.44"/>` + n(.95) + n(len - .95);
+    };
+    let s = b(K, 4.9, 0, .28, 'rs') + b(K, 4.45, .28, .28, 'rs') + b(K, 4, .56, .28, 'rs');
+    s += frus(K, 3.55, 3.15, .84, 1.9, 'rs') + b(K, 3, 1.9, 4.7, 'st', all(door)) + b(K, 3.15, 6.6, .35, 'st') + b(K, 3.45, 6.95, .3, 'st') + b(K, 3.1, 7.25, .5, 'st');
+    // Säulenfuß und kannelierter Schaft: linke/rechte Hälfte heller/dunkler, Kanneluren zum Rand hin dichter
+    s += lathe(K, C, C, [[Z0 + 7.75, 2.5], [Z0 + 8.3, 2.55], [Z0 + 8.7, 2.2]], 'st fr', 0);
+    const zb = Z0 + 8.7, zt = Z0 + 34.8, r0 = 2.05, r1 = 1.75;
+    s += lathe(K, C, C, [[zb, r0], [zt, r1]], 'st fr', 0);
+    const side = (a0, a1, cls, op) => { const p = []; for (let i = 0; i <= 10; i++) { const a = a0 + (a1 - a0) * i / 10; p.push([C + r0 * Math.cos(a), C + r0 * Math.sin(a), zb]); } for (let i = 10; i >= 0; i--) { const a = a0 + (a1 - a0) * i / 10; p.push([C + r1 * Math.cos(a), C + r1 * Math.sin(a), zt]); } return `<path class="${cls}" stroke="none" opacity="${op}" d="${K.path(p)}Z"/>`; };
+    const v = Math.atan2(K.view[1], K.view[0]);
+    s += side(v - 1.5, v - .35, 'st sd', .55) + side(v - 1.5, v - .85, 'st sd', .6);
+    let fl = ''; for (let i = 0; i < 20; i++) { const a = v - Math.PI / 2 + Math.PI * (i + .5) / 20; fl += K.path([[C + r0 * Math.cos(a), C + r0 * Math.sin(a), zb + .5], [C + r1 * Math.cos(a), C + r1 * Math.sin(a), zt - .5]]); }
+    s += `<path class="dt" opacity=".7" d="${fl}"/>`;
+    // Trommelfugen
+    let dr = ''; for (let z = zb + 2.6; z < zt - 1; z += 2.6) { const r = r0 + (r1 - r0) * (z - zb) / (zt - zb), p = []; for (let j = 0; j <= 16; j++) { const a = v - 1.55 + 3.1 * j / 16; p.push([C + r * Math.cos(a), C + r * Math.sin(a), z]); } dr += K.path(p); }
+    s += `<path class="dt" opacity=".3" d="${dr}"/>`;
+    // Kapitell mit Eierstab, Plattform, Gitter
+    s += lathe(K, C, C, [[zt, 1.8], [zt + .35, 1.95], [zt + .5, 1.8], [zt + 1.5, 2.6]], 'st fr', 10, [1]);
+    s += b(K, 2.75, 35.3, .7, 'st', all(l => hl(0, l, .3)));
+    const rail = (len, h) => { let d = `M0 .05H${f2(len)}M0 ${f2(h * .35)}H${f2(len)}`; for (let u = 0; u <= len + .01; u += len / 9) d += `M${f2(u)} .05V${f2(h)}`; return `<path class="dt" d="${d}"/>`; };
+    const zR = Z0 + 36, w = (L, R, front) => { const nx = -(R[1] - L[1]), ny = R[0] - L[0]; return (K.facing(nx, ny) > 0) === front ? K.g(K.plane([L[0], L[1], zR + 1.1], [(R[0] - L[0]) / 5.3, (R[1] - L[1]) / 5.3, 0], [0, 0, -1]), rail(5.3, 1.1)) : ''; };
+    const q = 2.65, cs = [[C - q, C - q], [C - q, C + q], [C + q, C + q], [C + q, C - q]], ring = fr => cs.map((c, i) => w(c, cs[(i + 1) % 4], fr)).join('');
+    s += ring(false) + lathe(K, C, C, [[Z0 + 36, 1.65], [Z0 + 38.4, 1.6]], 'st fr', 0) + side2(K) + lathe(K, C, C, [[Z0 + 38.4, 1.8], [Z0 + 38.75, 1.8], [Z0 + 39.5, .95], [Z0 + 39.7, .75]], 'st fr', 0) + ring(true);
+    s += lathe(K, C, C, [[Z0 + 39.6, .2], [Z0 + 39.9, .62], [Z0 + 40.3, .72], [Z0 + 40.7, .55], [Z0 + 40.95, .15]], 'cu', 0);
+    // Viktoria: Gewand, ausgebreitete Flügel, erhobener Arm mit Lorbeerkranz
+    const p = K.P(C, C, Z0 + 40.8), k = K.s;
+    s += `<g transform="matrix(${f2(k)} 0 0 ${f2(k)} ${f2(p[0])} ${f2(p[1])})">`
+      + `<path class="cu sd" d="M.25 -3.3C1 -4.6 1.9 -5.2 2.5 -5.3C2.3 -4.4 2.1 -3.4 1.3 -2.6C1 -2.3 .6 -2.2 .3 -2.4Z"/><path class="cu sd" d="M-.1 -3.2C-.7 -4.3 -1.3 -4.7 -1.9 -4.8C-1.8 -4 -1.5 -3 -.9 -2.5C-.6 -2.3 -.3 -2.3 -.1 -2.4Z"/>`
+      + `<path class="cu" d="M-.75 .1C-.7 -.7 -.45 -1.5 -.35 -2.1C-.5 -2.6 -.4 -3.2 -.15 -3.4C-.35 -3.7 -.25 -4.15 .05 -4.15C.38 -4.15 .45 -3.75 .25 -3.45C.55 -3.2 .55 -2.6 .4 -2.1C.6 -1.4 .95 -.7 .95 .1Z"/>`
+      + `<path class="cu" d="M-.3 -3.15C-.75 -3.5 -.95 -4.2 -.85 -4.95L-.62 -4.9C-.65 -4.3 -.4 -3.75 0 -3.4Z"/><circle class="dt cu-d" cx="-.72" cy="-5.35" r=".48" stroke-width="1.4"/>`
+      + `<path class="dt cu-d" d="M0 -2.1C-.1 -1.4 -.3 -.7 -.35 0M.25 -2.1C.35 -1.4 .5 -.6 .55 0M.5 -3.2C1.1 -3.9 1.8 -4.5 2.2 -4.7M.6 -2.8C1.2 -3.2 1.6 -3.6 1.9 -4"/></g>`;
+    return s;
+  } });
+  // kleine Schattenseite des oberen Zylinders
+  function side2(K) { const v = Math.atan2(K.view[1], K.view[0]), p = []; for (const [z, r, dir] of [[36, 1.65, 1], [38.4, 1.6, -1]]) for (let i = 0; i <= 6; i++) { const t = dir > 0 ? i / 6 : 1 - i / 6, a = v - 1.5 + 1.1 * t; p.push([C + r * Math.cos(a), C + r * Math.sin(a), Z0 + z]); } return `<path class="st sd" stroke="none" opacity=".7" d="${K.path(p)}Z"/>`; }
+  return { mods: M, lc: [C, C], z0: 0, top: [C, C, 47], pin: [C, C, 50], label: 'Waterloosäule', h: 47, len: 6.8 };
+});
 
 
 ;/* ===== welfenschloss.js ===== */

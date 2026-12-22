@@ -8,8 +8,6 @@ kestner_1.jpg  https://commons.wikimedia.org/wiki/File:Museum_August_Kestner_-_J
 kestner_2.jpg  https://commons.wikimedia.org/wiki/File:2026-01-10_Kestner_Museum_im_Schnee_0227.JPG
 wangenheim_1.jpg  https://commons.wikimedia.org/wiki/File:Stadttafel_38_am_Wangenheimpalais_in_Hannover.jpg
 wangenheim_2.jpg  https://commons.wikimedia.org/wiki/File:Stadttafel_38_am_Eingangsbereich_des_Wangenheimpalais_in_Hannover.jpg
-kreuzkirche_1.jpg  https://commons.wikimedia.org/wiki/File:FrankfurtOder_asv2022-07_img01_Holy_Cross_Church.jpg
-kreuzkirche_2.jpg  https://commons.wikimedia.org/wiki/File:Springe-Kreuzkirche.JPG
 neustaedter_1.jpg  https://commons.wikimedia.org/wiki/File:Neustädter_Kirche_(Hannover)_-_tower.jpg
 neustaedter_2.jpg  https://commons.wikimedia.org/wiki/File:Neustädter_Kirche_St._Johannes_Hannover.jpg
 beginenturm_1.jpg  https://commons.wikimedia.org/wiki/File:2021-04-26_Beginenturm_Hannover_02.jpg
