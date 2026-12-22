@@ -47,15 +47,15 @@
 | p_beginenturm | fertig | Доработка: Beginenturm |
 | p_georgenpalais | fertig | Доработка: Georgenpalais |
 | p_anzeiger | fertig | Доработка: Anzeiger-Hochhaus |
-| p_ihmezentrum | ready | Доработка: Ihme-Zentrum |
+| p_ihmezentrum | fertig | Доработка: Ihme-Zentrum |
 | p_hcc | fertig | Доработка: HCC / Stadthalle |
 | p_markuskirche | fertig | Доработка: Markuskirche |
-| p_nordlb | ready | Доработка: NORD/LB |
-| p_neuesRathaus | wartet | Доработка: Neues Rathaus |
+| p_nordlb | fertig | Доработка: NORD/LB |
+| p_neuesRathaus | fertig | Доработка: Neues Rathaus |
 | p_opernhaus | fertig | Доработка: Opernhaus |
-| p_hauptbahnhof | wartet | Доработка: Hauptbahnhof |
-| p_kreuzkirche | wartet | Доработка: Kreuzkirche |
-| p_waterloo | wartet | Доработка: Waterloosäule |
-| p_kroepcke | wartet | Доработка: Kröpcke-Uhr |
-| p_christuskirche | wartet | Доработка: Christuskirche |
+| p_hauptbahnhof | fertig | Доработка: Hauptbahnhof |
+| p_kreuzkirche | fertig | Доработка: Kreuzkirche |
+| p_waterloo | fertig | Доработка: Waterloosäule |
+| p_kroepcke | fertig | Доработка: Kröpcke-Uhr |
+| p_christuskirche | fertig | Доработка: Christuskirche |
 | p_clemens | wartet | Доработка: Basilika St. Clemens |

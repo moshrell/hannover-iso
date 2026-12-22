@@ -10,7 +10,7 @@ else: m['point'] = [float(v) for v in where.split(',')]
 os.makedirs(os.path.join(root, 'ref', n), exist_ok=True)
 json.dump(m, open(os.path.join(root, 'landmarks', 'meta', n + '.json'), 'w'), ensure_ascii=False, indent=1)
 js = os.path.join(root, 'landmarks', n + '.js')
-if not os.path.exists(js): open(js, 'w').write("""/* %s – Modul (eine Datei pro Gebäude). Hilfsfunktionen: core/iso-core.js; Beispiele: landmarks/mitte2.js */
+if not os.path.exists(js): open(js, 'w').write("""/* %s – Modul (eine Datei pro Gebäude). Hilfsfunktionen: core/iso-core.js; Beispiele: landmarks/kreuzkirche.js */
 (() => {
   const Z0 = 1;
   ISO.landmark('%s', H => {

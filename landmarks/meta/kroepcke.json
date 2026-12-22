@@ -2,7 +2,7 @@
  "title": "Kröpcke-Uhr",
  "kat": "Türme & Denkmäler",
  "fact": "Hannovers Treffpunkt Nummer eins: „Wir treffen uns unter der Uhr.“",
- "studio": "Die Kröpcke-Uhr: Hannovers Treffpunkt Nummer eins: „Wir treffen uns unter der Uhr.“",
+ "studio": "Die Kröpcke-Uhr im Herzen der Innenstadt: gusseiserne Uhrensäule mit vier Zifferblättern, beleuchteten Schaufeldern und gerippter Haube. „Wir treffen uns unter der Uhr“ heißt in Hannover: hier.",
  "detail": "studio.html?lm=kroepcke",
  "minor": true,
  "osm": [],
@@ -11,6 +11,6 @@
  "point": [
   52.37444,
   9.73812,
-  3
+  4.2
  ]
 }

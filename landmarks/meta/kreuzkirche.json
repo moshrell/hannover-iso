@@ -1,8 +1,8 @@
 {
  "title": "Kreuzkirche",
  "kat": "Kirchen",
- "fact": "Älteste Kirche der Altstadt (geweiht 1333), Backsteingotik mit hohem grünem Turmhelm.",
- "studio": "Älteste Kirche der Altstadt (geweiht 1333), Backsteingotik mit hohem, grünem Turmhelm.",
+ "fact": "Schloss- und Stadtkirche St. Crucis, geweiht 1333: heller Bruchsteinturm mit barockem Kupferhelm.",
+ "studio": "Schloss- und Stadtkirche St. Crucis im Kreuzkirchenviertel, geweiht 1333. Auf dem Turm aus Bruchstein sitzt ein achteckiges Glockengeschoss mit barockem Kupferhelm, daneben das helle Schiff mit Strebepfeilern und rotem Dach. Der mittelalterliche Turmhelm stürzte 1630 bei einem Sturm herab und wurde 1653 in barocker Form ersetzt.",
  "detail": "studio.html?lm=kreuzkirche",
  "minor": true,
  "osm": [
@@ -20,5 +20,7 @@
    -1,
    0
   ]
- ]
+ ],
+ "addr": "Kreuzkirchhof 11, 30159 Hannover",
+ "year": "geweiht 1333"
 }

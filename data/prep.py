@@ -164,9 +164,9 @@ def phi_of(k, v):
     }.get(k, lambda ph: math.cos(ph))                                                  # neue Wahrzeichen: wie in der Detailansicht
     return max(cands, key=score)
 # Freiräume vor Wahrzeichen (lokale Koordinaten relativ zur Modulmitte: x quer, y nach vorn): Ernst-August-Platz vor dem Hauptbahnhof
-CLEAR = {'hauptbahnhof': (-80, 80, 14, 110)}
+CLEAR = [('hauptbahnhof', (-92, 92, 14, 110)), ('hauptbahnhof', (-90, 90, -100, -10))]   # vorn der Platz, hinten die Bahnsteigdächer (im Modul gezeichnet)
 def in_clear(px, py):
-    for k, (x0, x1, y0, y1) in CLEAR.items():
+    for k, (x0, x1, y0, y1) in CLEAR:
         v = LMI.get(k)
         if not v: continue
         ph = phi_of(k, v); c, s_ = math.cos(ph), math.sin(ph); dx, dy = px - v['cx'], py - v['cy']
