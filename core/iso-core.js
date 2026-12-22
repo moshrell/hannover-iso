@@ -152,7 +152,7 @@
     }
     return s;
   }
-  const dcOf = mat => mat === 'tl' ? 'dt tl-d' : mat === 'sl' ? 'dt sl-d' : 'dt cu-d';
+  const dcOf = mat => mat === 'hb' ? 'dt' : mat === 'tl' ? 'dt tl-d' : mat === 'sl' ? 'dt sl-d' : 'dt cu-d';
   function hip(K, x0, y0, x1, y1, ze, zr, mat = 'tl') {
     const w = x1 - x0, d = y1 - y0, alongX = w >= d, h = Math.min(w, d) / 2;
     let a, b;

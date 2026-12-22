@@ -55,11 +55,11 @@
     const sy = y => ZE + RISE * (Y1 - y) / (Y1 / 2);                     // Höhe der Südfläche über y (Walm, Traufe y = 19,2, First y = 9,6)
     const skylight = (K, xa, xb, y1, y2) => K.face([[xa, y2, sy(y2)], [xb, y2, sy(y2)], [xb, y1, sy(y1)], [xa, y1, sy(y1)]], 'gl');
     const roof = K => {
-      let s = hip(K, X0, 0, X1, Y1, ZE, ZR, 'sl');
+      let s = hip(K, X0, 0, X1, Y1, ZE, ZR, 'hb');
       // Querdach über dem Risalit (gleiche Neigung): beide Flächen reichen bis zur Dachfläche des Hauptdachs
       const zg = ZE + PH, yv = Y1 - PH / (RISE / (Y1 / 2));               // Giebelfirst-Höhe; y, wo er auf das Hauptdach trifft
-      s += K.face([[PX, YR, ZE], [PX, Y1, ZE], [RC, yv, zg], [RC, YR, zg]], 'sl');
-      s += K.face([[RC, YR, zg], [RC, yv, zg], [PX + PW, Y1, ZE], [PX + PW, YR, ZE]], 'sl');
+      s += K.face([[PX, YR, ZE], [PX, Y1, ZE], [RC, yv, zg], [RC, YR, zg]], 'hb');
+      s += K.face([[RC, YR, zg], [RC, yv, zg], [PX + PW, Y1, ZE], [PX + PW, YR, ZE]], 'hb');
       // Dachfenster auf der Südfläche (Reihen in beiden Flügeln, Lage nach den Kadern)
       [9.4, 13.2, 17.0, 36.2, 40.0, 43.8].forEach(x => { s += skylight(K, x - .55, x + .55, 13.6, 14.9); });
       // Lüftungsrohr am First (Ostteil), wie im Kadern
@@ -80,12 +80,12 @@
     // ======== PORTIKUS: vier Säulen, Gebälk, Balkon mit Geländer, Stufen ========
     add({ id: 'wpPort', fp: [21.2, YR, 31.9, 24.8], parent: 'wp', side: 'S', draw: K => {
       const x0 = 21.65, x1 = 31.45, y0 = YR, y1 = 23.6, zc = Z0 + .5, zt = Z0 + 4.4;
-      let s = K.box(x0 - .5, y0, Z0, x1 - x0 + 1, y1 - y0 + 1.1, .5, 'st');                                    // Stufe/Sockel
+      let s = K.box(x0 - .5, y0, Z0, x1 - x0 + 1, y1 - y0 + 1.1, .5, 'pl');                                    // Stufe/Sockel
       for (let i = 0; i < 6; i++) s += lathe(K, x0 + .85 + i * (x1 - x0 - 1.7) / 5, y1 - .6, [[zc, .6], [zc + .35, .53], [zt - .8, .47], [zt - .3, .53], [zt, .64]], 'st fr', 2);   // sechs Säulen (Kader Google Earth, Nov. 2026; Faltblatt des Ministeriums: sechs toskanische Säulen)
-      s += K.box(x0, y0, zt, x1 - x0, y1 - y0, .7, 'st', { S: l => hl(0, l, .25) });                          // Gebälk + Balkonplatte
+      s += K.box(x0, y0, zt, x1 - x0, y1 - y0, .7, 'pl', { S: l => hl(0, l, .25) });                          // Gebälk + Balkonplatte
       const zb = zt + .7;
-      s += K.wall([x0, y1 - .2], [x1, y1 - .2], zb, zb + 1.0, 'st', l => hl(0, l, .18) + Array.from({ length: Math.floor(l / .7) }, (_, i) => vl(.35 + i * .7, .18, 1.0)).join(''));
-      s += K.wall([x1, y1 - .2], [x1, y0], zb, zb + 1.0, 'st') + K.wall([x0, y0], [x0, y1 - .2], zb, zb + 1.0, 'st');
+      s += K.wall([x0, y1 - .2], [x1, y1 - .2], zb, zb + 1.0, 'pl', l => hl(0, l, .18) + Array.from({ length: Math.floor(l / .7) }, (_, i) => vl(.35 + i * .7, .18, 1.0)).join(''));
+      s += K.wall([x1, y1 - .2], [x1, y0], zb, zb + 1.0, 'pl') + K.wall([x0, y0], [x0, y1 - .2], zb, zb + 1.0, 'pl');
       return s;
     } });
 
@@ -96,8 +96,8 @@
       const walls = (r, za, zb, mat, deco) => { const p = ring(r); let s = ''; for (let i = 0; i < n; i++) s += K.wall(p[i], p[i + 1], za, zb, mat, deco); return s; };
       const slab = (r, z, cls) => { const p = ring(r); return K.poly([...p.map(q => [q[0], q[1], z]), [X0, p[n][1], z], [X0, p[0][1], z]], cls); };
       let s = walls(R, Z0, Z0 + 4.2, 'pl', (l, h) => hl(0, l, .4) + wins(winR(l / 2 - .5, h - 3.1, 1.0, 1.9, 0)));      // Sockelgeschoss
-      s += walls(R + .8, Z0 + 4.2, Z0 + 4.55, 'st') + slab(R + .8, Z0 + 4.55, 'st tp');                              // Balkonplatte
-      s += walls(R + .8, Z0 + 4.55, Z0 + 5.45, 'st', l => hl(0, l, .15) + Array.from({ length: Math.max(1, Math.floor(l / .6)) }, (_, i) => vl(.3 + i * .6, .15, .9)).join(''));   // Geländer
+      s += walls(R + .8, Z0 + 4.2, Z0 + 4.55, 'pl') + slab(R + .8, Z0 + 4.55, 'st tp');                              // Balkonplatte
+      s += walls(R + .8, Z0 + 4.55, Z0 + 5.45, 'pl', l => hl(0, l, .15) + Array.from({ length: Math.max(1, Math.floor(l / .6)) }, (_, i) => vl(.3 + i * .6, .15, .9)).join(''));   // Geländer
       s += walls(R - .55, Z0 + 4.55, Z0 + 8.5, 'pl', (l, h) => hl(0, l, .25) + hl(0, l, h - .5) + wins(winR(l / 2 - .8, .9, 1.6, h - 1.9, 1)));      // Fensterband
       s += lathe(K, xc, yc, [[Z0 + 8.5, R - .1], [Z0 + 9.1, R - .65], [Z0 + 10.3, .9], [Z0 + 10.9, .25]], 'cu', 4, [0]);    // Kupferhaube
       return s;

@@ -6,7 +6,7 @@
     --tl-f:#2B1814; --tl-s:#21120F; --tl-l:#4A2A22;
     --cu-f:#13221F; --cu-s:#0E1917; --cu-l:#2B4842;
     --win:#0C0E0E; --win-l:#2E2C26;
-    --st-f-on:#85703F; --st-s-on:#4A3D25; --st-t-on:#5F5035; --st-l-on:#A68E58;
+    --st-f-on:#94805A; --st-s-on:#564935; --st-t-on:#6B5D45; --st-l-on:#BBA679;
     --tl-f-on:#7B3523; --tl-s-on:#57291C; --tl-l-on:#A55C42;
     --cu-f-on:#2E5A50; --cu-s-on:#21443D; --cu-l-on:#5E9C8C;
     --bk-f:#26150F; --bk-s:#1C0F0B; --bk-t:#2C1912; --bk-l:#46281E;
@@ -145,3 +145,5 @@
   .rh .neon { fill:#1A2426; } .rh.win .neon { fill:#8CE6EE; } .rh .ltr { fill:#2A2418; } .rh.win .ltr { fill:#FFC64A; }
   .rh .grf { fill:#101A12; stroke:#1D2B20; stroke-width:.6; } .rh.lit .grf { fill:#2B3F2A; stroke:#4F6B49; }
   .rh .spot { fill:#FFF3CF; opacity:0; } .rh .spot.w { fill:#FFC765; } .rh.lit .spot { opacity:1; }
+  .rh .hb { fill:#1C1512; stroke:#332822; stroke-width:.7; stroke-linejoin:round; } .rh .hb.sd { fill:#15100E; }
+  .rh.lit .hb { fill:#5E4638; stroke:#8D6E5A; } .rh.lit .hb.sd { fill:#412F27; }

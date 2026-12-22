@@ -107,7 +107,9 @@
     const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
     function deco(p, a, b) {
       const id = IDS[p.part], n = nrm(a, b), front = n[0] * FRONT[0] + n[1] * FRONT[1] > .6;
-      return (len, h) => {
+      // Bruchsteinquader: zarte Lagerfugen mit versetzten Stoßfugen
+      const ashl = (len, h) => { if (len < 1.2 || h < 2) return ''; let d = '', k = 0; for (let y = 1.3; y < h - .3; y += 1.3, k++) { d += `M0 ${f2(y)}H${f2(len)}`; for (let u = (k % 2 ? 1 : 2.1); u < len - .3; u += 2.2) d += `M${f2(u)} ${f2(y - 1.3)}V${f2(y)}`; } return `<path class="dt" opacity=".28" d="${d}"/>`; };
+      return (len, h) => ashl(len, h) + ((len, h) => {
         if (len < 2.2 || h < 1) return '';
         if (id === 'turm') {   // Eckpfeiler, Uhr ganz oben, darunter Schallarkaden, unten Portal + Rose (Südseite) (k04, k05)
           let s = path('dt', `M.7 ${f2(12)}V${f2(h)}M${f2(len - .7)} 12V${f2(h)}`) + hlines(len, [1.0, 12, 20, h - 15]);
@@ -133,7 +135,7 @@
         if (id.startsWith('eckturm') || id === 'fiale' || id === 'erker') return path('wn dim', archP(len / 2 - .25, h * .3, .5, 1.6), 1) + hlines(len, [h - 1.5]);
         if (id === 'anbau-w') return path('wn dim', archP(len / 2 - 1.2, h - 3.4, 2.4, 3.4), 1) + hlines(len, [h - 1]);
         return windows(len, h, SMALL) + hlines(len, [h - 1.2]);
-      };
+      })(len, h);
     }
 
     /* ---------- Dächer ---------- */
@@ -141,14 +143,14 @@
     const vface = (K, pts, nx, ny, mat) => K.facing(nx, ny) <= 1e-6 ? '' : `<path class="${mat} ${shd(K, nx, ny)}" d="${K.path(pts)}Z"/>`;
     const MATS = ['sl', 'cu', 'rs'];
     function roof(K, q) {
-      const { zw, h, shape, rh, mc, r } = q, z = Z0 + zw, zt = Z0 + h, mat = MATS[mc];
+      const { zw, h, shape, rh, mc, r } = q, z = Z0 + zw, zt = Z0 + h, mat = zw >= 40 ? 'hb' : MATS[mc];
       const cx = r.reduce((a, p) => a + p[0], 0) / r.length, cy = r.reduce((a, p) => a + p[1], 0) / r.length;
       const ln = (...pts) => `<path class="dt cu-d" d="${K.path(pts)}"/>`;
       if (shape === 0) {
-        let t = K.poly(r.map(p => [p[0], p[1], zt]), 'pl tp');
+        let t = K.poly(r.map(p => [p[0], p[1], zt]), 'rs tp');
         if (zw === 44) for (let i = 0; i < r.length; i++) {   // Turm: vier Wimperge unter dem Helm
           const a = r[i], b = r[(i + 1) % r.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zt + 4.2];
-          t += vface(K, [[a[0], a[1], zt], [b[0], b[1], zt], m], -(b[1] - a[1]), b[0] - a[0], 'pl') + ln([a[0], a[1], zt], m, [b[0], b[1], zt]);
+          t += vface(K, [[a[0], a[1], zt], [b[0], b[1], zt], m], -(b[1] - a[1]), b[0] - a[0], 'rs') + ln([a[0], a[1], zt], m, [b[0], b[1], zt]);
         }
         if (zw === 44) r.forEach(a => { const dx = Math.sign(cx - a[0]) * .55, dy = Math.sign(cy - a[1]) * .55, q = [[a[0], a[1]], [a[0] + dx, a[1]], [a[0] + dx, a[1] + dy], [a[0], a[1] + dy]];   // Eckfialen
           for (let i = 0; i < 4; i++) { const A = q[i], B = q[(i + 1) % 4]; t += K.face([[A[0], A[1], zt], [B[0], B[1], zt], [a[0] + dx / 2, a[1] + dy / 2, zt + 5]], 'sl'); } });
@@ -185,7 +187,7 @@
       const hip = shape === 3 && (u1 - u0) > 2 * hw ? hw : 0;
       const A = W(u0, v0, z), B = W(u1, v0, z), C = W(u1, v1, z), Dd = W(u0, v1, z), R0 = W(u0 + hip, vm, zt), R1 = W(u1 - hip, vm, zt);
       let s = K.face([A, B, R1, R0], mat) + K.face([C, Dd, R0, R1], mat);
-      s += hip ? K.face([B, C, R1], mat) + K.face([Dd, A, R0], mat) : vface(K, [B, C, R1], ux, uy, 'pl') + vface(K, [Dd, A, R0], -ux, -uy, 'pl');
+      s += hip ? K.face([B, C, R1], mat) + K.face([Dd, A, R0], mat) : vface(K, [B, C, R1], ux, uy, 'rs') + vface(K, [Dd, A, R0], -ux, -uy, 'rs');
       if (mat === 'sl') s += ln(R0, R1);
       if (rh === 13.5) [[u0, -1], [u1, 1]].forEach(([ue, sg]) => {   // Westgiebel des Langhauses: großes Rundbogenfenster mit Mosaik im Giebelfeld (k06, k09)
         const nx = ux * sg, ny = uy * sg; if (nx * WEST[0] + ny * WEST[1] < .8 || K.facing(nx, ny) <= 1e-6) return;
@@ -209,7 +211,7 @@
       let s = '';
       info.forEach(({ i, ps }) => {
         ps.slice().sort((a, b) => dep(a.cx, a.cy) - dep(b.cx, b.cy)).forEach(p => {
-          if (p.z1 - p.z0 > .05) for (let k = 0; k < p.v.length; k++) if (p.m >> k & 1) s += K.wall(p.v[k], p.v[(k + 1) % p.v.length], Z0 + p.z0, Z0 + p.z1, 'pl', deco(p, p.v[k], p.v[(k + 1) % p.v.length]));
+          if (p.z1 - p.z0 > .05) for (let k = 0; k < p.v.length; k++) if (p.m >> k & 1 && Math.hypot(p.v[k][0] - p.v[(k + 1) % p.v.length][0], p.v[k][1] - p.v[(k + 1) % p.v.length][1]) > .05) s += K.wall(p.v[k], p.v[(k + 1) % p.v.length], Z0 + p.z0, Z0 + p.z1, 'rs', deco(p, p.v[k], p.v[(k + 1) % p.v.length]));
         });
         s += roof(K, PART[i]);
       });

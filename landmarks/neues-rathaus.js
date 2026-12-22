@@ -25,6 +25,11 @@ ISO.landmark('neuesRathaus', H => {
   }
   const facadeFn = (step) => (len, h) => facadeMain(len, h, step);
 
+  // Giebeldach mit Kehlen: First läuft vom Giebel zurück bis in die Hauptdachfläche (keine offenen Rückseiten)
+  function valley(K, L, R, dir, out, ze, zr) {
+    const m = [(L[0] + R[0]) / 2, (L[1] + R[1]) / 2], back = out + (zr - ze) / (RG - EA) * 6.1, at = (p, d) => [p[0] + dir[0] * d, p[1] + dir[1] * d], mb = at(m, back), Le = at(L, out), Re = at(R, out);
+    return K.face([[...L, ze], [...Le, ze], [...mb, zr], [...m, zr]], 'tl') + K.face([[...m, zr], [...mb, zr], [...Re, ze], [...R, ze]], 'tl');
+  }
   /* ---------- Baugruppen ----------
      Jede Gruppe: fp = Grundriss zum Sortieren [x0,y0,x1,y1], draw(K), optional parent + side (Anbau an Seite S/N/E/W) oder above (steht darauf) */
   const M = [];
@@ -60,7 +65,7 @@ ISO.landmark('neuesRathaus', H => {
       const w = 12, yF = side === 'S' ? YB : 0, back = side === 'S' ? [0, -5.5] : [0, 5.5];
       const L = side === 'S' ? [x, yF] : [x + w, yF], R = side === 'S' ? [x + w, yF] : [x, yF];
       if (!K.wallVisible(L, R)) return;
-      s += saddle(K, L, R, back, EA + 1, EA + 12);
+      s += valley(K, L, R, side === 'S' ? [0, -1] : [0, 1], 0, EA, EA + 9);
       s += K.wall(L, R, EA, EA + .01, 'st', (len) => gable(len, 12, wins(winA(len / 2 - 2.7, -7, 2.3, 3.8, 3) + winA(len / 2 + .4, -7, 2.3, 3.8, 3)) + `<circle class="dt" cx="${f2(len / 2)}" cy="-9.6" r=".9"/>`));
     });
     // kleine Gauben dazwischen
@@ -74,50 +79,51 @@ ISO.landmark('neuesRathaus', H => {
     return s;
   }
 
-  // Kuppelturm mit Uhren, Ecktürmchen, Kuppel, Laterne
+  // Kuppelturm (Google Earth, Blick 331°): Quadrat mit breit abgeschrägten Ecken, hohe Doppelfenster, Uhren in Giebelrahmen am Kuppelfuß,
+  // große Kupferkuppel, darauf zweigeschossige Steinlaterne mit Kupferhaube; Spitze 97,7 m über Gelände
   add({ id: 'dome', fp: [54, 24, 76, 46], above: 'center', draw: K => {
-    const T = [54, 24, 22], TZ = 66;
-    const tw = (x, y) => K.box(x, y, TZ - 10, 4, 4, 13, 'st', { S: () => vl(2, 2, 10), N: () => vl(2, 2, 10), E: () => vl(2, 2, 10), W: () => vl(2, 2, 10) })
-      + lathe(K, x + 2, y + 2, [[TZ + 3, 2.4], [TZ + 4.5, 2.2], [TZ + 6.5, 1.3], [TZ + 7.5, .5]], 'cu', 3) + `<path class="dt cu-d" d="${K.path([[x + 2, y + 2, TZ + 7.5], [x + 2, y + 2, TZ + 10]])}"/>`;
-    const face = clockFace => (len) => {
-      let x = hl(0, 22, .8) + hl(0, 22, 1.8) + hl(0, 22, 12) + hl(0, 22, 26) + vl(2.5, 1.8, 30) + vl(19.5, 1.8, 30) + vl(3.1, 1.8, 30) + vl(18.9, 1.8, 30);
-      let w = winA(5, 14, 4.6, 10, 3) + winA(12.4, 14, 4.6, 10, 3) + winA(4.2, 28, 2.4, 4, 2) + winA(9.8, 28, 2.4, 4, 2) + winA(15.4, 28, 2.4, 4, 2);
-      if (!clockFace) w += `<circle class="wn" data-f="4" cx="11" cy="6.6" r="3.4"/>`;
-      x += `<path class="dt" d="M5 25V19M17 25V19"/>`;
-      return x + wins(w) + (clockFace ? H.clockSVG(11, 6.6, 3.9) : '');
-    };
-    // Ecktürmchen hinten zuerst (nach Blickrichtung sortiert)
-    const corners = [[T[0], T[1]], [T[0] + T[2] - 4, T[1]], [T[0], T[1] + T[2] - 4], [T[0] + T[2] - 4, T[1] + T[2] - 4]]
-      .map(([x, y]) => ({ x, y, d: K.depth(x + 2, y + 2) })).sort((a, b) => a.d - b.d);
-    let s = corners.slice(0, 3).map(c => tw(c.x, c.y)).join('');
-    s += K.box(T[0], T[1], EA - 6, T[2], T[2], TZ - (EA - 6), 'st', { S: face(true), N: face(true), E: face(false), W: face(false) });
-    s += K.box(T[0] - .5, T[1] - .5, TZ, T[2] + 1, T[2] + 1, 1.4, 'st');
-    const KR = 10.4;
-    s += lathe(K, ...DC, [[TZ + 1.4, KR + .4], [TZ + 3.6, KR + .4]], 'st fr', 0, [1]);
-    const prof = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push([TZ + 3.6 + 14 * t, KR * Math.pow(1 - Math.pow(t, 1.9), .62) + .25 * (1 - t)]); }
-    s += lathe(K, ...DC, prof, 'cu', 9, [3, 7, 11]);
-    let lk = '';
-    for (let i = 0; i < 12; i++) {
-      const a = Math.PI * 2 * (i + .5) / 12; if (K.facing(Math.cos(a), Math.sin(a)) < .25) continue;
-      const t = .22, r = KR * Math.pow(1 - Math.pow(t, 1.9), .62) + .4, c = K.P(DC[0] + r * Math.cos(a), DC[1] + r * Math.sin(a), TZ + 3.6 + 14 * t);
-      lk += `<path class="wn" data-f="4" d="M${f2(c[0] - .9)} ${f2(c[1] + 1.4)}V${f2(c[1] - .4)}A.9 .9 0 0 1 ${f2(c[0] + .9)} ${f2(c[1] - .4)}V${f2(c[1] + 1.4)}Z"/>`;
-    }
+    const [cx, cy] = DC, A = 11.2, CH = 5.6, TZ = 61, ZB = EA - 4;
+    const oct = (a, c) => [[-a + c, -a], [a - c, -a], [a, -a + c], [a, a - c], [a - c, a], [-a + c, a], [-a, a - c], [-a, -a + c]].map(([x, y]) => [cx + x, cy + y]);
+    // Wände eines Achtecks, hinten zuerst; deco(i): i gerade = Hauptseite
+    const prism = (a, c, z0, z1, mat, deco) => { const p = oct(a, c), w = p.map((q, i) => ({ L: p[(i + 1) % 8], R: q, i })); w.sort((u, v) => K.depth((u.L[0] + u.R[0]) / 2, (u.L[1] + u.R[1]) / 2) - K.depth((v.L[0] + v.R[0]) / 2, (v.L[1] + v.R[1]) / 2));
+      return w.map(o => K.wall(o.L, o.R, z0, z1, mat, deco && deco(o.i % 2 === 0))).join('') + K.poly(p.map(q => [...q, z1]), mat + ' tp'); };
+    const garland = (len, y) => hl(0, len, y) + hl(0, len, y + .5);
+    const face = main => (len, h) => {
+      let q = hl(0, len, .5) + garland(len, 1.3) + garland(len, 24.6) + vl(.9, 1.8, h) + vl(len - .9, 1.8, h), w = '';
+      for (let v = 27; v < h; v += 1.6) q += hl(0, len, v);
+      if (main) { [len / 2 - 4.1, len / 2 + .5].forEach(x => { w += winA(x, 9.4, 3.6, 14, 3, ' hi'); q += `<path class="dt" d="M${f2(x - .5)} 23.6V11.2A2.3 2.3 0 0 1 ${f2(x + 4.1)} 11.2V23.6"/>`; }); q += vl(len / 2, 4, 24); }
+      else { w += winA(len / 2 - 1.3, 11, 2.6, 5.4, 4) + winA(len / 2 - 1.3, 18, 2.6, 5, 2); q += vl(len / 2 - 2.4, 4, 24) + vl(len / 2 + 2.4, 4, 24) + `<path class="dt" d="M${f2(len / 2 - 2)} 10L${f2(len / 2)} 6.4L${f2(len / 2 + 2)} 10Z"/>`; }
+      return q + wins(w); };
+    let s = prism(A, CH, ZB, TZ, 'st', face);
+    s += prism(A + .6, CH + .2, TZ, TZ + 1.3, 'st', () => l => hl(0, l, .6));
+    // Tambour, Kuppel
+    const KR = 10.7, KH = 15, z0 = TZ + 1.3;
+    s += lathe(K, cx, cy, [[z0, KR + .2], [z0 + 2.6, KR + .2]], 'st fr', 0, []) + H.round(K, cx, cy, [[z0, KR + .2], [z0 + 2.6, KR + .2]], 6, .08);
+    const zk = z0 + 2.6, rk = t => KR * Math.pow(1 - Math.pow(t, 2.05), .6) + .2, prof = []; for (let i = 0; i <= 16; i++) { const t = i / 16 * .97; prof.push([zk + KH * t, rk(t)]); }
+    s += lathe(K, cx, cy, [[zk - .5, KR + .7], [zk, KR + .7]], 'cu', 0) + lathe(K, cx, cy, prof, 'cu', 0) + H.round(K, cx, cy, prof, 7, .06);
+    { let d = ''; for (let i = 0; i < 24; i++) { const a = Math.PI * 2 * (i + .5) / 24; if (K.facing(Math.cos(a), Math.sin(a)) > 0) d += K.path(prof.map(([z, r]) => [cx + r * Math.cos(a), cy + r * Math.sin(a), z])); } s += `<path class="dt cu-d" opacity=".8" d="${d}"/>`; }
+    // kleine Gauben in der Kuppel
+    let lk = ''; for (let i = 0; i < 12; i++) { const a = Math.PI * 2 * (i + .5) / 12; if (K.facing(Math.cos(a), Math.sin(a)) < .3) continue; const c = K.P(cx + (rk(.36) + .2) * Math.cos(a), cy + (rk(.36) + .2) * Math.sin(a), zk + KH * .36); lk += `<path class="wn" data-f="4" d="M${f2(c[0] - .7)} ${f2(c[1] + 1)}V${f2(c[1] - .3)}A.7 .7 0 0 1 ${f2(c[0] + .7)} ${f2(c[1] - .3)}V${f2(c[1] + 1)}Z"/>`; }
     s += wins(lk);
-    const LZ = TZ + 17.6;
-    s += lathe(K, ...DC, [[LZ, 3.4], [LZ + .8, 3.4]], 'cu');
-    s += `<g class="lant-h" filter="url(#bloom)">${lathe(K, ...DC, [[LZ + .8, 4.6], [LZ + 5.6, 4.6]], '')}</g>`;
-    s += lathe(K, ...DC, [[LZ + .8, 2.8], [LZ + 5.6, 2.8]], 'lant', 6);
-    s += lathe(K, ...DC, [[LZ + 5.6, 3.2], [LZ + 6.4, 3.2], [LZ + 7.6, 2.4], [LZ + 8.6, 1.2], [LZ + 9.4, .9]], 'cu', 4);
-    s += lathe(K, ...DC, [[LZ + 9.4, 1], [LZ + 12, 1]], 'cu', 2);
-    s += lathe(K, ...DC, [[LZ + 12, 1.3], [LZ + 12.8, 1.1], [LZ + 13.6, .4]], 'cu');
-    s += `<path class="dt cu-d" d="${K.path([[...DC, LZ + 13.6], [...DC, 98.5]])}"/>`;
-    s += tw(corners[3].x, corners[3].y);
-    return s;
+    // Uhrgiebel vor dem Kuppelfuß auf den vier Hauptseiten
+    [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(([nx, ny]) => { const tx = ny, ty = -nx, h = 4.4, o = A + .3, L = [cx + nx * o - tx * h, cy + ny * o - ty * h], R = [cx + nx * o + tx * h, cy + ny * o + ty * h];
+      const [l, r] = (-(R[1] - L[1]) * nx + (R[0] - L[0]) * ny) > 0 ? [L, R] : [R, L];
+      s += K.wall(l, r, TZ + 1.3, TZ + 9.6, 'st', (len, hh) => hl(0, len, hh - .5) + H.clockSVG(len / 2, 4.4, 2.9) + `<path class="st fr" d="M-.4 0C.8 -.3 1.2 -1.4 ${f2(len / 2)} -3.4C${f2(len - 1.2)} -1.4 ${f2(len - .8)} -.3 ${f2(len + .4)} 0Z"/>`); });
+    // Pfeiler mit Figuren auf den Schrägen
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { if (K.facing(a, b) < -.5) return; const x = cx + a * (A - CH / 2 + .3), y = cy + b * (A - CH / 2 + .3); s += lathe(K, x, y, [[TZ + 1.3, 1.1], [TZ + 3.4, 1.1], [TZ + 3.6, .9], [TZ + 5, .7], [TZ + 6.4, .45], [TZ + 6.9, .1]], 'st fr', 0, [1]); });
+    // Laterne: zwei Steingeschosse (unten beleuchtet), Kupferhaube, Knauf und Spitze
+    const LZ = zk + KH * .97 - .2;
+    s += lathe(K, cx, cy, [[LZ - .4, 4.2], [LZ + .5, 4.2]], 'st fr', 0);
+    s += `<g class="lant-h" filter="url(#bloom)">${lathe(K, cx, cy, [[LZ + .5, 4.4], [LZ + 6.2, 4.4]], '')}</g>` + lathe(K, cx, cy, [[LZ + .5, 3.1], [LZ + 6, 3.1]], 'lant', 6);
+    let ps = ''; for (let i = 0; i < 8; i++) { const a = Math.PI * 2 * (i + .5) / 8; if (K.facing(Math.cos(a), Math.sin(a)) > .1) ps += lathe(K, cx + 3.1 * Math.cos(a), cy + 3.1 * Math.sin(a), [[LZ + .5, .42], [LZ + 6, .42]], 'st fr', 0); }
+    s += ps + lathe(K, cx, cy, [[LZ + 6, 3.9], [LZ + 6.8, 3.9], [LZ + 7.4, 2.6]], 'st fr', 0, [1]) + lathe(K, cx, cy, [[LZ + 7.4, 2.1], [LZ + 10.4, 2.1]], 'lant', 5) + lathe(K, cx, cy, [[LZ + 10.4, 2.7], [LZ + 11, 2.7]], 'st fr', 0);
+    s += lathe(K, cx, cy, [[LZ + 11, 2.5], [LZ + 12.6, 2.2], [LZ + 14, 1.1], [LZ + 15, .7], [LZ + 16.2, .9], [LZ + 17, .3]], 'cu', 4, [1, 4]);
+    return s + `<path class="dt cu-d" d="${K.path([[cx, cy, LZ + 17], [cx, cy, 100.7]])}"/>`;
   } });
 
   // Südseite: Mittelrisalit mit großem Giebel
   add({ id: 'risS', fp: [47.5, 62, 81.5, 66.5], parent: 'south', side: 'S', draw: K => {
-    let s = saddle(K, [47.5, 66.5], [81.5, 66.5], [0, -14], 30, 46);
+    let s = saddle(K, [47.5, 66.5], [81.5, 66.5], [0, -14], 30, 40);
     s += `<g class="flood"><rect transform="${K.plane([45.5, 68.5, 30], [1, 0, 0], [0, 0, -1])}" width="38" height="27" fill="url(#hallglow)"/></g>`;
     s += K.box(47.5, 62, Z0, 34, 4.5, 30 - Z0, 'st', { S: () => {
       let q = hl(0, 34, .6) + hl(0, 34, 1.4) + hl(0, 34, 7.4) + hl(0, 34, 8) + hl(0, 34, 18.6) + hl(0, 34, 19.2);
@@ -139,10 +145,11 @@ ISO.landmark('neuesRathaus', H => {
     const belfry = () => `${hl(0, 10, 1)}${hl(0, 10, 9.4)}${hl(0, 10, 10)}${vl(.8, 1, 22)}${vl(9.2, 1, 22)}` + wins(winA(1.6, 2.4, 2.8, 6.2, 4) + winA(5.6, 2.4, 2.8, 6.2, 4) + winA(3.4, 12, 3.2, 6, 3));
     t += K.box(x, 57.5, 34, 10, 10, 22, 'st', { S: belfry, N: belfry, E: belfry, W: belfry });
     t += K.box(x - .6, 56.9, 56, 11.2, 11.2, 1.3, 'st');
-    t += lathe(K, x + 5, 62.5, [[57.3, 5.2], [58.6, 5.4], [60.2, 4.6], [61.8, 2.6], [62.8, 1.6]], 'cu', 5, [1]);
-    t += lathe(K, x + 5, 62.5, [[62.8, 1.7], [66, 1.7]], 'cu', 3);
-    t += lathe(K, x + 5, 62.5, [[66, 2.1], [67, 1.9], [69, .8], [70.5, .4]], 'cu', 3);
-    return t + `<path class="dt cu-d" d="${K.path([[x + 5, 62.5, 70.5], [x + 5, 62.5, 78]])}"/>`;
+    const pyr = pf => { let q = ''; for (let j = 0; j < pf.length - 1; j++) { const [z0, r0] = pf[j], [z1, r1] = pf[j + 1]; [[-1, -1, 1, -1], [-1, 1, -1, -1], [1, -1, 1, 1], [1, 1, -1, 1]].forEach(([a, b, c, d]) => { const p = (r, u, v, z) => [x + 5 + r * u, 62.5 + r * v, z]; q += K.face([p(r0, a, b, z0), p(r0, c, d, z0), p(r1, c, d, z1), p(r1, a, b, z1)], 'cu'); }); } return q; };
+    t += pyr([[57.3, 5.7], [58.6, 4.7], [61, 3.5], [64.6, 2.1]]) + K.box(x + 3.1, 60.6, 64.6, 3.8, 3.8, .5, 'cu');
+    const op = (l, h) => wins(winA(.5, .5, 1.1, h - .7, 4, ' hi') + winA(l - 1.6, .5, 1.1, h - .7, 4, ' hi'));
+    t += K.box(x + 3.5, 61, 65.1, 3, 3, 3, 'cu', { S: op, E: op, N: op, W: op }) + pyr([[68.1, 2.1], [69, 1.3], [71.4, .15]]);
+    return t + `<path class="dt cu-d" d="${K.path([[x + 5, 62.5, 71.2], [x + 5, 62.5, 76]])}"/>`;
   };
   add({ id: 'twW', fp: [19.5, 62, 29.5, 67], parent: 'south', side: 'S', draw: sideTower(19.5) });
   add({ id: 'twE', fp: [100, 62, 110, 67], parent: 'south', side: 'S', draw: sideTower(100) });
@@ -151,7 +158,7 @@ ISO.landmark('neuesRathaus', H => {
   const pavilion = (x, side) => K => {
     const yF = side === 'S' ? YB : -2, y0 = side === 'S' ? YB - 4 : -2, dp = side === 'S' ? 4 : 2;
     const L = side === 'S' ? [x, yF] : [x + 14, yF], R = side === 'S' ? [x + 14, yF] : [x, yF];
-    let t = saddle(K, L, R, side === 'S' ? [0, -9] : [0, 9], EA, EA + 13);
+    let t = valley(K, L, R, side === 'S' ? [0, -1] : [0, 1], side === 'S' ? 0 : 2, EA, EA + 9.6);
     t += K.box(x, y0, Z0, 14, dp, EA - Z0, 'st', { [side]: (l, h) => facadeMain(l, h, 4.6), E: l => hl(0, l, .6), W: l => hl(0, l, .6) });
     t += K.wall(L, R, EA, EA + .01, 'st', () => gable(14, 14, wins(winA(4.2, -8, 2.2, 4, 3) + winA(7.6, -8, 2.2, 4, 3) + winA(6, -12.4, 2, 2.4, 4))));
     return t;
@@ -165,7 +172,7 @@ ISO.landmark('neuesRathaus', H => {
   const sideRis = side => K => {
     const x = side === 'E' ? X1 : X0 - 1.5, xf = side === 'E' ? X1 + 1.5 : X0 - 1.5, y0 = 22.6, w = 17;
     const L = side === 'E' ? [xf, y0 + w] : [xf, y0], R = side === 'E' ? [xf, y0] : [xf, y0 + w];
-    let t = saddle(K, L, R, side === 'E' ? [-8, 0] : [8, 0], EA, EA + 12);
+    let t = valley(K, L, R, side === 'E' ? [-1, 0] : [1, 0], 1.5, EA, EA + 9);
     t += K.box(x, y0, Z0, 1.5, w, EA - Z0, 'st', { [side]: (l, h) => facadeMain(l, h, 4.2), N: l => hl(0, l, .6), S: l => hl(0, l, .6) });
     t += K.wall(L, R, EA, EA + .01, 'st', () => gable(w, 14, wins(winA(w / 2 - 3, -8, 2.4, 4.4, 3) + winA(w / 2 + .6, -8, 2.4, 4.4, 3)) + `<circle class="dt" cx="${f2(w / 2)}" cy="-11" r="1.3"/>`));
     return t;

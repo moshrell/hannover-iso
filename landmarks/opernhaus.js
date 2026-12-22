@@ -8,14 +8,14 @@
    · Säulenhalle davor (≈ 9 m tief, Rest des OSM-Arms): Säulen vorn und an den Seiten, Stufen, zwei Kandelaber; auf der Terrasse Statuen vor den Pfeilern
    · Ostseite: eingeschossige Säulenhalle am Seiteneingang (Kader 01) */
 ISO.landmark('opernhaus', H => {
-  const { f2, hl, vl, wins, vari, arch, lathe, hip, saddle } = H;
+  const { f2, hl, vl, wins, vari, arch, lathe, hip, saddle, roofPlane } = H;
   const Z0 = 1, M = [], add = m => (M.push(m), m);
   // ---------- Maße (m) ----------
   const W = 81.8, YF = 83.6, YW0 = 11, YW1 = 66.6;    // Gesamtbreite, Vorderkante Portikus, Flügelblock y von … bis …
   const CX0 = 26.2, CX1 = 55.8, CW = CX1 - CX0;       // Mittelbau (Portikus, Zuschauerhaus, Bühne)
   const HW = 17.6, RF = Z0 + HW + .8;                 // Flügelwand, Oberkante Hauptgesims
   const ZE = Z0 + 30, ZC = ZE + .7, ZR = ZC + 4.9;     // Mittelbau: Wand bis, Gesims bis, First
-  const YT = YW1 + 8, YG = YT - 1.2;                   // Vorderkante Mittelrisalit (≈ 8 m vor den Flügeln, Kader 01/02), Front des Mittelbaus knapp dahinter
+  const YT = YW1 + 8, YG = YT - 5.6;                   // Vorderkante Mittelrisalit (≈ 8 m vor den Flügeln, Kader 01/02), Front des Mittelbaus dahinter zurückgesetzt (Kupferterrasse, Google Earth 61°)
   const X0 = CX0 - .8, X1 = CX1 + .8;                  // Mittelrisalit etwas breiter als der Mittelbau
   const ZP = Z0 + 8.6, ZT = Z0 + 11, HT = 9.4;         // Säulenhalle: Säulen bis, Terrasse; Obergeschoss des Risalits
   const PIER = i => CX0 + i * CW / 5;                  // sechs Pfeiler / Achsen des Mittelrisalits
@@ -77,7 +77,13 @@ ISO.landmark('opernhaus', H => {
     const fr = [[0, CX0], [CX1, W]], sd = len => [[0, len]];
     let s = K.box(0, YW0, Z0, W, YW1 - YW0, HW, 'st', { S: wingFace(fr, 4.4), N: wingFace(fr, 4.4), E: (l, h) => wingFace(sd(l), 4.6)(l, h), W: (l, h) => wingFace(sd(l), 4.6)(l, h) }, false);
     s += K.box(-.45, YW0 - .45, Z0 + HW, W + .9, YW1 - YW0 + .9, .8, 'st', { S: l => hl(0, l, .4), E: l => hl(0, l, .4), W: l => hl(0, l, .4), N: l => hl(0, l, .4) });
-    s += hip(K, -.2, YW0 - .2, CX0, YW1 + .2, RF, RF + 2.2, 'cu') + hip(K, CX1, YW0 - .2, W + .2, YW1 + .2, RF, RF + 2.2, 'cu');
+    // Flügeldächer (Google Earth, Blick 61°): umlaufende Kupferschräge, innen vertieftes dunkles Flachdach mit Oberlicht
+    const rim = (x0, x1, inL, inR) => { const y0 = YW0 - .2, y1 = YW1 + .2, i = 7.5, zt = RF + 2.4, a0 = x0 + inL, a1 = x1 - inR, b0 = y0 + i, b1 = y1 - i, zi = RF + .9;
+      let q = roofPlane(K, [[x1, y0, RF], [x0, y0, RF], [a0, b0, zt], [a1, b0, zt]], 'cu') + roofPlane(K, [[x0, y0, RF], [x0, y1, RF], [a0, b1, zt], [a0, b0, zt]], 'cu') + roofPlane(K, [[x1, y1, RF], [x1, y0, RF], [a1, b0, zt], [a1, b1, zt]], 'cu');
+      q += K.poly([[a0, b0, zi], [a1, b0, zi], [a1, b1, zi], [a0, b1, zi]], 'sl') + K.wall([a0, b0], [a1, b0], zi, zt, 'st') + K.wall([a0, b1], [a0, b0], zi, zt, 'st') + K.wall([a1, b0], [a1, b1], zi, zt, 'st');
+      const xm = (a0 + a1) / 2; q += K.box(xm - 3, b0 + 6, zi, 6, 12, .7, 'glb') + K.box(xm - 2, b1 - 12, zi, 4, 5, 1.4, 'pl');
+      return q + roofPlane(K, [[x0, y1, RF], [x1, y1, RF], [a1, b1, zt], [a0, b1, zt]], 'cu'); };
+    s += rim(-.2, CX0, 7.5, .01) + rim(CX1, W + .2, .01, 7.5);
     return s;
   } });
   // Säulenhalle am Seiteneingang (Ostseite, hinterer Teil; Kader 01)
@@ -160,7 +166,7 @@ ISO.landmark('opernhaus', H => {
     const fs = (len, h) => { let q = ent(len) + hl(0, len, h - .35); const u = len / 2;
       q += archivolt(u - 1.3, 2.9, 2.6, 6.1, .35) + pil(.6, 2.15, h - .35, .9) + pil(len - .6, 2.15, h - .35, .9);
       return q + wins(fanWin(u - 1.3, 2.9, 2.6, 6.1, 3)); };
-    s += K.box(X0, YW1, ZT, WT, D, HT, 'st', { S: fr, E: fs, W: fs }, false);
+    s += K.box(X0, YW1, ZT, WT, D, HT, 'st', { S: fr, E: fs, W: fs }, false) + `<rect class="cu" transform="${K.TOP(X0, YW1, ZT + HT - .1)}" width="${f2(WT)}" height="${f2(D)}"/>`;
     // Halbsäulen vor den Pfeilern (an den Ecken gekuppelt)
     const hs = [];
     for (let i = 0; i <= 5; i++) hs.push(PIER(i));
