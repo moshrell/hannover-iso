@@ -104,6 +104,25 @@
   .rh .rl { stroke:var(--glow); stroke-width:1.5; stroke-dasharray:.01 15; opacity:0; transition:opacity 1.4s var(--soft) var(--d, 0s); }
   .rh .rlh { stroke:var(--glow); stroke-width:9; opacity:0; transition:opacity 1.8s var(--soft) var(--d, 0s); }
   .rh.lamps .rl { opacity:.9; } .rh.lamps .rlh { opacity:.05; }
+  /* Flughafen: Startbahn, Rollweg, Vorfeld (Karte) */
+  .rh .rwy, .rh .twy, .rh .twl, .rh .twb, .rh .rwe, .rh .rwc, .rh .rwz, .rh .rwg, .rh .rwr, .rh .rwb { vector-effect:none; fill:none; }
+  .rh .apron { fill:#161B19; stroke:#232A27; stroke-width:.6; } .rh .rwy { fill:#1C2120; stroke:#2B3230; stroke-width:.8; } .rh .twy { stroke:#181D1B; stroke-width:24; stroke-linecap:round; stroke-linejoin:round; }
+  .rh .twl { stroke:#6B5A22; stroke-width:.7; } .rh .twb { stroke:#5C8DFF; stroke-width:2; stroke-linecap:round; stroke-dasharray:.01 34; }
+  .rh .rwe { stroke:#59605D; stroke-width:.9; } .rh .rwc { stroke:#8B918D; stroke-width:1; } .rh .rwz { stroke:#8B918D; stroke-width:1.7; }
+  .rh .rwb { stroke:#FFF3CF; stroke-width:4.6; stroke-linecap:round; stroke-dasharray:.01 60; } .rh .rwh { vector-effect:none; fill:none; stroke:#FFE7A3; stroke-width:15; opacity:.13; } .rh .rwg { stroke:#4BE38A; stroke-width:4; stroke-linecap:round; stroke-dasharray:.01 6; } .rh .rwr { stroke:#FF5A48; stroke-width:4; stroke-linecap:round; stroke-dasharray:.01 6; }
+  /* Flughafen (Modul): dunkle Metallfassade, Dach, Solarfelder, Flugzeuge, Einrolllinien */
+  .rh .tm { fill:#14171A; stroke:#2B3237; stroke-width:.7; } .rh .tm.sd { fill:#0F1214; } .rh.lit .tm { fill:#2C3238; stroke:#6E7E86; } .rh.lit .tm.sd { fill:#22282D; }
+  .rh .tmd { fill:#0B0D0E; } .rh.lit .tmd { fill:#14181A; } .rh .rf { fill:#15191B; stroke:#2C3236; stroke-width:.8; } .rh.lit .rf { fill:#363E44; stroke:#8796A0; }
+  .rh .pv { fill:#0D141D; stroke:#1F2C3A; stroke-width:.6; } .rh.lit .pv { fill:#1D3450; stroke:#5B83AD; } .rh .pvl { fill:none; stroke:#1B2836; stroke-width:.4; } .rh.lit .pvl { stroke:#3F6186; }
+  .rh .ramp { fill:none; stroke:#3A372E; stroke-width:.6; } .rh.win .ramp { stroke:#D9A957; }
+  .rh .pln { fill:#2B2E2D; stroke:none; } .rh .pln.e { fill:#1F2221; } .rh .pln.w { fill:#262928; stroke:#3A3F3D; stroke-width:.4; } .rh.lit .pln { fill:#E9E6DA; } .rh.lit .pln.e { fill:#A9A89D; } .rh.lit .pln.w { fill:#C4C2B6; stroke:#8F8E84; }
+  .rh .plsh { fill:#000; opacity:.42; } .rh .plw { fill:#14181A; } .rh .plp { fill:none; stroke:#14181A; stroke-width:.55; stroke-linecap:round; vector-effect:none; } .rh.win .plp { stroke:#E0A640; }
+  .rh .fin-a, .rh .fin-b, .rh .fin-c, .rh .fin-d, .rh .fin-r { fill:#23282B; stroke:#3A3F3D; stroke-width:.4; } .rh.lit .fin-a { fill:#24507E; } .rh.lit .fin-b { fill:#1F3B66; } .rh.lit .fin-c { fill:#3E9AC2; } .rh.lit .fin-d { fill:#2E7F62; } .rh.lit .fin-r { fill:#B5372B; }
+  .rh .nav-r, .rh .nav-g { opacity:0; } .rh.win .nav-r { fill:#FF5A48; opacity:1; } .rh.win .nav-g { fill:#4BE38A; opacity:1; }
+  .rh .apron.ns, .rh .tl.ns { stroke:none; } .rh .ltd { fill:#2A2418; } .rh.win .ltd { fill:#FFD98A; }
+  .rh .stl { fill:none; stroke:#4A4120; stroke-width:.7; } .rh.lit .stl { stroke:#8A7430; }
+  /* Nikolaikapelle: warmes Licht in den leeren Fenstern und am Mauerfuß */
+  .rh .lgt { fill:#FFC765; opacity:0; } .rh.lit .lgt { opacity:.3; } .rh .lamp-w { fill:#FFC765; opacity:0; } .rh.lit .lamp-w { opacity:.055; }
   .rh .gw { fill:#131614; stroke:#202522; stroke-width:.5; } .rh .gw.sd { fill:#0E110F; }
   .rh .gt { fill:#181C19; stroke:#252A26; stroke-width:.5; }
   .rh .b .gw { fill:#1D130F; stroke:#2C1D17; } .rh .b .gw.sd { fill:#160E0B; } .rh .b .gt { fill:#24170F; }

@@ -1,30 +1,43 @@
 {
-  "all": [
-    52.305,
-    9.605,
-    52.455,
-    9.918
+ "all": [
+  52.305,
+  9.605,
+  52.476,
+  9.918
+ ],
+ "core": [
+  52.3542,
+  9.682,
+  52.3995,
+  9.7618
+ ],
+ "_": "all = ganze Stadt (Stufen bis 0,75 px/m), core = Innenstadt mit allen Stufen bis 3 px/m. Quelle: tools/osm-extract.py (BBBike-Auszug), S,W,N,E",
+ "extra": [
+  [
+   52.3895,
+   9.7945,
+   52.3975,
+   9.806
   ],
-  "core": [
-    52.3542,
-    9.682,
-    52.3995,
-    9.7618
+  [
+   52.3722,
+   9.7635,
+   52.38,
+   9.777
   ],
-  "_": "all = ganze Stadt (Stufen bis 0,75 px/m), core = Innenstadt mit allen Stufen bis 3 px/m. Quelle: tools/osm-extract.py (BBBike-Auszug), S,W,N,E",
-  "extra": [
-    [
-      52.3895,
-      9.7945,
-      52.3975,
-      9.806
-    ],
-    [
-      52.3722,
-      9.7635,
-      52.38,
-      9.777
-    ]
-  ],
-  "_extra": "Zusätzliche Detailzonen außerhalb von core (S,W,N,E), z. B. Telemax: auch dort alle Stufen bis 3 px/m"
+  [
+   52.4552,
+   9.6915,
+   52.4615,
+   9.7035
+  ]
+ ],
+ "_extra": "Zusätzliche Detailzonen außerhalb von core (S,W,N,E), z. B. Telemax: auch dort alle Stufen bis 3 px/m",
+ "frame": [
+  -11254,
+  13851,
+  -12336,
+  9533
+ ],
+ "_frame": "Fester Rahmen (X0,X1,Y0,Y1 in Weltmetern), aus dem der Ursprung des Kachelrasters kommt. Nicht ändern: dann bleiben beim Vergrößern von all alle vorhandenen Kacheln gültig."
 }

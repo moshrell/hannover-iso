@@ -120,8 +120,8 @@
   let settleT = 0;
   const settle = () => { clearTimeout(settleT); settleT = setTimeout(() => {
     if (!M.core || pts.size) return;
-    const cx = (map.clientWidth / 2 - v.x) / v.z, cy = (map.clientHeight / 2 - v.y) / v.z, [a, b, c, d] = M.core;
-    if (cx >= a && cx <= c && cy >= b && cy <= d) return;
+    const cx = (map.clientWidth / 2 - v.x) / v.z, cy = (map.clientHeight / 2 - v.y) / v.z;
+    if ([M.core, ...(M.extra || [])].some(([a, b, c, d]) => cx >= a && cx <= c && cy >= b && cy <= d)) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), zo = M.levels[M.outerMax].s * 2 / (dpr * .9) * .98;
     if (v.z > zo) fly(cx, cy, zo);
   }, 350); };

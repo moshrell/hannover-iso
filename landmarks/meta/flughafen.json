@@ -1,0 +1,28 @@
+{
+ "title": "Flughafen Hannover",
+ "kat": "Kultur & Verkehr",
+ "fact": "Die dreieckigen Terminals A und B (1973, Heinz Wilke) hielten die Wege kurz und wurden zum Vorbild für Scheremetjewo-2 in Moskau.",
+ "studio": "Flughafen Hannover-Langenhagen, vom Vorfeld aus gesehen: links Terminal A, in der Mitte B, rechts das größere C. A und B wurden 1973 eröffnet, der Entwurf stammt von Heinz Wilke; Terminal C folgte 1998 vor der Expo 2000. Hinter den Terminals liegen das Parkhaus mit Solardach und der alte Kontrollturm, das Wahrzeichen des Flughafens. Flugzeuge sind neutral gezeichnet und stehen beispielhaft an den Fluggastbrücken.",
+ "detail": "studio.html?lm=flughafen",
+ "minor": false,
+ "h": 52,
+ "rank": 3,
+ "osm": [
+  "w5018936",
+  "w99176180",
+  "w99176181",
+  "w99176184",
+  "w99176191",
+  "w131478159",
+  "w41526100",
+  "w43215208",
+  "w99176190",
+  "w555777056"
+ ],
+ "nord": true,
+ "card_phi": -16,
+ "seo": "Der Flughafen Hannover liegt in Langenhagen, etwa elf Kilometer nördlich der Innenstadt. Er wurde am 26. April 1952 auf dem Gelände eines früheren Militärflugplatzes eröffnet. Seine heutige Form bekam er 1973 mit den Terminals A und B: zwei dreieckige Gebäude, bei denen die Wege vom Eingang bis zum Flugzeug besonders kurz sind. Den Entwurf machte der Architekt Heinz Wilke. Das Prinzip überzeugte auch in Moskau, wo zu den Olympischen Spielen 1980 der Flughafen Scheremetjewo-2 nach diesem Vorbild entstand. 1998, rechtzeitig vor der Expo 2000, kam das größere Terminal C dazu. Zusammen haben die drei Terminals zwanzig Fluggastbrücken. Unter Terminal C hält die S-Bahn S5, die Fahrt zum Hauptbahnhof dauert rund 17 Minuten. Der alte Kontrollturm neben Terminal A ist das Wahrzeichen des Flughafens. Hannover ist auch nachts geöffnet.",
+ "addr": "Flughafenstraße 4, 30855 Langenhagen",
+ "year": "1952, Terminals 1973 und 1998",
+ "arch": "Heinz Wilke (Terminals A und B)"
+}

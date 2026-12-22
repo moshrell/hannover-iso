@@ -27,7 +27,7 @@ const { VW, VH, labels } = await page.evaluate(() => ({ VW: SCENE.VW, VH: SCENE.
 const BB = JSON.parse(readFileSync(path.join(root, 'data/bbox.json'), 'utf8'));
 const LAT0 = 52.3710, LON0 = 9.7375, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540, AL = -0.2757948, CC = Math.cos(Math.PI / 6);
 const wp = (la, lo) => { const x = (lo - LON0) * KX, y = -(la - LAT0) * KY; return [x * Math.cos(AL) - y * Math.sin(AL), x * Math.sin(AL) + y * Math.cos(AL)]; };
-const ext = JSON.parse(readFileSync(path.join(root, 'data/mitte.js'), 'utf8').split('window.MITTE=')[1].replace(/;\s*$/, '')).ext;
+const MI = JSON.parse(readFileSync(path.join(root, 'data/mitte.js'), 'utf8').split('window.MITTE=')[1].replace(/;\s*$/, '')), ext = MI.frame || MI.ext;   // Ursprung des Rasters
 const ec = [[ext[0], ext[2]], [ext[1], ext[2]], [ext[0], ext[3]], [ext[1], ext[3]]].map(([x, y]) => [(x - y) * CC, (x + y) / 2]);
 const BX0 = Math.min(...ec.map(p => p[0])), BY0 = Math.min(...ec.map(p => p[1])) - 120;
 const quadOf = bb => [[bb[0], bb[1]], [bb[0], bb[3]], [bb[2], bb[3]], [bb[2], bb[1]]].map(([la, lo]) => { const [x, y] = wp(la, lo); return [(x - y) * CC - BX0, (x + y) / 2 - BY0]; });
@@ -40,7 +40,9 @@ const AT = process.argv.flatMap((a, i, A) => a === '--at' ? [A[i + 1].split(',')
 const LMN = process.argv.flatMap((a, i, A) => a === '--lm' ? A[i + 1].split(',') : []);
 const LMR = LMN.length ? await page.evaluate(names => names.map(n => { const L = MITTE.lm[n], d = ISO.LM[n](ISO.H); return L ? { cx: L.cx, cy: L.cy, r: Math.max(L.w, L.d) * .75 + 25, h: d.h } : null; }), LMN) : [];
 LMR.forEach((o, i) => { if (!o) { console.error('--lm: Gebäude nicht gefunden', LMN[i]); process.exit(1); } });
-const RECTS = (AT.length || LMR.length) ? [...AT.map(([la, lo, r]) => { const [x, y] = wp(la, lo), px = (x - y) * CC - BX0, py = (x + y) / 2 - BY0; return [px - r, py - r * 1.3, px + r, py + r * .6]; }),
+// Teilrender eines Gebiets: --bb S,W,N,E (z. B. ein neuer Streifen am Kartenrand)
+const BBQ = process.argv.flatMap((a, i, A) => a === '--bb' ? [quadOf(A[i + 1].split(',').map(Number))] : []);
+const RECTS = (AT.length || LMR.length || BBQ.length) ? [...AT.map(([la, lo, r]) => { const [x, y] = wp(la, lo), px = (x - y) * CC - BX0, py = (x + y) / 2 - BY0; return [px - r, py - r * 1.3, px + r, py + r * .6]; }),
   ...LMR.map(o => { const px = (o.cx - o.cy) * CC - BX0, py = (o.cx + o.cy) / 2 - BY0; return [px - o.r, py - Math.max(o.r * 1.3, o.h * 1.15), px + o.r, py + o.r * .6]; })] : null;
 if (RECTS) console.log('Teilrender, Rechtecke:', JSON.stringify(RECTS.map(r => r.map(Math.round))));
 function hits(x0, y0, x1, y1, quad = quadCur) {            // Rechteck gegen konvexes Viereck (Trennachsen)
@@ -59,7 +61,7 @@ for (const [li, s] of LEVELS.entries()) {
   quadCur = li > OUTER_MAX ? quadCore : quadAll;
   const blocks = [];
   for (let y = 0; y < by; y++) for (let x = 0; x < bx; x++) {
-    if (RECTS && !RECTS.some(r => x * U < r[2] && (x + 1) * U > r[0] && y * U < r[3] && (y + 1) * U > r[1])) continue;
+    if (RECTS && !RECTS.some(r => x * U < r[2] && (x + 1) * U > r[0] && y * U < r[3] && (y + 1) * U > r[1]) && !BBQ.some(q => hits(x * U, y * U, (x + 1) * U, (y + 1) * U, q))) continue;
     if (li > 0 && !(hits(x * U - 40, y * U - 40, (x + 1) * U + 40, (y + 1) * U + 40) || (li > OUTER_MAX && quadsExtra.some(q => hits(x * U - 40, y * U - 40, (x + 1) * U + 40, (y + 1) * U + 40, q))))) continue;
     blocks.push([x, y]);
   }
@@ -84,6 +86,7 @@ await browser.close();
 const qx = quadAll.map(p => p[0]), qy = quadAll.map(p => p[1]), cx = quadCore.map(p => p[0]), cy = quadCore.map(p => p[1]);
 const box = [Math.max(0, Math.min(...qx) - 40), Math.max(0, Math.min(...qy) - 80), Math.min(VW, Math.max(...qx) + 40), Math.min(VH, Math.max(...qy) + 40)].map(v => +v.toFixed(1));   // Datengebiet im Weltbild (für Start-/Gesamtansicht)
 const core = [Math.min(...cx), Math.min(...cy), Math.max(...cx), Math.max(...cy)].map(v => +v.toFixed(1));   // Innenstadt: hier gibt es alle Stufen
-const meta = { box, core, outerMax: OUTER_MAX, VW: +VW.toFixed(2), VH: +VH.toFixed(2), tile: 256, block: BLOCK, dpr: DPR, levels: LEVELS.map(s => ({ s, w: Math.ceil(VW * s), h: Math.ceil(VH * s) })), labels };
+const extra = quadsExtra.map(q => [Math.min(...q.map(p => p[0])), Math.min(...q.map(p => p[1])), Math.max(...q.map(p => p[0])), Math.max(...q.map(p => p[1]))].map(v => +v.toFixed(1)));
+const meta = { box, core, extra, outerMax: OUTER_MAX, VW: +VW.toFixed(2), VH: +VH.toFixed(2), tile: 256, block: BLOCK, dpr: DPR, levels: LEVELS.map(s => ({ s, w: Math.ceil(VW * s), h: Math.ceil(VH * s) })), labels };
 writeFileSync(`${tmp}/meta.json`, JSON.stringify(meta));
 execFileSync('python3', ['-I', path.join(root, 'tools/cut-tiles.py'), tmp, path.join(root, 'tiles'), ...(RECTS ? ['--merge'] : [])], { stdio: 'inherit' });

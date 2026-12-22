@@ -14,7 +14,8 @@
   const [X0, X1, Y0, Y1] = D.ext;
   const pr = (x, y, z = 0) => [(x - y) * C, (x + y) * S - z];
   let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
-  [[X0, Y0], [X1, Y0], [X0, Y1], [X1, Y1]].forEach(([x, y]) => { const [a, b] = pr(x, y); bx0 = Math.min(bx0, a); bx1 = Math.max(bx1, a); by0 = Math.min(by0, b); by1 = Math.max(by1, b); });
+  const [F0, F1, G0, G1] = D.frame || D.ext;            // fester Ursprung des Kachelrasters (data/bbox.json → frame)
+  [[F0, G0], [F1, G0], [F0, G1], [F1, G1]].forEach(([x, y]) => { const [a, b] = pr(x, y); bx0 = Math.min(bx0, a); bx1 = Math.max(bx1, a); by0 = Math.min(by0, b); by1 = Math.max(by1, b); });
   by0 -= 120;
   const VW = bx1 - bx0, VH = by1 - by0;
   const toV = ([a, b]) => [a - bx0, b - by0];             // Bild → Pixel in der Welt-Ebene
@@ -101,6 +102,22 @@
   const PK = D.pk.map(r => ({ s: `<path class="park" d="${pth(r)}"/>`, q: bbOf(r) }));
   const WA = D.wa.map(r => ({ s: `<path class="water" d="${pth(r)}"/>`, q: bbOf(r) }));
   const AR = (D.rd.area || []).map(r => ({ s: `<path class="area" d="${pth(r)}"/>`, q: bbOf(r) }));
+  /* Flughafen: Vorfelder, Rollwege (blaue Lichter), Startbahnen (weiße Randlichter, Mittellinie, Schwelle grün / Ende rot) */
+  const off = (l, o) => { const r = []; for (let i = 0; i < l.length; i += 2) { const a = Math.max(0, i - 2), b = Math.min(l.length - 2, i + 2), dx = l[b] - l[a], dy = l[b + 1] - l[a + 1], n = Math.hypot(dx, dy) || 1; r.push(l[i] - dy / n * o, l[i + 1] + dx / n * o); } return r; };
+  const AW = [...(D.ap || []).map(r => ({ s: `<path class="apron" d="${pth(r)}"/>`, q: bbOf(r) })), ...(D.tw || []).map(l => ({ s: `<path class="twy" d="${pth(l, 0, false)}"/>`, q: bbOf(l, 20) })),
+    ...(D.tw || []).map(l => ({ s: `<path class="twl" d="${pth(l, 0, false)}"/><path class="twb" d="${pth(off(l, 13), 0, false)}"/><path class="twb" d="${pth(off(l, -13), 0, false)}"/>`, q: bbOf(l, 20) })),
+    ...(D.rw || []).map(([x0, y0, x1, y1, w]) => {
+      const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, h = w / 2, at = (t, o) => [x0 + ux * t - uy * o, y0 + uy * t + ux * o];
+      let s = `<path class="rwy" d="${pth([...at(0, -h), ...at(L, -h), ...at(L, h), ...at(0, h)])}"/>`;
+      [-h * .92, h * .92].forEach(o => { s += `<path class="rwe" d="${pth([...at(0, o), ...at(L, o)], 0, false)}"/>`; });
+      let c = '', z = ''; for (let t = 80; t < L - 80; t += 60) c += pth([...at(t, 0), ...at(t + 30, 0)], 0, false);
+      const bar = (t, d) => { for (let o = -h + 3; o <= h - 3; o += w > 30 ? 3.6 : 3) z += pth([...at(t, o), ...at(t + d * 28, o)], 0, false); };
+      if (w > 30) { bar(8, 1); bar(L - 8, -1); }
+      s += `<path class="rwc" d="${c}"/><path class="rwz" d="${z}"/>`;
+      s += `<path class="rwg" d="${pth([...at(-2, -h), ...at(-2, h)], 0, false)}"/><path class="rwr" d="${pth([...at(L + 2, -h), ...at(L + 2, h)], 0, false)}"/>`;
+      s += [-h, h].map(o => `<path class="rwh" d="${pth([...at(0, o * 1.06), ...at(L, o * 1.06)], 0, false)}"/><path class="rwb" d="${pth([...at(0, o * 1.06), ...at(L, o * 1.06)], 0, false)}"/>`).join('');
+      return { s, q: bbOf([...at(-20, -40), ...at(L + 20, -40), ...at(L + 20, 40), ...at(-20, 40)]) };
+    })];
   const RD = {}; ['f', 'd', 'p', 'c', 'b', 'a'].forEach(k => { RD[k] = (D.rd[k] || []).map(l => ({ d: pth(l, 0, false), q: bbOf(l) })); });
   const SEQ = D.seq.map(v => {
     if (typeof v === 'string') { const n = v.slice(2), L = D.lm[n], r = (L.w + L.d) * .9;   // Wahrzeichen: großzügiges Rechteck (Türme bis 300 m)
@@ -112,6 +129,7 @@
     const hit = o => !r || !(o.q[2] < r[0] || o.q[0] > r[2] || o.q[3] < r[1] || o.q[1] > r[3]);
     let s = DEFS + `<g transform="translate(${f2(-bx0)} ${f2(-by0)})">` + GND;
     PK.forEach(o => { if (hit(o)) s += o.s; }); WA.forEach(o => { if (hit(o)) s += o.s; }); AR.forEach(o => { if (hit(o)) s += o.s; });
+    AW.forEach(o => { if (hit(o)) s += o.s; });
     const dk = {}; Object.keys(RD).forEach(k => { dk[k] = RD[k].filter(hit).map(o => o.d).join(''); });
     ['f', 'd', 'p', 'c', 'b', 'a'].forEach(k => { if (dk[k]) s += `<path class="rd r-${k}" d="${dk[k]}"/>`; });
     // Straßenlaternen: Lichtpunkte entlang der Straßen

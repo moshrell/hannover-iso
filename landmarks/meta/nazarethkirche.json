@@ -1,0 +1,29 @@
+{
+ "title": "Nazarethkirche",
+ "kat": "Kirchen",
+ "fact": "Neuromanische Kirche der Südstadt (1905–1907, Otto Lüer); ihr Turm trug einst einen hohen Helm, seit dem Wiederaufbau endet er stumpf.",
+ "studio": "Nazarethkirche an der Sallstraße in der Südstadt, 1905–1907 von Otto Lüer als neuromanischer Gewölbebau aus Bruchstein errichtet. Der Turm wurde im Oktober 1943 zerstört und nach dem Krieg mit einem stumpfen, abgeschrägten Abschluss neu aufgebaut; über den gekuppelten Schallöffnungen sitzen die Uhren. Im nördlichen Seitenschiff liegt seit 2013 das Südstadt-Kolumbarium.",
+ "detail": "studio.html?lm=nazarethkirche",
+ "minor": false,
+ "h": 56,
+ "rank": 45,
+ "osm": [
+  "w155037878"
+ ],
+ "face": [
+  "compass",
+  [
+   -1,
+   0
+  ],
+  [
+   -0.932,
+   0.3624
+  ]
+ ],
+ "card_phi": 180,
+ "seo": "Die Nazarethkirche steht an der Sallstraße in der hannoverschen Südstadt. Der Architekt Otto Lüer, von dem auch die Markuskirche in der List stammt, gewann den Wettbewerb und ließ 1905 den Grundstein legen; am Ostermontag, dem 1. April 1907, wurde die Kirche eingeweiht. Sie ist ein schlichter neuromanischer Gewölbebau aus Bruchstein mit roten Ziegeldächern, Rundbogenfenstern und zwei Giebeln zur Nordseite. Der ursprünglich 70 Meter hohe Turm wurde in der Nacht zum 9. Oktober 1943 von Bomben zerstört, der Kirchenraum blieb zum großen Teil erhalten. Beim Wiederaufbau bekam der Turm seinen heutigen stumpfen Abschluss mit den Uhren, 1958 wurde die umgestaltete Kirche neu eingeweiht. Seit 2013 befindet sich im nördlichen Seitenschiff das Südstadt-Kolumbarium, eine Begräbnisstätte für Urnen. Die Kirche gehört zur evangelisch-lutherischen Südstadt-Kirchengemeinde.",
+ "addr": "Sallstraße 55, 30171 Hannover",
+ "year": "1905–1907",
+ "arch": "Otto Lüer, Neuromanik"
+}

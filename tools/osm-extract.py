@@ -8,7 +8,7 @@ S, W, N, E = bb
 inb = lambda lat, lon: S <= lat <= N and W <= lon <= E
 def want_way(t):
     return ('building' in t or 'highway' in t or t.get('natural') == 'water' or t.get('waterway') == 'river'
-            or t.get('leisure') == 'park' or t.get('landuse') == 'grass')
+            or t.get('leisure') == 'park' or t.get('landuse') == 'grass' or t.get('aeroway') in ('runway', 'taxiway', 'apron'))
 def want_rel(t): return 'building' in t or t.get('natural') == 'water' or t.get('leisure') == 'park'
 
 class Rels(osmium.SimpleHandler):

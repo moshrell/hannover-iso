@@ -135,6 +135,7 @@ def street_pt(name, v):
         _sp[name] = best[1]
     return _sp[name]
 def phi_of(k, v):
+    if META[k].get('nord'): return ALPHA      # Modul in echten Koordinaten gezeichnet (x Ost, y Süd): nur die Kartendrehung
     tl = v['th'] if v['w'] >= v['d'] else v['th'] + math.pi / 2   # reale Längsachse
     long_y = k in ('leineschloss', 'opernhaus')
     if k not in ('neuesRathaus', 'marktkirche', 'altesRathaus', 'leineschloss', 'hauptbahnhof', 'aegidienkirche'):
@@ -164,7 +165,8 @@ def phi_of(k, v):
     }.get(k, lambda ph: math.cos(ph))                                                  # neue Wahrzeichen: wie in der Detailansicht
     return max(cands, key=score)
 # Freiräume vor Wahrzeichen (lokale Koordinaten relativ zur Modulmitte: x quer, y nach vorn): Ernst-August-Platz vor dem Hauptbahnhof
-CLEAR = [('hauptbahnhof', (-92, 92, 14, 110)), ('hauptbahnhof', (-90, 90, -100, -10))]   # vorn der Platz, hinten die Bahnsteigdächer (im Modul gezeichnet)
+CLEAR = [('hauptbahnhof', (-92, 92, 14, 110)), ('hauptbahnhof', (-90, 90, -100, -10)),
+         ('nikolaikapelle', (-11, 13, -7, 17))]   # vorn der Platz, hinten die Bahnsteigdächer (im Modul gezeichnet)
 def in_clear(px, py):
     for k, (x0, x1, y0, y1) in CLEAR:
         v = LMI.get(k)
@@ -184,9 +186,18 @@ _n = len(B); B = [b for b in B if not any(inside_mar(*cen(b['p']), v) for v in L
 print('entfernt im Bereich der Wahrzeichen:', _n - len(B), file=sys.stderr)
 # Straßen, Wasser, Parks, Bäume
 RD = collections.defaultdict(list); WA, PK, TR = [], [], []
+RW, TW, AP = collections.defaultdict(list), [], []      # Flughafen: Startbahnen (je Bezeichnung), Rollwege, Vorfelder
 for e in d['elements']:
     t = e.get('tags', {})
     if e['type'] == 'node' and t.get('natural') == 'tree': x, y = proj([e])[0]; TR.append((round(x, 1), round(y, 1))); continue
+    if e['type'] == 'way' and 'geometry' in e and t.get('aeroway') in ('runway', 'taxiway', 'apron'):
+        a, g = t['aeroway'], e['geometry']
+        if a == 'runway': RW[t.get('ref') or '09C/27C'].append((proj(g), num(t.get('width')) or 45))
+        elif a == 'taxiway': TW.append(dp(proj(g), .4))
+        else:
+            r = ring(g)
+            if r: AP.append(r)
+        continue
     if 'highway' in t and e['type'] == 'way' and 'geometry' in e:
         hw = t['highway']
         if t.get('area') == 'yes' or hw == 'platform':
@@ -203,6 +214,11 @@ for e in d['elements']:
     if t.get('leisure') == 'park' or t.get('landuse') == 'grass':
         for r in outer(e):
             if r: PK.append(r)
+# Startbahn = eine Gerade zwischen ihren äußersten Punkten (OSM teilt sie in viele Stücke): [x0, y0, x1, y1, Breite]
+def rw_line(parts):
+    P = [q for p, _ in parts for q in p]
+    a = min(P, key=lambda q: q[0] - q[1]); b = max(P, key=lambda q: math.hypot(q[0] - a[0], q[1] - a[1])); a = max(P, key=lambda q: math.hypot(q[0] - b[0], q[1] - b[1]))
+    return [round(v, 1) for v in (*a, *b, max(w for _, w in parts))]
 # Ausschnitt begrenzen
 import os
 _bb = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bbox.json')
@@ -268,12 +284,13 @@ R = lambda v: round(v, 1)
 flat = lambda r: [R(c) for p in r for c in p]
 data = {
     'attr': '© OpenStreetMap-Mitwirkende (ODbL)',
-    'ext': [X0, X1, Y0, Y1],
+    'ext': [X0, X1, Y0, Y1], 'frame': json.load(open(_bb)).get('frame') or [X0, X1, Y0, Y1],   # frame = fester Ursprung des Kachelrasters
     'b': [[flat(b['p']), b['h'], b['m']] + ([b['rf']] if b['rf'] else []) for b in B],
     'lm': {k: {'phi': round(phi_of(k, v), 4), 'w': R(v['w']), 'd': R(v['d']), 'cx': R(v['cx']), 'cy': R(v['cy'])} for k, v in LMI.items()},
     'seq': seq,
     'rd': {k: [flat(p) for p in v] for k, v in RD.items()},
     'wa': [flat(r) for r in WA], 'pk': [flat(r) for r in PK], 'tr': [c for t in TR for c in t],
+    'rw': [rw_line(p) for p in RW.values()], 'tw': [flat(p) for p in TW], 'ap': [flat(r) for r in AP],
 }
 js = 'window.MITTE=' + json.dumps(data, separators=(',', ':')) + ';\n'
 open(out, 'w').write('// Daten: © OpenStreetMap-Mitwirkende, ODbL 1.0 (openstreetmap.org/copyright). Erzeugt von data/prep.py\n' + js)
