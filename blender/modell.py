@@ -14,7 +14,8 @@ class Bau:
         s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.k = 0; s.system()
     def system(s, ox=0., oy=0., w=0.):    # örtliches System: Ursprung (ox, oy) und Drehung w gegenüber der Gebäudeachse (ohne Werte: zurück)
         d = s.d; c, q = math.cos(d['phi']), math.sin(d['phi']); s.w = w; s.c, s.s = math.cos(d['phi'] + w), math.sin(d['phi'] + w); s.o = np.array([d['cx'] + ox * c - oy * q, d['cy'] + ox * q + oy * c, 0.])
-    def T(s, p): x, y, z = p; return s.o + [x * s.c - y * s.s, x * s.s + y * s.c, z]
+    def T(s, p):
+        x, y, z = p; return s.o + [x * s.c - y * s.s, x * s.s + y * s.c, z]
     def V(s, p): x, y, z = p; return np.array([x * s.c - y * s.s, x * s.s + y * s.c, z])
     # ---- Flächen ----
     def f(s, pts, mat, lit=0.):          # ebenes Vieleck im Raum, in Felder geteilt
@@ -50,6 +51,21 @@ class Bau:
                 C = list(R.coords)
                 for p, q in zip(C, C[1:]): s.f([Q(*q, 0), Q(*p, 0), Q(*p, d), Q(*q, d)], mat)
         return L
+    def platte(s, a, u, w, G, mat, lit=0., n=None):      # ebene Fläche aus shapely-Vieleck (auch mit Löchern): Punkt a, Achsen u und w im örtlichen System
+        a, u, w = (np.array(q, float) for q in (a, u, w)); um = -1 if n is not None and np.cross(u, w) @ np.array(n, float) < 0 else 1
+        for V, T, _ in felder(G):
+            for t in T:
+                k = [V[i] for i in t]; cr = (k[1][0] - k[0][0]) * (k[2][1] - k[0][1]) - (k[1][1] - k[0][1]) * (k[2][0] - k[0][0]); k = k[::-1] if cr * um < 0 else k; s.net.face([s.T(a + u * p[0] + w * p[1]) for p in k], mat, [tuple(p) for p in k], lit)
+    def schrift(s, m, n, h, text, mat='gold', lit=0., art='serif', auf_=.12, fett=True):      # Schrift: Mitte der Grundlinie m, Außenrichtung n, Höhe der Großbuchstaben h
+        from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
+        P = TextPath((0, 0), text, size=100, prop=FontProperties(family='DejaVu Serif' if art == 'serif' else 'DejaVu Sans', weight='bold' if fett else 'normal')).to_polygons(); G = sg.Polygon()
+        for p in P: G = G.symmetric_difference(sg.Polygon(p).buffer(0))
+        k = h / 72.9; b = (G.bounds[0] + G.bounds[2]) / 2; import shapely.affinity as sa; G = sa.affine_transform(G.simplify(.4), [k, 0, 0, k, -b * k, 0]); n = np.array([n[0], n[1], 0.]); n /= np.linalg.norm(n); u = np.array([n[1], -n[0], 0.]) * 1.; 
+        for g in (G.geoms if hasattr(G, 'geoms') else [G]):
+            s.platte(np.array(m) + n * auf_, u, (0, 0, 1), g, mat, lit, n)
+            for R in [g.exterior, *g.interiors]:
+                C = [np.array(m) + u * p[0] + np.array([0, 0, p[1]]) for p in R.coords]
+                for p, q in zip(C, C[1:]): s.f([tuple(p), tuple(q), tuple(q + n * auf_), tuple(p + n * auf_)], mat if not lit else 'dark')
     def giebel(s, a, b, z0, zt, zf, mat, teile=(), mitte=.5):  # Wand mit dreieckigem Giebel: Traufe zt, First zf
         L = math.dist(a, b); s.wand(a, b, z0, zf, mat, teile, [(0, zf - zt), (L * mitte, 0), (L, zf - zt), (L, zf - z0), (0, zf - z0)])
     def zug(s, pts, z0, z1, mat, teile=None, zu=True):         # Mauerzug; teile(i, L) → Teileliste
@@ -177,6 +193,9 @@ def bogen(u, z, w, h, k=.3, art='b'):       # Bogenrahmen als erhabene Linie
     o = _bo(w + 2 * k, h + k, art); return lin([(u + x, z + y) for x, y in o[1:] + o[:1]])
 def bogenfries(z, u0, u1, w=1.1): n = max(1, round((u1 - u0) / w)); w = (u1 - u0) / n; return [q for i in range(n) for q in lin([(u0 + w * (i + .5) + w / 2 * math.cos(t), z + w / 2 * math.sin(t)) for t in np.linspace(pi, 0, 6)])]
 def oeff(u, z, w, h, art='g'): return [(u + x, z + y) for x, y in _bo(w, h, art)]     # Umriss einer Öffnung für loch()
+def fugen(zs, L, lo):        # Quaderfugen zwischen den Öffnungen; lo = [(Mitte, Breite)…]
+    t = []; g = [0.] + [v for u, w in sorted(lo) for v in (u - w / 2, u + w / 2)] + [L]
+    return [q for z in zs for a, b in zip(g[::2], g[1::2]) if b - a > .3 for q in lin([(a, z), (b, z)])]
 def fiale(B, x, y, z, b, h, mat): B.kasten(x - b / 2, y - b / 2, z, b, b, h * .45, mat); B.pyramide([(x - b / 2, y + b / 2), (x + b / 2, y + b / 2), (x + b / 2, y - b / 2), (x - b / 2, y - b / 2)], z + h * .45, (x, y, z + h), mat, .08)
 def ortgang(B, a, m, b, w, h, mat, n): B.leiste([a, m, b], w, h, mat, n)
 def pil(u, z0, z1, w, mat='st'):       # Pilaster mit Basis und Kapitell

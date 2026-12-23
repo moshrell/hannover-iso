@@ -38,13 +38,15 @@ def bau(B):
         elif i != 1: t += [mass(m, 13.4, 2.2, 7.4, 2, 'dh', 'dim'), bogen(m, 13.3, 2.2, 7.5, .3, 'g')]
         # Giebel: Stern im Ring, gemauertes Kreuz, Luken
         zc = 54.6; r = 3.9; ring = [(m + (r + .35) * math.cos(q), zc + (r + .35) * math.sin(q)) for q in np.linspace(0, 2 * pi, 41)[:-1]]
-        if i in (0, 2): t += [lin(ring, True)] + [lin([(m + r * math.sin(o + 2 * pi * k / 3), zc + r * math.cos(o + 2 * pi * k / 3)) for k in range(3)], True) for o in (0, pi)]
-        elif i == 1: t += [lin(ring, True), lin([(m + r * math.sin(pi + 4 * pi * k / 5), zc + r * math.cos(pi + 4 * pi * k / 5)) for k in range(5)], True)]
         t += [auf(m, 60.8, .35, 3., 'bkd'), auf(m, 62.2, 1.5, .35, 'bkd'), *[lam(m + k, 49.2, .5, 1.1, 'b') for k in (-3.6, 3.6)], *[lam(m + k, 59.6, .35, 1.2, 'b') for k in (-1.5, 1.5)]]
         return t
     for i in range(4):
         p, q = E[i], E[(i + 1) % 4]; B.giebel(p, q, 0, zg, zs, D, turm(i)); n = np.array(N[i], float); u = np.array([(q[0] - p[0]) / L, (q[1] - p[1]) / L, 0]); M = np.array([cx, 0, 0]) + n * (a + .12)
         for k in (-1, 1): B.leiste([tuple(M + u * k * (a + .35) + [0, 0, zg - .8]), tuple(M + [0, 0, zs + .15])], .55, .3, 'cu', tuple(n))
+        zc, r = 54.6, 3.9; V = lambda x, z: tuple(M + u * x + n * .03 + [0, 0, z]); Z = lambda P: B.leiste([V(*p) for p in P], .26, .11, 'bkd', tuple(n), True)
+        if i != 3: Z([((r + .35) * math.cos(w), zc + (r + .35) * math.sin(w)) for w in np.linspace(0, 2 * pi, 41)[:-1]])
+        if i in (0, 2): [Z([(r * math.sin(o + 2 * pi * k / 3), zc + r * math.cos(o + 2 * pi * k / 3)) for k in range(3)]) for o in (0, pi)]
+        elif i == 1: Z([(r * math.sin(pi + 4 * pi * k / 5), zc + r * math.cos(pi + 4 * pi * k / 5)) for k in range(5)])
         if i != 1: B.uhr(tuple(M + n * .04 + [0, 0, 54.6]), n, 1.95, 'bkd', True, 'gold')
         B.fahne(*(np.array([cx, 0]) + n[:2] * (a - .1)), zs + .1, 2.1, 'gold')
     for t in [B.ecke(cx, 0, a, 4)]:      # Kreuzdach
