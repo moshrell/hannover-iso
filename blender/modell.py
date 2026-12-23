@@ -8,7 +8,7 @@ pi = math.pi
 def lade(name, coll):
     d = json.load(open(os.path.join(bau.ROOT, 'blender/out', name + '.json'))); bau.AKT = name; bau.LW = 1.
     sp = importlib.util.spec_from_file_location('m_' + name, os.path.join(bau.ROOT, 'blender/modelle', name + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    B = Bau(name, d); B.karte = not bau.FEIN; m.bau(B); B.karte and vorfeld(name, d, B.net); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
+    B = Bau(name, d); B.karte = not bau.FEIN; m.bau(B); B.karte and vorfeld(name, d, B.net); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); d['satt'] = getattr(m, 'SATT', None); B.net.build(coll); return d, B.net
 def vorfeld(name, d, net):         # nur Karte: Bodenflächen und Linien der Zeichnung weiterverwenden (Rollfeld)
     if name != 'flughafen': return
     for i, it in enumerate(d['items']):

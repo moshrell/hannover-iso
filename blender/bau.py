@@ -630,6 +630,13 @@ def anstrahlen(coll, d, kraft=1.):
     if d['name'] == 'heinzvonheidenarena':      # Flutlicht unter dem Dachrand
         q = [np.array(p) for it in d['items'] if it['t'] == 'poly' and it['c'] == 'gl tp' or it.get('c') == 'rasen' for p in it['s'][0]['p']] or [np.array([d['cx'] + 1.5 * math.cos(d['phi']) - 11.5 * math.sin(d['phi']), d['cy'] + 1.5 * math.sin(d['phi']) + 11.5 * math.cos(d['phi']), 0.])]; c = np.mean(q, 0)
         for a in range(8): w = a * math.pi / 4; lampe(coll, 'SPOT', (c[0] + 46 * math.cos(w), c[1] + 46 * math.sin(w), 21), (c[0] + 8 * math.cos(w), c[1] + 8 * math.sin(w), 0), 9000, (1, .95, .86), kegel=110, groesse=1.)
+    if d['name'] == 'heizkraftwerklinden':      # „Drei warme Brüder“: rote Breitseiten, violette Schmalseiten, weißes Licht auf die Schornsteine (wie nachts in echt); Bodenstrahler nur schwach
+        c_, s_ = math.cos(d['phi']), math.sin(d['phi']); W_ = lambda x, y, z: (d['cx'] + x * c_ - y * s_, d['cy'] + x * s_ + y * c_, z); ROT, VIO, WEI = (1, .02, .012), (.42, .03, 1), (.86, .93, 1); kraft *= .14
+        for i, x in enumerate((-24.3, 11.5, 47.2)):
+            for k in (-1, 1):
+                for y in (4., 17.): [lampe(coll, 'SPOT', W_(x + k * 17., y, 22.), W_(x + k * 6.7, y, zz), p_, ROT, kegel=kg, groesse=1.) for zz, p_, kg in ((30, 2600, 90), (46, 6500, 60), (62, 11000, 40))]
+            lampe(coll, 'SPOT', W_(x, 40., 1.5), W_(x, 26., 26), 30000, VIO, kegel=80, groesse=1.); lampe(coll, 'SPOT', W_(x, 54., 1.5), W_(x, 26., 50), 90000, VIO, kegel=36, groesse=1.); lampe(coll, 'SPOT', W_(x, -18., 25.5), W_(x, -4., 50), 26000, VIO, kegel=85, groesse=1.)
+            for a, b in ((5.6, 15.), (-5.6, 15.), (0, -3.2)): lampe(coll, 'SPOT', W_(x + a, b, 67.4), W_(x, 6.8, 88), 9000, WEI, kegel=50, groesse=.5)
     if d['name'] == 'flughafen':
         for e, n in ((-130, 90), (20, 110), (170, 105), (-230, 20), (240, 60)): lampe(coll, 'AREA', (d['cx'] + e, d['cy'] + n + 40, 42), (d['cx'] + e, d['cy'] + n - 20, 0), 26000, (1, .86, .66), 6.)
     #       # Bodenstrahler rund ums Gebäude, dazu Strahler auf die Türme

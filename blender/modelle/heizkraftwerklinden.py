@@ -1,6 +1,6 @@
 # Heizkraftwerk Linden („Drei warme Brüder“, 1961–63): Grundriss/Höhen LGLN, Gliederung nach Luftaufnahmen
 from modell import *
-BLICK = -.95
+BLICK = -.95; SATT = 2.05
 def bau(B):
     BL, OR = 'fli', 'gb'; hw, y0, y1, ht = 6.7, -4., 26., 66.
     # ---- drei Kesselhäuser ----

@@ -49,7 +49,7 @@ def bau(B):
     # ---- Seitenflügel ----
     def satt(a, b, c, d, zt_, zf_, laengs, fl, n, m, walm=(0, 0)):
         for p, q, k in (((a, d), (b, d), n), ((b, d), (b, c), m), ((b, c), (a, c), n), ((a, c), (a, d), m)): B.wand(p, q, 0, zt_, D, [fl(k, zt_)] if k else [])
-        B.sattel(a, b, c, d, zt_, zf_, S, .35, laengs, walm)
+        B.sattel(a, b, c, d, zt_, zf_, S, .35, laengs, walm); [B.f(([(e, c, zt_), (e, d, zt_), (e, (c + d) / 2, zf_ - .05)] if laengs else [(a, e, zt_), (b, e, zt_), ((a + b) / 2, e, zf_ - .05)]), D) for e in ((a, b) if laengs else (c, d))]
     fl2 = lambda n, z: (lambda L: [ges(1.6), ges(7.7), ges(8.2), ges(z - .3), bogenfries(z - 1.4, .2, L - .2, .8)] + [t for i in range(n) for u in [1. + (L - 2) * (i + .5) / n] for t in fen(u, 2.6, 1.6, 4., 'b', 2, 4, W) + bogen(u, 2.5, 1.6, 4.1, .25) + zwilling(u, 9.4, min(2.4, (L - 2) / n * .6), 3.9)])
     satt(-46.4, -30.6, -11., 43.6, 16.8, 20.4, False, fl2, 3, 11, (0, 0)); satt(83.6, 99.6, -13., 43.2, 16.8, 20.2, False, fl2, 3, 11, (0, 0))
     for a, b in ((-46.4, -30.6), (83.6, 99.6)):        # Giebelseiten der Flügel

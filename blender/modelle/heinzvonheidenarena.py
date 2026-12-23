@@ -29,12 +29,24 @@ def bau(B):
     B_ = K(64., 45.5, .05, 3.); ring(K(65., 46.5, 1.5, 3.), B_, 'be'); rang(65., 46.5, 1.5, 84., 66., 9.6, 13, 'sgr', 'sg2'); ring(K(86.4, 68.6, 12.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be'); ring(K(86.3, 68.5, 12.3, 2.6), K(86.3, 68.5, 10., 2.6), 'dark'); ring(K(84., 66., 9.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be', 0., True)
     [B.f([(*P(86.2, 68.4, T[i], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 12.1), (*P(86.2, 68.4, T[i], 2.6), 12.1)][::-1], 'lant') for i in range(N) if 56 < i < 88 and i % 2]
     rang(86.4, 68.6, 12.6, 107., 90., 21.6, 15, 'scw', 'sgd')
-    def tribtext(t, y, z, h, mat, neig):        # Buchstaben auf der Nordtribüne, Neigung folgt den Stufen
-        from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties; import shapely.affinity as sa; G = sg.Polygon()
+    def tribtext(t, j0, hs, a0, b0, z0, a1, b1, z1, k):       # weiße Sitze: Buchstaben folgen den Stufen der Nordtribüne (Setz- und Trittstufe), j0 = erste Stufe, hs = Höhe in Stufen
+        from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties; import shapely.affinity as sa; G = sg.Polygon(); f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); zz = lambda q: z0 + (z1 - z0) * q ** 1.12
         for p in TextPath((0, 0), t, size=100, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons(): G = G.symmetric_difference(sg.Polygon(p).buffer(0))
-        k = h / 72.9; b = (G.bounds[0] + G.bounds[2]) / 2; G = sa.affine_transform(G.simplify(.6), [k, 0, 0, k, -b * k, 0])
-        for g in (G.geoms if hasattr(G, 'geoms') else [G]): B.platte((cx, y, z), (1, 0, 0), (0, -math.cos(neig), math.sin(neig)), g, mat, 0., (0, 1, 1))
-    tribtext('HANNOVER 96', cy - 73.4, 15.6, 8., 'ws', .42); tribtext('HEINZ VON HEIDEN', cy - 51.6, 4.6, 5.6, 'ws', .40)
+        e = [(zz((j + 1) / k) - zz(j / k), f((j + 1) / k)[1] - f(j / k)[1]) for j in range(k)]; hoch = sum(math.hypot(*e[j]) for j in range(j0, j0 + hs)); q = hoch / 72.9; m = (G.bounds[0] + G.bounds[2]) / 2; G = sa.affine_transform(G.simplify(.5), [q * .95, 0, 0, hs / 72.9, -m * q * .95, 0])
+        tn = np.linspace(pi, 2 * pi, 241); yk = lambda a, b, n: (lambda x, C=np.array([P(a, b, w, n) for w in T if pi - .01 <= w <= 2 * pi + .01]): float(np.interp(x, C[:, 0], C[:, 1])))
+        for i in range(hs):
+            j = j0 + i; n = 3. - .75 * j / k; vo, hi_ = yk(*f(j / k), n), yk(*f((j + 1) / k), n); za, zb = zz(j / k), zz((j + 1) / k); w = e[j][0] / sum(e[j])
+            for u0, u1, art in ((0, w, 0), (w, 1, 1)):
+                C = G.intersection(sg.box(-200, i + u0, 200, i + u1))
+                for g in (C.geoms if hasattr(C, 'geoms') else [C]):
+                    if g.geom_type != 'Polygon' or g.area < 1e-4: continue
+                    for V, Tr, _ in felder(sa.scale(g, 1, 1, origin=(0, 0))):
+                        A = []
+                        for x, v in V:
+                            r = min(1, max(0, (v - i - u0) / (u1 - u0))); X = cx + x; yv = vo(X)
+                            A.append((X, yv + .06, za + (zb - za) * r + .02) if not art else (X, yv + (hi_(X) - yv) * r, zb + .06))
+                        for d in Tr: B.f([A[c] for c in d], 'ws')
+    tribtext('HANNOVER 96', 5, 6, 86.4, 68.6, 12.6, 107., 90., 21.6, 15); tribtext('HEINZ VON HEIDEN', 4, 5, 65., 46.5, 1.5, 84., 66., 9.6, 13)
     # ---- Außenhaut: Betonstützen, Umgang, Glasfronten ----
     za = lambda t: 22.2 + 1.2 * abs(math.sin(t))
     for i in range(N):

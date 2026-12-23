@@ -69,10 +69,9 @@ def bau(B):
             q = np.array(r.coords)
             for a, b in zip(q, q[1:]): m = (a + b) / 2; L = math.dist(a, b); u, n = aus(a, b, 0) if L > .01 else (0, 0); sockelwand(a, b, H1 if L > .01 and hoch.contains(sg.Point(m - n * 1.5)) else H0)
         W = so.unary_union([f[3] for f in gross]); frei = S.difference(W.buffer(-.1)); p = [(frei.difference(hoch), H0), (frei.intersection(hoch), H1)]
-        gruen = sg.Polygon([(-196, -88), (-214, -50), (-206, -18), (-170, -12), (-172, -60)])
         lang = sg.Polygon([(-94, 0), (104, 52), (96, 84), (60, 76), (-60, 42), (-98, 22)])
         for G, z in p:
-            for T_, m in ((G.intersection(lang), 'be'), (G.difference(lang).intersection(gruen), 'grf'), (G.difference(lang).difference(gruen), 'rf')):
+            for T_, m in ((G.intersection(lang), 'be'), (G.difference(lang), 'rf')):
                 for V, T, _ in felder(T_):
                     for t in T: fl([(V[i][0], V[i][1], z) for i in t], m, 0., [tuple(V[i]) for i in t])
         for g in (hoch.intersection(S).geoms if hasattr(hoch.intersection(S), 'geoms') else [hoch.intersection(S)]):         # Stufe zwischen den beiden Sockelebenen
@@ -80,7 +79,7 @@ def bau(B):
             for a, b in zip(q, q[1:]):
                 L = math.dist(a, b)
                 if L < .3: continue
-                u, n = aus(a, b, 0); m = (a + b) / 2 + n * .8
+                u, n = aus(a, b, 0); m = (a + b) / 2 + n * .8; B.f([(*a, H0 - .1), (*b, H0 - .1), (*b, H1), (*a, H1)], 'be')
                 if S.contains(sg.Point(m)) and not W.contains(sg.Point(m)):
                     B.f([(*a, H0), (*b, H0), (*b, H1), (*a, H1)], 'be'); riegel(a, u, n, 0, L, H1 - .2, 1.1, .35, 'be'); [scheibe(a, u, n, i * 2.8 + .5, 1.8, H0 + .9, 1.9) for i in range(int(L / 2.8))]
     for i in range(9): c = np.array([-82, 12.]) + np.array([.966, .259]) * (12 + i * 20.5) + np.array([-.259, .966]) * 7; [B.prisma([tuple(c + np.array([.966, .259]) * x + np.array([-.259, .966]) * y) for x, y in ((-1.6, -1.6), (1.6, -1.6), (1.6, 1.6), (-1.6, 1.6))], H0, H0 + .9, 'be', 'glb')]
@@ -92,6 +91,8 @@ def bau(B):
             L = math.dist(a, b)
             if L < .4: continue
             u, n = aus(a, b, 0); m = (a + b) / 2 + n * .7; nb = [f[2] for f in gross if f[0] != id_ and f[3].contains(sg.Point(m))]; z0 = max([H1 if hoch.contains(sg.Point(m)) else H0 if any(s.contains(sg.Point(m)) for s in so_) else 0.] + nb); z0 = z0 if z0 > 1 or z1 > 60 else H0 - .2
+            zb = H0 - .3 if any(s.distance(sg.Point(m)) < 1.5 for s in so_) else 0.
+            if z0 > zb + .4: B.f([(*a, zb), (*b, zb), (*b, min(z0, z1)), (*a, min(z0, z1))], 'be')       # hinter Anbauten geschlossen, sonst sieht man in den Turm
             if z1 - z0 < 1.5: continue
             if office: buero(a, b, z0, z1)
             elif L > 10.5 and not (turm and L < 15): balkon(a, b, z0, z1, akz)

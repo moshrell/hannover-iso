@@ -19,7 +19,9 @@ def bau(B):
     # ---- Flügel an der Leine ----
     xa, xb = -31.2, -19.8
     B.wand((xa, -26.), (xa, -3.6), 0, zt, D, [fass(7)]); B.wand((xa, 15.4), (xa, 36.4), 0, zt, D, [fass(7)]); B.wand((xb, 16.), (xb, -21.), 0, zt, D, [fass(5)])
+    B.wand((xa, -3.6), (xa, 15.4), 5., zt, D, [ges(9.5), ges(zt - .7), ges(zt - .2)])
     P = [(xa, 38.), (xb, 38.), (xb, -28.), (xa, -28.)]; mansarde(P, zt, zk, zf, 1.2)
+    B.wand((xb, 41.), (xb, 16.), 0, zt, D, gem); B.wand((xa, 36.4), (xa, 41.), 0, zt, D, gem)
     # Loggia (Laves) auf Rundbogensockel
     q = [(xa, -3.6), (-36.4, -3.6), (-36.4, 15.4), (xa, 15.4)]
     B.zug(q, 0, 5.1, H, lambda i, L: [ges(.9), ges(4.7)] + [t for k in range(7 if L > 9 else 1) for u in [(L - 1.) * (k + .5) / (7 if L > 9 else 1) + .5] for t in fen(u, 1.2, 1.5, 2.6, 'b', 2, 3, 'ws') + bogen(u, 1.2, 1.5, 2.6, .35)], False); B.f([(*p, 5.1) for p in q], 'pave'); B.balustrade(q, 5.1, .9, H, .45, False)
@@ -38,7 +40,7 @@ def bau(B):
     w = np.array([11., -48.]); w /= np.linalg.norm(w); m = np.array([-w[1], w[0]]); o = np.array([-28.4, -34.]); q = lambda u, v: tuple(o + w * u + m * v); P = [q(0, -7.), q(0, 7.), q(50., 7.), q(50., -7.)]; P = P if sg.LinearRing(P).is_ccw is False else P[::-1]; k = [i for i in range(4)]
     for i in range(4):
         a, b = P[i], P[(i + 1) % 4]; L = math.dist(a, b)
-        if min(a[1], b[1]) > -36: continue
+        if min(a[1], b[1]) > -36: B.wand(a, b, 0, zt, D, gem); continue
         B.wand(a, b, 0, zt, D, [fass(13 if L > 20 else 4)])
     mansarde(P, zt, zk, zf, 1.2)
     # ---- Hofflügel (Klassizismus, heller Sandstein) ----

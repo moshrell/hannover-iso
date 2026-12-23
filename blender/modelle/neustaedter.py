@@ -22,13 +22,14 @@ def bau(B):
     e = lambda x, y, z: (*q(x, y), z); ym = 15.3; st = (zf - zt) / (y1 - ym); u = .5
     for y, s in ((y1, 1), (y0, -1)):          # Dach: Saal breit, Chor schmaler, gleicher First; Aufschiebling an der Traufe
         yk = y - s * 1.6; zk = zf - abs(yk - ym) * st; yr = y + s * u; zr = zk - 1.6 * .72 - .3
-        F = [e(9.5, yk, zk), e(xb + .25, yk, zk), e(xb + .25, ym, zf), e(9.5, ym, zf)]; B.f(F, 'tl'); B.f([e(xa - 1, yr, zr), e(xb + .25, yr, zr), F[1], e(xa - 1, yk, zk)], 'tl'); B.leiste([e(xa, yr, zr - .06), e(xb + .25, yr, zr - .06)], .17, .16, 'kb', (0, s, 0))
+        F = [e(9.5, yk, zk), e(xb + .25, yk, zk), e(xb + .25, ym, zf), e(9.5, ym, zf)]; B.f([e(15.7, yk, zk), F[1], F[2], F[3], e(9.5, ym + s * 4.95, zf - 4.95 * st), e(12.25, ym + s * (zf - 17.6) / st, 17.6)], 'tl'); B.f([e(9.5, ym + s * 4.95, zf - 4.95 * st), e(12.25, ym + s * (zf - 17.6) / st, 17.6), e(9.5, ym + s * 4.95, 14.2)], 'tl')      # Kehle zum Querriegel, Anschluss am Turm
+        B.f([e(xa - 1, yr, zr), e(xb + .25, yr, zr), F[1], e(xa - 1, yk, zk)], 'tl'); B.leiste([e(xa, yr, zr - .06), e(xb + .25, yr, zr - .06)], .17, .16, 'kb', (0, s, 0))
         yc = 22.3 if s > 0 else 7.5; ycr = yc + s * .45; zc = zf - abs(ycr - ym) * st; B.f([e(xb, ycr, zc), e(58.95, ycr, zc), e(58.95, ym, zf), e(xb, ym, zf)], 'tl'); B.leiste([e(xb, ycr, zc - .06), e(58.95, ycr, zc - .06)], .17, .16, 'kb', (0, s, 0))
         a, b = (q(xb, yc), q(58.7, yc)); a, b = (a, b) if s > 0 else (b, a); zw = zc + .35; B.wand(a, b, 0, zw, 'sg', fuss + [ges(zw - .4), reihe(2, 1.7, 1.1, 1.5, nz=2, r=W), reihe(2, 5.6, 1.1, 1.7, nz=2, r=W), reihe(2, 9.2, 1.1, 1.6, nz=2, r=W)])
         for t, xs in ((.23, (19.4, 29, 38.6, 48.2)), (.47, (24.2, 33.8, 43.3)), (.70, (29, 38.6))):
             for x in xs: yy = y - s * t * abs(y - ym); B.gaube(e(x, yy, zf - abs(yy - ym) * st - .1), (0, s), 1., .75, 1.1, 'ws', 'kb', [fen(.5, zf - abs(yy - ym) * st + .05, .6, .6, 'r', 2, 1, W)])
     B.leiste([e(9.5, ym, zf), e(58.95, ym, zf)], .4, .13, 'tl')
-    B.giebel(q(58.7, 22.3), q(58.7, 7.5), 0, zf - 7 * st - .1, zf - .15, 'sg', fuss + [reihe(4, 1.7, 1.2, 1.6, nz=2, r=W), reihe(4, 5.6, 1.2, 1.8, nz=2, r=W), reihe(4, 9.4, 1.2, 1.7, nz=2, r=W), ges(8.5), ges(12.6), fen(5.2, 14.2, 1.1, 1.5, 'r', 2, 2, W), fen(9.6, 14.2, 1.1, 1.5, 'r', 2, 2, W), fen(7.4, 18.2, .9, 1.3, 'r', 2, 2, W)], .47)
+    B.wand(q(58.7, 22.3), q(58.7, 7.5), 0, zf - .15, 'sg', fuss + [*[fen(u, z, 1.15, h_, 'r', 2, 2, W) for z, h_ in ((1.7, 1.6), (5.6, 1.8), (9.4, 1.7)) for u in (2.6, 6.55, 8.55, 12.3)], ges(8.5), ges(12.6), fen(5.2, 14.2, 1.1, 1.5, 'r', 2, 2, W), fen(9.6, 14.2, 1.1, 1.5, 'r', 2, 2, W), fen(7.4, 18.2, .9, 1.3, 'r', 2, 2, W)], [(0, 7 * st - .05), (7., 0), (14.8, 7.8 * st - .05), (14.8, zf - .15), (0, zf - .15)])
     for y in (22.1, 17.2, 12.4, 7.7): B.strebe(*q(58.7, y), (1, 0), 1.05, [(0, 8.3, .35), (8.3, 12.2, .22)], 'oc', 'blei')
     # Dachreiter mit Kupferhaube
     x, y = q(56.9, ym); B.dreh(x, y, [(zf - .8, .95), (zf + .3, .95), (zf + .45, 1.1), (zf + .6, .8)], 'cu', 8); [B.saeule(x + .62 * math.cos(a), y + .62 * math.sin(a), zf + .6, zf + 1.9, .09, 'cu') for a in np.arange(8) * pi / 4]; B.dreh(x, y, [(zf + 1.9, .85), (zf + 2.1, 1.), (zf + 2.6, .85), (zf + 3., .45), (zf + 3.4, .2), (zf + 4., .02)], 'cu', 8)

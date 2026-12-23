@@ -34,7 +34,7 @@ def bau(B):
     for x in (-14.8, 14.8): B.uhr((x, Y1 + .2, 17.5), (0, 1, 0), .95, 'clock', True, 'dh')
     for x in (-14.9, -4.87, 4.87, 14.9): B.kasten(x - .7, Y1, .8, 1.4, .18, 2.3, 'dark'); B.kasten(x - .55, Y1 + .1, 1., 1.1, .12, 1.9, 'lant')
     B.pyramide([(-X + 1.2, Y1 - 1.2), (X - 1.2, Y1 - 1.2), (X - 1.2, Y0 + 1.2), (-X + 1.2, Y0 + 1.2)], zt + .2, (0, .3, 27.4), 'zugd', 0); q = [(-X + 1.2, Y1 - 1.2), (X - 1.2, Y1 - 1.2), (X - 1.2, Y0 + 1.2), (-X + 1.2, Y0 + 1.2)]
-    for i in range(4): a, b = np.array(q[i]), np.array(q[(i + 1) % 4]); [B.leiste([(*(a + (b - a) * t), zt + .25), (*(a + (b - a) * t + (np.array([0, .3]) - (a + (b - a) * t)) * min(.94, 2 * min(t, 1 - t))), zt + .25 + 6.95 * min(.94, 2 * min(t, 1 - t)))], .08, .1, 'zugd') for t in np.linspace(.04, .96, 22)]
+    for i in range(4): a, b = np.array(q[i]), np.array(q[(i + 1) % 4]); [B.leiste([(*(a + (b - a) * t), zt + .25), (*(a + (b - a) * t + (np.array([0, .3]) - (a + (b - a) * t)) * min(.93, 2 * min(t, 1 - t))), zt + .2 + 6.95 * min(.93, 2 * min(t, 1 - t)))], .08, .1, 'zugd') for t in np.linspace(.04, .96, 22)]
     B.f([(*p, zt - .2) for p in [(-X, Y1), (X, Y1), (X, Y0), (-X, Y0)]], 'rf')
     # DB-Zeichen
     B.kasten(-1.75, Y1 - 1.2, 22.8, 3.5, .3, 2.5, 'ws'); B.leiste([(-1.55, Y1 - .88, 23.), (1.55, Y1 - .88, 23.), (1.55, Y1 - .88, 25.1), (-1.55, Y1 - .88, 25.1)], .22, .05, 'dbr', (0, 1, 0), True); B.schrift((0, Y1 - .88, 23.4), (0, 1), 1.3, 'DB', 'dbr', 1., 'sans', .06); [B.stab((x, Y1 - 1.3, 21.4), (x, Y1 - 1.3, 23.), .07, 'zugd', 6) for x in (-1.2, 1.2)]
@@ -49,7 +49,7 @@ def bau(B):
             ym = (y0 + y1) / 2; f = lambda x, t: (x, ym + v * t, zf - t * st + .12); k = int(L / 4.2)
             for i in range(k): x = a + 1. + i * 4.2; q = [f(x, 7.4), f(x + 3.8, 7.4), f(x + 3.8, 3.2), f(x, 3.2)]; B.f(q if v > 0 else q[::-1], 'glh', .3); B.leiste(q, .12, .1, 'zugs', (0, v, 2), True); B.leiste([f(x + 1.9, 7.4), f(x + 1.9, 3.2)], .1, .08, 'zugs', (0, v, 2))
         # gläserne Ladenzeile
-        ya = 14.2; a2, b2 = (a + .1, b - .2) if s > 0 else (a + .2, b - .1); B.wand((a2, ya), (b2, ya), 0, 7.8, 'zugd', [lambda L: [t for i in range(17) for u in [L * (i + .5) / 17] for t in fen(u, .2, L / 17 - .16, 3.5, 'r', 2, 1, 'zugd', 'hi') + auf(u, 3.9, L / 17 - .1, .7, 'dark') + (fen(u, 4.8, L / 17 - .16, 2.6, 'r', 2, 2, 'zugd', 'dim') if i % 3 else auf(u, 4.8, L / 17 - .16, 2.6, 'glg'))]]); B.f([(a2, ya, 7.8), (b2, ya, 7.8), (b2, y1, 8.1), (a2, y1, 8.1)], 'glh'); [B.leiste([(x, ya, 7.85), (x, y1, 8.15)], .1, .1, 'zugd') for x in np.linspace(a2, b2, 18)]; B.leiste([(a2, ya + .1, 7.7), (b2, ya + .1, 7.7)], .3, .3, 'zugd', (0, 1, 0))
+        ya = 14.2; a2, b2 = (a - .05, b - .2) if s > 0 else (a + .2, b + .05); B.wand((a2, ya), (b2, ya), 0, 7.8, 'zugd', [lambda L: [t for i in range(17) for u in [L * (i + .5) / 17] for t in fen(u, .2, L / 17 - .16, 3.5, 'r', 2, 1, 'zugd', 'hi') + auf(u, 3.9, L / 17 - .1, .7, 'dark') + (fen(u, 4.8, L / 17 - .16, 2.6, 'r', 2, 2, 'zugd', 'dim') if i % 3 else auf(u, 4.8, L / 17 - .16, 2.6, 'glg'))]]); B.f([(a2, ya, 7.8), (b2, ya, 7.8), (b2, y1, 8.1), (a2, y1, 8.1)], 'glh'); [B.leiste([(x, ya, 7.85), (x, y1, 8.15)], .1, .1, 'zugd') for x in np.linspace(a2, b2, 18)]; B.leiste([(a2, ya + .1, 7.7), (b2, ya + .1, 7.7)], .3, .3, 'zugd', (0, 1, 0))
         for x, t, m in ((a + 8, 'MARKTHALLE', 'ltr'), (a + 25, 'BUCH + PRESSE', 'lcy'), (a + 42, 'BÄCKEREI', 'lge')): B.schrift((x, ya + .08, 3.98), (0, 1), .48, t, m, 1., 'sans', .06)
     # ---- Eckpavillons ----
     zp = 19.6
@@ -68,16 +68,16 @@ def bau(B):
     for x in (-4.2, 0, 4.2): B.kasten(cx + x - .7, 17.6, 0, 1.4, 1.4, 2.2, H); [B.saeule(cx + x + k * .3, 18.3, 2.2, 5.4, .22, H) for k in (-1, 1)]
     for x in (-2.1, 2.1): B.loch((cx + x - 2.1, 19.), (cx + x + 2.1, 19.), 5.4, [(0, 0), (4.2, 0), (4.2, 3.1), (0, 3.1)], [[(2.1 + 1.6 * math.cos(t), 1.6 * math.sin(t)) for t in np.linspace(0, pi, 13)]], .9, H)
     attika((cx - 4.8, 19.2), (cx + 4.8, 19.2), 10., True, 1)
-    # ---- Ernst-August-Denkmal ----
-    x, y = -1.2, 30.4; B.kasten(x - 2.3, y - 3.2, 0, 4.6, 6.4, .35, 'gr2'); B.kasten(x - 2., y - 2.9, .35, 4., 5.8, .35, 'gr2'); B.prisma([(x - 1.6, y - 2.5), (x + 1.6, y - 2.5), (x + 1.6, y + 2.5), (x - 1.6, y + 2.5)], .7, 3.9, 'gr2'); B.prisma([(x - 1.85, y - 2.75), (x + 1.85, y - 2.75), (x + 1.85, y + 2.75), (x - 1.85, y + 2.75)], 3.9, 4.3, 'gr2')
-    [B.schrift((x + sx * 1.62, y, z), (sx, 0), .3, t, 'gold', 0., 'serif', .03) for sx in (1, -1) for z, t in ((2.9, 'DEM LANDESVATER'), (2.4, 'SEIN TREUES VOLK'))]; B.schrift((x, y + 2.52, 2.7), (0, 1), .26, 'ERNST AUGUST', 'gold', 0., 'serif', .03)
-    K = 'brd'; z = 4.3; P = lambda a, b, c: (x + b, y + a, z + c)       # a = vorwärts (zum Platz)
-    B.stab(P(-1.1, 0, 1.55), P(.9, 0, 1.75), .52, K, 12); [B.stab(P(a, b, .0), P(c, b, 1.5), r, K, 8) for a, b, c, r in ((-1.35, .28, -1.05, .15), (-1.0, -.28, -.95, .15), (.75, .26, .8, .14))]; B.stab(P(.85, -.26, 1.4), P(1.45, -.26, 1.), .14, K, 8); B.stab(P(1.45, -.26, 1.), P(1.3, -.26, .5), .1, K, 8); B.stab(P(.75, 0, 1.85), P(1.35, 0, 2.95), .3, K, 10); B.stab(P(1.25, 0, 2.95), P(1.95, 0, 2.55), .19, K, 9); [B.stab(P(1.3, b, 3.), P(1.3, b * 1.2, 3.35), .05, K, 6) for b in (-.1, .1)]; B.stab(P(-1.5, 0, 1.75), P(-2., 0, .7), .16, K, 8)
-    B.stab(P(-.1, 0, 2.1), P(-.05, 0, 3.3), .36, K, 10); B.stab(P(-.05, 0, 3.3), P(-.02, 0, 3.55), .16, K, 8); B.stab(P(0, 0, 3.5), P(0, 0, 3.85), .19, K, 9); B.stab(P(0, 0, 3.85), P(-.02, 0, 4.35), .22, K, 10); B.stab(P(0, 0, 4.35), P(0, 0, 5.05), .06, K, 7); [(B.stab(P(.05, b, 2.2), P(.5, b * 1.25, 1.5), .16, K, 8), B.stab(P(.5, b * 1.25, 1.5), P(.2, b * 1.2, .8), .12, K, 8)) for b in (-.42, .42)]; B.stab(P(0, .36, 3.2), P(.5, .3, 2.5), .11, K, 7); B.stab(P(0, -.36, 3.2), P(.35, -.55, 2.5), .11, K, 7); [B.f([P(-.2, -.45, 3.3), P(-.2, .45, 3.3), P(-1.1, .55, 1.95), P(-1.1, -.55, 1.95)][::s], K) for s in (1, -1)]
-    # Lichtschacht zur Passage (Niki-de-Saint-Phalle-Promenade)
-    q = [(-5.4, 56.), (3.2, 56.), (3.2, 40.), (-5.4, 40.)]
-    for i in range(4): a, b = q[i], q[(i + 1) % 4]; B.prisma([a, b, tuple(np.array(b) * .96 + np.array([-1.1, 48.]) * .04), tuple(np.array(a) * .96 + np.array([-1.1, 48.]) * .04)], 0, 1.1, 'be')
-    B.f([(*p, .12) for p in q], 'dark'); [B.kasten(-4.9, 41. + k * 1.2, .13, 7.6, .5, .1 + 0 * k, 'lant' if k % 4 == 0 else 'court') for k in range(12)]
+    # ---- Ernst-August-Denkmal: Granitsockel mit Karnies, Reiter als eigene Plastik (blender/reiter.py) ----
+    x, y = -1.2, 30.4; G = 'gr2'; hx, hy = 1.62, 2.55
+    def block(prof):       # Rechteckprofil: [(z, Überstand)…]
+        for (z0, e0), (z1, e1) in zip(prof, prof[1:]):
+            A, C = [[(x - hx - e, y + hy + e, z), (x + hx + e, y + hy + e, z), (x + hx + e, y - hy - e, z), (x - hx - e, y - hy - e, z)] for z, e in ((z0, e0), (z1, e1))]
+            for i in range(4): B.f([A[i], A[(i + 1) % 4], C[(i + 1) % 4], C[i]], G)
+        z, e = prof[-1]; B.f([(x - hx - e, y + hy + e, z), (x + hx + e, y + hy + e, z), (x + hx + e, y - hy - e, z), (x - hx - e, y - hy - e, z)], G)
+    block([(0, .95), (.12, .82), (.3, .66), (.5, .6), (.95, .6), (.96, .42), (1.7, .42), (1.72, .5), (1.82, .5), (1.95, .22), (2.02, .2), (2.1, 0.), (3.55, 0.), (3.62, .1), (3.72, .14), (3.86, .34), (3.98, .4), (4.1, .4), (4.12, .22), (4.2, .2)]); B.prisma([(x - 1.35, y - 2.35), (x + 1.35, y - 2.35), (x + 1.35, y + 2.35), (x - 1.35, y + 2.35)], 4.2, 4.42, 'brd')
+    [B.schrift((x + sx * hx, y, z), (sx, 0), h, t, 'dh', 0., 'serif', .025) for sx in (1, -1) for z, h, t in ((3.2, .16, 'DEM'), (2.84, .27, 'LANDESVATER'), (2.6, .16, 'SEIN'), (2.24, .27, 'TREUES VOLK'))]; B.schrift((x, y + hy, 2.75), (0, 1), .2, 'ERNST AUGUST', 'dh', 0., 'serif', .025)
+    r = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reiter.npz')); V = r['v']; B.net.grid([tuple(B.T((x + p[1], y + p[0] + .3, 4.42 + p[2]))) for p in V], [tuple(int(i) for i in t) for t in r['f']], 'brd', [(float(p[0]), float(p[2])) for p in V], 0, True)
     # ---- Bahnsteigdächer: nur auf der Karte (dort liegen die Gleise auf Straßenhöhe) ----
     if not B.karte: return
     for y0, y1 in ((-34., -23.), (-56., -43.), (-83.4, -67.), (-109., -95.)):

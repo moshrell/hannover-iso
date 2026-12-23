@@ -46,8 +46,9 @@ def bau(B):
     q = [(-26.4, y1 + 4.4), (-19.4, y1 + 4.4), (-19.4, y1), (-26.4, y1)]
     for i in (0, 1, 3): a, b = q[i], q[(i + 1) % 4]; L = math.dist(a, b); B.loch(a, b, 0, [(0, 0), (L, 0), (L, 6.4), (0, 6.4)], [oeff(L / 2, 0, L - 1.7, 5., 'g')], .7, D); u = (np.array(b) - a) / L; m = np.array([-u[1], u[0]]); [B.leiste([(*(np.array(a) + u * (L / 2 + x) + m * .02), z) for x, z in _spitz(L - 1.7 + 2 * k, 5. + k)], .2, .1, H, (*m, 0)) for k in (.15, .45)]
     B.f([(*p, 5.6) for p in q][::-1], 'pl'); B.f([(*p, 6.4) for p in q], 'pave'); B.zug(q[3:] + q[:3], 6.4, 7.7, H, lambda i, L: [q_ for k in range(int(L / .8)) for q_ in auf(L / int(L / .8) * (k + .5), 6.6, .5, .85, D, 'g')], False); B.leiste([(*p, 7.7) for p in q[3:] + q[:3]], .5, .2, 'st')
+    B.wand((x1 - .1, y1 - 1.6), (-13.1, y1 - 1.6), 0, 11.2, D, [ges(.9), ges(7.), ges(7.85), ges(11.), *fen(1.85, 8.2, 1.6, 2.2, 's', 2, 3, H), *tuer(1.85, .2, 2., 3.6, 's', 'holz')]); B.f([(x1 - .1, y1 - 1.6, 11.2), (-13.1, y1 - 1.6, 11.2), (-13.1, 4.4, 11.2), (x1 - .1, 4.4, 11.2)], 'rf')      # Gelenk zum Südflügel
     # Glasvorbau am Markteingang
-    B.kasten(-34., -5.6, 3.9, 3.8, 8.6, .16, 'glh'); [B.kasten(x, y, 0, .18, .18, 3.9, 'zugd') for x in (-33.9, -31.) for y in (-5.5, -1.4, 2.8)]; B.kasten(-32.6, -4.6, 0, 2.4, 2.2, 1.4, 'be'); B.kasten(-32.6, .4, 0, 2.4, 2., 1.4, 'be')
+    B.kasten(-34., -5.6, 3.9, 3.8, 8.6, .16, 'glh'); [B.kasten(x, y, 0, .18, .18, 3.9, 'zugd') for x in (-33.9, -31.) for y in (-5.5, -1.4, 2.8)]
     # ---- Nordflügel ----
     yn, yi = -19., -7.2; ym = (yn + yi) / 2; z2 = 20.6; B.wand((10.2, yn), (x1, yn), 0, zt, D, [lang(9, (6,))]); B.wand((x1, yi), (6., yi), 0, zt, D, [lang(8, (), False)]); s2 = (z2 - zt) / (ym - yn)
     B.f([(13., yn - .45, zt - .45 * s2), (xm + 3.4, yn - .45, zt - .45 * s2), (xm + 1., ym, z2), (15., ym, z2)][::1], S); B.f([(xm + 3.4, yi + .4, zt - .4 * s2), (13., yi + .4, zt - .4 * s2), (15., ym, z2), (xm + 1., ym, z2)], S); B.leiste([(xm + 1, ym, z2), (15., ym, z2)], .4, .16, S)
