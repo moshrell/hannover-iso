@@ -22,7 +22,7 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = kachel(l, x + '_' + y); if (!t) continue; const a = Math.min(1, (now - t.t0) / 260); if (a < 1) weiter = true; const X = Math.floor((v.x + x * u) * R), Y = Math.floor((v.y + y * u) * R); cx.globalAlpha = a; cx.drawImage(t.b, X, Y, Math.ceil((v.x + (x + 1) * u) * R) - X, Math.ceil((v.y + (y + 1) * u) * R) - Y); }
     }
     cx.globalAlpha = 1; zeiger();
-    if (bm.size > 64) [...bm].filter(([, t]) => t.b && t.u < nr - 40).sort((a, b) => a[1].u - b[1].u).slice(0, bm.size - 52).forEach(([k, t]) => { t.b.close(); bm.delete(k); });
+    if (bm.size > 48) [...bm].filter(([, t]) => t.b && t.u < nr - 40).sort((a, b) => a[1].u - b[1].u).slice(0, bm.size - 38).forEach(([k, t]) => { t.b.close(); bm.delete(k); });
     const da = []; pins.forEach(p => { const x = v.x + p.x * v.z, y = v.y + p.y * v.z - 14, ok = x > -10 && x < W + 10 && y > -10 && y < H + 10 && !da.some(q => Math.hypot(q[0] - x, q[1] - y) < 40); if (ok) da.push([x, y]); p.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; p.e.classList.toggle('aus', !ok); });
     if (weiter) male();
   }

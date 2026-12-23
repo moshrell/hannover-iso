@@ -64,4 +64,6 @@ if __name__ == '__main__':
             b = LB[x]; w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; px = 1080      # Abendlicht wird in pyramide.py aus den fertigen Kacheln geschnitten (gleicher Ausschnitt)
             N_ = stueck((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), px / w, 12, None, abend_=0)[0]; sichern(N_, f'{ROH}/karten/{x}-nacht.webp', 88)
         r = len(L) - n
+        if r <= 0 and not os.path.exists(f'{ROH}/karten/flughafen-abend.webp'):      # Zone kleiner als der Kartenausschnitt: Abendbild direkt rendern
+            b = LB['flughafen']; w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; sichern(stueck((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), 1080 / w, 12, None)[0], f'{ROH}/karten/flughafen-abend.webp', 88)
     sys.exit(0 if r <= 0 else 3)

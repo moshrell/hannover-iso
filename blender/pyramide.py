@@ -3,8 +3,27 @@ import sys, os, json, glob, shutil; sys.path.insert(0, os.path.dirname(os.path.a
 import karte as k, numpy as np, cv2
 WEB = os.path.join(k.ROOT, 'blender/web'); R = k.ROH; S = k.S; have = {}
 # Tonwert: insgesamt etwas heller fürs Telefon, in der Übersicht zusätzlich (dort mitteln sich die Fenster weg)
-KURVE = {l: np.array([min(255, 255 * (g * i / 255) ** p) for i in range(256)], np.uint8) for l, g, p in ((0, 1.30, .78), (1, 1.25, .80), (2, 1.18, .82), (3, 1.08, .85), (4, 1.02, .87), (5, 1.02, .87))}
-def ton(im, l): return np.dstack([cv2.LUT(im[..., :3], KURVE[l]), im[..., 3:]]) if im.shape[2] == 4 else cv2.LUT(im, KURVE[l])
+_K = np.array([min(255, 255 * (1.02 * i / 255) ** .87) for i in range(256)], np.uint8)
+WARM = {0: 2.6, 1: 1.5, 2: .7, 3: .25}; TIEF = {0: .72, 1: .92}      # Fernsicht: warmes Licht verstärken, Grund etwas dunkler
+def ton(im, l):
+    q = cv2.LUT(im[..., :3], _K)
+    if l in TIEF: q = cv2.convertScaleAbs(q, alpha=TIEF[l])
+    if l in WARM:
+        w = cv2.max(cv2.subtract(cv2.add(im[..., 2], 14), im[..., 0]), 0); w = cv2.addWeighted(w, .75, cv2.GaussianBlur(w, (0, 0), 2.2), .7, 0)
+        w = cv2.multiply(w, cv2.subtract(np.full_like(w, 235), im[..., 1]), scale=1 / 200); q = cv2.add(q, cv2.merge([cv2.convertScaleAbs(w, alpha=WARM[l] * a) for a in (.30, .66, 1.)]))
+    return np.dstack([q, im[..., 3:]]) if im.shape[2] == 4 else q
+GRUND = np.array((32, 20, 11), np.float32); _mk = None
+def saum(im, l, x, y):         # Stadtrand läuft weich in den Seitengrund aus (Maske = Häuserdichte, 1 Pixel = 20 Einheiten)
+    global _mk
+    if _mk is None:
+        import bau; P = np.array([np.array(b[0]).reshape(-1, 2).mean(0) for b in bau.mitte()['b']]); u, v = (P[:, 0] - P[:, 1]) * k.C30 - k.BX, (P[:, 0] + P[:, 1]) / 2 - k.BY; q = k.T / S[1] / 20; nx, ny = [int((max(t[i] for t in have[1]) + 2) * q) for i in (0, 1)]
+        m = np.histogram2d(v / 20, u / 20, bins=(ny, nx), range=((0, ny), (0, nx)))[0].astype(np.float32); m = cv2.GaussianBlur(np.minimum(m, 1), (0, 0), 17); m = np.clip(m / .045, 0, 1)
+        for z in k.zonen(): cv2.fillPoly(m, [np.int32(np.array(z.exterior.coords) / 20)], 1.)
+        r = 26; m = cv2.GaussianBlur(m, (0, 0), 12); e = np.ones_like(m); hat = np.zeros_like(m)
+        for a, b in have[1]: hat[int(b * q):int((b + 1) * q) + 1, int(a * q):int((a + 1) * q) + 1] = 1
+        d = cv2.distanceTransform(np.pad(hat, 1).astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1]; m *= np.clip((d - 2) / r, 0, 1); _mk = m * m * (3 - 2 * m)
+    f = 1 / (S[l] * 2 * 20); M = np.float32([[f, 0, x * 1024 * f - .5], [0, f, y * 1024 * f - .5]]); a = cv2.warpAffine(_mk, M, (1024, 1024), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)[..., None]
+    n = np.random.default_rng(1).random((1024, 1024, 1), np.float32); return np.clip(im[..., :3] * a + GRUND * (1 - a) + n, 0, 255).astype(np.uint8)
 def liste(l): return {tuple(map(int, os.path.basename(f)[:-5].split('_'))) for f in glob.glob(f'{R}/{l}/*_*.webp') if 'tmp' not in f}
 def put(im, f, q): os.makedirs(os.path.dirname(f), exist_ok=True); cv2.imwrite(f, im, [cv2.IMWRITE_WEBP_QUALITY, q])
 def lies(l, x, y): return cv2.cvtColor(cv2.imread(f'{R}/{l}/{x}_{y}.webp'), cv2.COLOR_BGR2BGRA)
@@ -20,7 +39,7 @@ def halb(src, dst, hol):       # vier Kacheln → eine; fehlende Viertel bleiben
         for i in (0, 1):
             for j in (0, 1):
                 if (2 * x + i, 2 * y + j) in src: q[j * 1024:(j + 1) * 1024, i * 1024:(i + 1) * 1024] = hol(2 * x + i, 2 * y + j)
-        im = cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA); out[(x, y)] = im; im = ton(im, dst); put(im if im[..., 3].min() < 255 else im[..., :3], f'{WEB}/tiles/{dst}/{x}_{y}.webp', 84)
+        im = cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA); out[(x, y)] = im; im = ton(im, dst); im = saum(im, 0, x, y) if dst == 0 else im; put(im if im.shape[2] == 4 and im[..., 3].min() < 255 else im[..., :3], f'{WEB}/tiles/{dst}/{x}_{y}.webp', 84)
     return out
 a = halb(have[4], 3, lambda x, y: lies(4, x, y)); have[3] = set(a); b = halb(have[3], 2, lambda x, y: a[(x, y)]); have[2] = set(b); 
 eins = {}                      # Stufe 1: ferne Stadt, darüber der fein gerenderte Kern (verkleinert), damit beim Zoomen nichts umspringt
@@ -28,7 +47,7 @@ fein = halb(have[2], 1, lambda x, y: b[(x, y)]) if have[2] else {}
 for p in have[1]:
     im = lies(1, *p)
     if p in fein: o = fein[p]; m = o[..., 3] == 255; im[m] = o[m]
-    eins[p] = im; put(ton(im, 1)[..., :3], f'{WEB}/tiles/1/{p[0]}_{p[1]}.webp', 84)
+    eins[p] = im; put(saum(ton(im, 1), 1, *p), f'{WEB}/tiles/1/{p[0]}_{p[1]}.webp', 84)
 c = halb(have[1], 0, lambda x, y: eins[(x, y)]) if have[1] else {}; have[0] = set(c)
 def schnitt(b, px):            # Ausschnitt [x0,y0,x1,y1] im Weltbild aus der feinsten vorhandenen Stufe
     w = b[2] - b[0]; im = None
@@ -45,6 +64,7 @@ def schnitt(b, px):            # Ausschnitt [x0,y0,x1,y1] im Weltbild aus der fe
 karten = []
 for n, b in k.LB.items():
     w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; im = schnitt((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), 1080)
+    if os.path.exists(f'{R}/karten/{n}-abend.webp'): im = cv2.cvtColor(cv2.imread(f'{R}/karten/{n}-abend.webp'), cv2.COLOR_BGR2BGRA)
     if im[..., 3].min() < 255: print('noch nicht vollständig', n); continue
     im = ton(im, 5); put(im[..., :3], f'{WEB}/karten/{n}-abend.webp', 84); put(cv2.resize(im[..., :3], (260, 260), interpolation=cv2.INTER_AREA), f'{WEB}/klein/{n}.webp', 80); nn = f'{R}/karten/{n}-nacht.webp'
     if os.path.exists(nn): put(ton(cv2.imread(nn), 5), f'{WEB}/karten/{n}-nacht.webp', 82)
