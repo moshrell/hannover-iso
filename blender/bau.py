@@ -137,8 +137,8 @@ def material(n):
 
 # ---------------------------------------------------------------- Klassen der Zeichnung → Material
 SKIP = {'wsh', 'wsl', 'ishade', 'plsh', 'flood', 'lamp-w', 'lamp-g', 'lamp-r', 'lgt', 'refl', 'rip', 'tree', 'trunk', 'bush', 'bush-d', 'rlh', 'rl', 'star', 'rh', 'lant-h', 'jet'}
-LINE = {'dt', 'gz', 'ink', 'kz', 'kr', 'mul', 'pave-d', 'stl', 'pvl', 'plp', 'ramp', 'pole', 'rail'}
-ALIAS = {'cu-d': 'cu', 'clockface': 'clock', 'lamp': 'lampe', 'ltd': 'ltr', 'tmd': 'dark', 'lv': 'dark', 'plw': 'dark', 'gt': 'gt', 'gw': 'pl', 'gr': 'tl', 'road': 'boden', 'area': 'pave', 'park': 'gras', 'water': 'wasser', 'gwin': 'wn'}
+LINE = {'cu-d', 'sl-d', 'tl-d', 'dt', 'gz', 'ink', 'kz', 'kr', 'mul', 'pave-d', 'stl', 'pvl', 'plp', 'ramp', 'pole', 'rail'}
+ALIAS = {'clockface': 'clock', 'lamp': 'lampe', 'ltd': 'ltr', 'tmd': 'dark', 'lv': 'dark', 'plw': 'dark', 'gt': 'gt', 'gw': 'pl', 'gr': 'tl', 'road': 'boden', 'area': 'pave', 'park': 'gras', 'water': 'wasser', 'gwin': 'wn'}
 LIT = {'hi': 1.9, 'dim': .5, 'off': 0.}
 ZEIGER = False   # Zeiger zeichnet karte.js live
 LW = 1.          # Linienstärke-Faktor je Gebäude (kleine Bauten feiner)
@@ -303,7 +303,19 @@ def poly3(net, it, k0):     # freie 3D-Flächen und -Linien
     k, rest = klass(it['c'])
     if k in SKIP or not k or (k == 'spot' and len(it['s'][0]['p']) > 12): return
     off = CAM * (.0015 * (k0 % 40) + (1.3 * min(1, LW * 1.5) if it['t'] == 'bill' and k in ('clockface', 'hand') else 0))
-    for g in it['s']:
+    S = it['s']
+    if k not in LINE and len(S) == 2 and len(S[0]['p']) == len(S[1]['p']) > 20:      # Dachring aus zwei gleich langen Zügen (der zweite läuft rückwärts): Streifen statt zwei Deckeln
+        A, B, m = np.array(S[0]['p'], float), np.array(S[1]['p'][::-1], float), ALIAS.get(k, k); c = len(A)
+        for a in range(c): b = (a + 1) % c; net.face([A[a], A[b], B[b], B[a]], m, [(a, 0), (a + 1, 0), (a + 1, 6), (a, 6)])
+        return
+    if k not in LINE and k not in ('wn', 'gwin') and len(S) > 1:                    # Fläche mit Löchern (Innenhöfe)
+        z = S[0]['p'][0][2]
+        if all(abs(p[2] - z) < .05 for g in S for p in g['p']):
+            G = comp([{'p': [p[:2] for p in g['p']]} for g in S])
+            for V, T, _ in tri(G):
+                for t in T: net.face([(V[a][0], V[a][1], z) for a in t], ALIAS.get(k, k), [tuple(V[a]) for a in t])
+            return
+    for g in S:
         P = np.array(g['p'], float)
         if k in LINE:
             if k in ('pave-d', 'stl', 'pvl', 'plp', 'mul'): continue
@@ -356,7 +368,7 @@ def wahrzeichen(name, coll):
     global LW
     d = json.load(open(os.path.join(ROOT, 'blender/out', name + '.json'))); LW = max(.08, min(1., max(d['w'], d['d']) / 45))
     if name == 'heinzvonheidenarena':
-        d['items'] = [i for i in d['items'] if i.get('c') != 'glb tp']
+        pass
     if name == 'heinzvonheidenarena':          # Rasen: in der Zeichnung mit Glas-/Kupferklassen gelöst
         for it in d['items']:
             if it['t'] == 'poly' and it['c'] in ('gl tp', 'cu tp') and max(p[2] for p in it['s'][0]['p']) < 6: it['c'] = 'rasen' if it['c'][0] == 'g' else 'rasen2'
@@ -502,6 +514,9 @@ def lampe(coll, typ, pos, ziel=None, watt=100, farbe=(1, .72, .42), groesse=1., 
     coll.objects.link(o); o['abend'] = abend_; o['watt'] = watt; return o
 def anstrahlen(coll, d, kraft=1.):
     if d['name'] == 'nikolaikapelle': lampe(coll, 'POINT', (d['cx'] + 3, d['cy'] - .6, 1.6), None, 260, groesse=.4)
+    if d['name'] == 'heinzvonheidenarena':      # Flutlicht unter dem Dachrand
+        q = [np.array(p) for it in d['items'] if it['t'] == 'poly' and it['c'] == 'gl tp' or it.get('c') == 'rasen' for p in it['s'][0]['p']]; c = np.mean(q, 0)
+        for a in range(8): w = a * math.pi / 4; lampe(coll, 'SPOT', (c[0] + 46 * math.cos(w), c[1] + 46 * math.sin(w), 21), (c[0] + 8 * math.cos(w), c[1] + 8 * math.sin(w), 0), 9000, (1, .95, .86), kegel=110, groesse=1.)
     if d['name'] == 'flughafen':
         for e, n in ((-130, 90), (20, 110), (170, 105), (-230, 20), (240, 60)): lampe(coll, 'AREA', (d['cx'] + e, d['cy'] + n + 40, 42), (d['cx'] + e, d['cy'] + n - 20, 0), 26000, (1, .86, .66), 6.)
     #       # Bodenstrahler rund ums Gebäude, dazu Strahler auf die Türme
