@@ -71,33 +71,53 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <style>
 dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog::backdrop{background:rgba(5,10,17,.8)}
-.k{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.bild{position:relative;overflow:hidden;background:#0b1420}
-.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
+.k{position:relative;height:100%;overflow:hidden}
+.bild{position:absolute;inset:0;overflow:hidden;background:#0b1420}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .9s}
 .bild canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s;cursor:grab;outline:0;touch-action:none}
-.bild canvas.da{opacity:1}.bild canvas:active{cursor:grabbing}.bild img{object-fit:contain!important;opacity:0}
-.hinw{position:absolute;left:50%;top:18px;transform:translateX(-50%);margin:0;font-size:14px;color:var(--mut);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.bild canvas.da{opacity:1}.bild canvas:active{cursor:grabbing}
+.k h2{margin:0;font-weight:650;line-height:1.15;text-wrap:balance}
+.name{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top)) 72px 30px 18px;background:linear-gradient(#0b1420cc,#0b142000);pointer-events:none}
+.name h2{font-size:21px;text-shadow:0 1px 10px #0b1420}
+.hinw{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:99px;background:rgba(11,20,32,.72);bottom:calc(80px + env(safe-area-inset-bottom));margin:0;font-size:14px;color:#c9d0d8;pointer-events:none;transition:opacity .6s}
 .lad{position:absolute;left:50%;top:50%;width:140px;height:3px;margin:-2px 0 0 -70px;border-radius:9px;background:#1c2c40;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s}.lad.an{opacity:1}.lad i{display:block;width:40%;height:100%;border-radius:9px;background:var(--li);animation:lad 1.1s infinite ease-in-out}@keyframes lad{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-.zoom3{position:absolute;right:12px;bottom:72px;display:grid;gap:8px}
-.bild .wahl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
-.zu{position:absolute;right:12px;top:12px}
-.txt{padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--pl)}
-.txt h2{font-size:26px;line-height:1.12;margin:0 0 6px;font-weight:650;text-wrap:balance}
-.txt p{margin:0;color:var(--mut);font-size:15px}
-.nav{display:flex;gap:10px;margin-top:16px}
-.nav button{height:46px;border-radius:99px;background:#1c2c40;padding:0 18px;display:flex;align-items:center;gap:8px;font-size:15px}
-.nav .haupt{flex:1;justify-content:center;background:var(--li);color:#1a1206;font-weight:600}
-@media(min-width:800px){
- dialog{margin:auto;width:min(1180px,94vw);height:min(760px,90vh);border-radius:22px}
- .k{grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}.txt{display:flex;flex-direction:column;justify-content:center;padding:32px 30px}
- .txt h2{font-size:32px}.nav{flex-wrap:wrap;margin-top:26px}.nav .haupt{flex:1 0 100%}
+.zu{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top))}
+.zoom3{position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#zp3,#zm3{display:none}
+#zh3{transition:opacity .25s,visibility .25s}#zh3.aus{opacity:0;visibility:hidden}
+.leiste{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.leiste>*{pointer-events:auto}
+.paar{display:flex;height:48px;padding:4px;border-radius:99px;background:rgba(17,29,44,.86)}
+.paar button{width:44px;height:40px;border-radius:99px;display:grid;place-items:center;color:var(--mut);transition:background .2s,color .2s}
+#licht button[aria-pressed=true]{background:var(--li);color:#1a1206}
+#vor,#nach{color:var(--ink)}
+#info{height:48px;padding:0 18px;border-radius:99px;background:rgba(17,29,44,.86);font-size:15px;white-space:nowrap;transition:background .2s,color .2s}
+#info[aria-expanded=true]{background:var(--ink);color:#1a1206}
+.txt{position:absolute;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-height:min(52%,420px);overflow:auto;padding:16px 18px 18px;border-radius:18px;background:rgba(17,29,44,.95);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .22s,transform .22s,visibility .22s}
+.txt.auf{opacity:1;visibility:visible;transform:none}
+.txt h2{display:none;font-size:32px}
+.txt p{margin:0;color:#c9d0d8;font-size:15px}
+#zeig{display:flex;align-items:center;gap:8px;height:44px;margin-top:12px;padding:0 18px 0 14px;border-radius:99px;background:#23364e;font-size:15px}
+@media(max-width:350px){.paar button{width:38px}#info{padding:0 13px}}
+@media(min-width:900px) and (min-height:520px){
+ dialog{margin:auto;width:min(1440px,96vw);height:min(900px,92vh);border-radius:22px}
+ .k{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+ .bild{position:relative;inset:auto}.name,#info{display:none}
+ .txt,.txt.auf{position:static;max-height:none;padding:32px 30px;border-radius:0;background:var(--pl);opacity:1;visibility:visible;transform:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+ .txt h2{display:block;margin-bottom:10px}.txt p{font-size:16px}#zeig{margin-top:24px}
+ .leiste{right:auto;left:0;width:calc(100% - 330px);justify-content:center;gap:12px;bottom:20px}
+ .hinw{bottom:84px}.zoom3{bottom:20px;right:20px}#zp3,#zm3{display:grid}.zu{top:16px;right:346px}
 }
 </style>
-<dialog id="dlg" aria-labelledby="dt"><div class="k">
-  <div class="bild"><img id="iA" alt=""><canvas id="d3" tabindex="0" aria-label="3D-модель здания: вращать пальцем, приближать двумя"></canvas><p class="hinw" id="hinw">Крутите пальцем, приближайте двумя</p><div class="lad" id="lad"><i></i></div><div class="zoom3"><button type="button" id="zp3" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zm3" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="zh3" aria-label="Вернуть вид"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button></div><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
-    <button class="zu" id="zu" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="txt"><h2 id="dt"></h2><p id="dj" lang="de"></p>
-    <div class="nav"><button class="haupt" id="zeig" type="button">Показать на карте</button><button id="vor" type="button" aria-label="Предыдущее здание"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="nach" type="button" aria-label="Следующее здание"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<dialog id="dlg" aria-labelledby="dn"><div class="k">
+  <div class="bild"><img id="iA" alt=""><canvas id="d3" tabindex="0" aria-label="3D-модель здания: вращать пальцем, приближать двумя"></canvas><div class="lad" id="lad"><i></i></div>
+    <div class="name"><h2 id="dn"></h2></div><p class="hinw" id="hinw"></p>
+    <div class="zoom3"><button type="button" id="zh3" class="aus" aria-label="Вернуть вид"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button type="button" id="zp3" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zm3" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div>
+  <div class="txt" id="txt"><h2 id="dt"></h2><p id="dj" lang="de"></p><button id="zeig" type="button"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>Показать на карте</button></div>
+  <div class="leiste"><div class="paar"><button id="vor" type="button" aria-label="Предыдущее здание"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="nach" type="button" aria-label="Следующее здание"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <button id="info" type="button" aria-expanded="false" aria-controls="txt">О здании</button>
+    <div class="paar" id="licht" role="group" aria-label="Освещение"><button type="button" data-l="n" aria-pressed="false" aria-label="Ночь" title="Ночь"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button type="button" data-l="a" aria-pressed="true" aria-label="Вечерняя подсветка" title="Вечерняя подсветка"><svg viewBox="0 0 24 24"><path d="M9.5 20.5h5M9 17.5h6c0-2.600 3-3.800 3-7.500a6 6 0 0 0-12 0c0 3.700 3 4.900 3 7.500z"/></svg></button></div></div>
+  <button class="zu" id="zu" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div></dialog>
 <script src="data.js"></script>
 <script src="dreid.js"></script>

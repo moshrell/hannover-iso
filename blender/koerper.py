@@ -2,7 +2,7 @@
 Aufruf: python3 blender/koerper.py <name,name|alle> [Strahlen]   → blender/web/pakete/k_<name>.json ({kopf, b: base64(gzip(Daten))})"""
 import sys, os, json, gzip, base64, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bau import *; import bau
-WEB = os.path.join(ROOT, 'blender/web'); MAXI = 6.        # Bestrahlung wird als Wurzel in 8 Bit abgelegt: Wert = (b/255)²·MAXI
+WEB = os.environ.get('WEB_AUS') or os.path.join(ROOT, 'blender/web'); MAXI = 6.        # Bestrahlung wird als Wurzel in 8 Bit abgelegt: Wert = (b/255)²·MAXI
 # Material → (Schicht im Texturstreifen, Meter je Kachel)
 SCHICHT = {'st': (1, 3.), 'rs': (2, 3.), 'bk': (3, 3.), 'gb': (4, 2.), 'kl': (5, 1.9), 'pl': (6, 3.2), 'kc': (7, 2.7), 'tl': (8, 2.6), 'gr': (8, 2.6), 'sl': (9, 1.5), 'hb': (10, 3.), 'pave': (11, 2.), 'court': (12, 2.), 'rf': (13, 3.), 'gt': (13, 3.), 'ter': (13, 3.), 'boden': (12, 2.4), 'grf': (14, 2.), 'gras': (14, 2.), 'rasen': (14, 2.), 'rasen2': (14, 2.), 'cu': (15, 2.4), 'kb': (15, 2.4), 'blei': (15, 2.4), 'oc': (6, 3.2), 'or': (6, 3.2), 'kup': (15, 2.4), 'fli': (7, 5.4), 'gbh': (4, 2.), 'rz2': (3, 3.), 'plg': (6, 3.2), 'rst': (2, 3.6), 'zi': (8, 2.6), 'patd': (15, 2.4), 'kbr': (15, 2.4), 'pls': (1, 3.), 'bkd': (3, 3.), 'hs': (2, 3.), 'sb': (1, 3.), 'sd': (6, 3.2), 'rz': (6, 3.2), 'ws': (6, 3.2), 'sg': (1, 3.), 'dq': (2, 3.), 'dh': (2, 3.), 'rk': (2, 3.), 'be': (7, 2.7), 'sf': (9, 1.5), 'apron': (7, 5.)}
 def farbe(n):
@@ -117,6 +117,7 @@ def ablegen(x):
     for m in mats: a, b, c_, e = farbe(m); sc = SCHICHT.get(m, (0, 1.)); ks.append([m, [round(x, 4) for x in a], b, c_, e, sc[0], sc[1]])
     kopf = {'n': n, 'i': len(IX) * 3, 'lo': [round(float(x), 3) for x in lo], 'sk': round(sk, 4), 'mats': ks, 'boden': [round(gx - mx, 2), round(-(gy - my), 2), round(gr, 2)], 'h': round(float(H.max()), 2), 'bb': [round(float(V[:, 0].max() - mx), 2), round(float(-(V[:, 1].min() - my)), 2), round(float(H.max()), 2)], 'lob': [round(float(V[:, 0].min() - mx), 2), round(float(-(V[:, 1].max() - my)), 2), 0], 'mitte': [round(float((V[:, 0].min() + V[:, 0].max()) / 2 - mx), 2), round(float(-((V[:, 1].min() + V[:, 1].max()) / 2 - my)), 2), round(float((max(0, H.min()) + H.max()) / 2), 2)], 'r': round(float(np.linalg.norm(V.max(0) - V.min(0)) / 2), 2), 'phi': d['phi'], 'uhr': uhr, 'kirche': d.get('kirche', 0), **({'satt': d['satt']} if d.get('satt') else {}), **({'blick': d['blick']} if d.get('blick') is not None else {}), 'maxi': MAXI}
     z = gzip.compress(b''.join(buf), 9); os.makedirs(WEB + '/pakete', exist_ok=True); json.dump({'kopf': kopf, 'b': base64.b64encode(z).decode()}, open(f'{WEB}/pakete/k_{name}.json', 'w'), separators=(',', ':'))
+    import sperre; sperre.schreibe(name)
     print('KÖRPER', name, 'Punkte', n, 'Dreiecke', len(IX), 'MB %.2f' % (len(z) * 4 / 3 / 1e6), '%.0f s' % (time.time() - t0), 'Licht max', round(float(L1.max()), 2), 'mittel', L1.mean(0).round(3), L0.mean(0).round(3), flush=True)
 if __name__ == '__main__':
     L = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'blender/out'))) if sys.argv[1] == 'alle' else sys.argv[1].split(',')

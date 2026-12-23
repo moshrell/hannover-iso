@@ -2,7 +2,7 @@
 Aufruf: python3 blender/dicht.py <name,name|alle> [Raster m, 0.12]   → Liste der Stellen (Ort im Modell-System von modelle/*.py, Blickrichtung, Größe)"""
 import sys, os, json, gzip, base64, math, glob; import numpy as np
 from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
-WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web/pakete')
+WEB = os.path.join(os.environ.get('WEB_AUS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web'), 'pakete')
 def lade(n):
     d = json.load(open(f'{WEB}/k_{n}.json')); k = d['kopf']; b = gzip.decompress(base64.b64decode(d['b'])); N, I = k['n'], k['i']; P = np.frombuffer(b, np.uint16, N * 3).reshape(-1, 3) / 65535. * k['sk'] + k['lo']; o = N * 6 + N * 3 + N * 4 + N * 3 + N * 3
     M = np.frombuffer(b, np.uint8, N * 3, o).reshape(-1, 3)[:, 0]; J = np.frombuffer(b, np.uint32, I, o + N * 3).reshape(-1, 3); return k, P.astype(np.float32), J, M
