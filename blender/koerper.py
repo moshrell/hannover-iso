@@ -1,0 +1,100 @@
+"""3D-Körper für die Karten: ein Gebäude allein, von allen Seiten, Licht in Cycles vorab berechnet (Bestrahlung je Eckpunkt, Abend und Nacht), gelesen von dreid.js.
+Aufruf: python3 blender/koerper.py <name,name|alle> [Strahlen]   → blender/web/pakete/k_<name>.json ({kopf, b: base64(gzip(Daten))})"""
+import sys, os, json, gzip, base64, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bau import *; import bau
+WEB = os.path.join(ROOT, 'blender/web'); MAXI = 6.        # Bestrahlung wird als Wurzel in 8 Bit abgelegt: Wert = (b/255)²·MAXI
+# Material → (Schicht im Texturstreifen, Meter je Kachel)
+SCHICHT = {'st': (1, 3.), 'rs': (2, 3.), 'bk': (3, 3.), 'gb': (4, 2.), 'kl': (5, 1.9), 'pl': (6, 3.2), 'kc': (7, 2.7), 'tl': (8, 2.6), 'gr': (8, 2.6), 'sl': (9, 3.), 'hb': (10, 3.), 'pave': (11, 2.), 'court': (12, 2.), 'rf': (13, 3.), 'gt': (13, 3.), 'ter': (13, 3.), 'boden': (12, 2.4), 'grf': (14, 2.), 'gras': (14, 2.), 'rasen': (14, 2.), 'rasen2': (14, 2.), 'cu': (15, 2.4), 'kb': (15, 2.4), 'blei': (15, 2.4), 'oc': (6, 3.2), 'sg': (1, 3.), 'dq': (2, 3.), 'dh': (2, 3.), 'rk': (2, 3.), 'be': (7, 2.7), 'sf': (9, 3.), 'apron': (7, 5.)}
+def farbe(n):
+    if n in SOLID: c, ro = SOLID[n][:2]; return c, ro, (.3 if n in ('kb', 'blei') else .75) if n in ('iron', 'gold', 'tm', 'schiene', 'brz', 'kb', 'blei') else 0., 0.
+    if n.startswith('hex:'): return tuple((int(n[4 + i * 2:6 + i * 2], 16) / 255) ** 2.2 for i in range(3)), .6, 0., 0.
+    if n in EMIT: c, k = EMIT[n]; return c, .6, 0., k
+    return {'wn': (.020, .024, .030), 'glb': (.030, .044, .058), 'gl': (.03, .085, .065), 'pv': (.012, .028, .085), 'wasser': (.006, .016, .024)}.get(n, (.2, .2, .2)), .1, 0., 0.
+def boden(net, d, V):       # runde Platte: Pflaster unter dem Gebäude, läuft im Betrachter weich aus
+    H = sg.MultiPoint(V[V[:, 2] < 6][:, :2] if (V[:, 2] < 6).sum() > 3 else V[:, :2]).convex_hull; c = H.centroid; R = max(math.dist((c.x, c.y), p) for p in H.exterior.coords) if hasattr(H, 'exterior') else 5; R = R * 1.22 + 3; n = max(6, int(R / 3.)); k = 48
+    P = lambda i, a: (c.x + R * (i / n) ** .9 * math.cos(a / k * 2 * math.pi), c.y + R * (i / n) ** .9 * math.sin(a / k * 2 * math.pi), -.03)
+    for i in range(n):
+        for a in range(k): net.face([P(i, a), P(i, a + 1), P(i + 1, a + 1), P(i + 1, a)] if i else [P(0, 0), P(1, a + 1), P(1, a)], 'boden')
+    return c.x, c.y, R
+def koerper(name, spp=96):
+    t0 = time.time(); s = szene(); bau.FEIN = 2.6; c = s.collection; d, net = wahrzeichen(name, c); V = np.array(net.v); mx, my = d['cx'], d['cy']
+    g = Netz('platte'); gx, gy, gr = boden(g, d, V); g.build(c); anstrahlen(c, d, .45)
+    hh = float(V[:, 2].max()); rr = gr * 1.25; k_ = 7      # gleichmäßiges Grundlicht: große weiche Leuchten im Kreis
+    for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), 3.1 * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
+    # ---- Eckpunkte: Lage, Normale, Muster-Koordinaten, Material ----
+    P, Nn, UV, M, Lt, Z, IX, W, CE = [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
+    for N_ in (net, g):
+        A = np.array(N_.v, float); nam = {i: n for n, i in N_.mats.items()}; gl = {}
+        FN = []
+        for f, sm in zip(N_.f, N_.sm):
+            q = A[list(f)]; n = np.cross(q[1] - q[0], q[2] - q[0]) if len(q) == 3 else np.sum([np.cross(q[i] - q[0], q[i + 1] - q[0]) for i in range(1, len(q) - 1)], 0); l = np.linalg.norm(n); n = n / l if l > 1e-10 else None
+            FN.append(n)
+            if sm and n is not None:
+                for v in f: gl.setdefault(v, np.zeros(3)); gl[v] += n * l
+        cc = np.array([mx, my, V[:, 2].mean()])
+        off = 0
+        for fi, (f, mi, li, sm, zz) in enumerate(zip(N_.f, N_.m, N_.lit, N_.sm, N_.z)):
+            f = list(f); uv0 = N_.uv[off:off + len(f)]; off += len(f); n = FN[fi]
+            if n is None: continue
+            nm = nam[mi]
+            if nm not in ('wn', 'gwin'): li = zz = 0.
+            if nm not in mats: mats.append(nm)
+            m = mats.index(nm); q = A[f]; mid = q.mean(0); h = np.array([n[1], -n[0], 0]); lh = np.linalg.norm(h); T = h / lh if lh > .05 else ax; Bi = np.cross(n, T); Bi = -Bi if Bi[2] < -1e-6 else Bi
+            idx = []
+            for j, v in enumerate(f):
+                nn = n if not sm else gl[v] / (np.linalg.norm(gl[v]) or 1)
+                if nm in ('wn', 'gwin'): uv = uv0[j]
+                elif sm: uv = uv0[j]
+                else: uv = (A[v] @ T - cc @ T, A[v] @ Bi - (cc @ Bi if lh <= .05 else 0))
+                k = (round(A[v][0], 3), round(A[v][1], 3), round(A[v][2], 3), round(nn[0], 2), round(nn[1], 2), round(nn[2], 2), m, round(uv[0], 2), round(uv[1], 2), round(li, 2), round(zz, 3))
+                i = key.get(k)
+                if i is None:
+                    i = key[k] = len(P); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.22, le * .35) if le > 1e-6 else 0)); CE.append(n)
+                idx.append(i)
+            for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1]))
+    P, Nn, UV, M, Lt, Z, IX, W, CE = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE)); n = len(P)
+    if spp == 0: L1 = np.clip(.42 + .20 * (Nn @ [.5, .62, .3]), .05, 1)[:, None] * [1, .9, .75] * .8; L0 = L1 * .1 * [.6, .8, 1.5]; return ablegen(locals())
+    # ---- Fühler: je Eckpunkt ein winziges Dreieck knapp über der Fläche; darauf wird gebacken. Zwei Seiten: Flächen dürfen verkehrt herum liegen ----
+    def fuehler(CE):
+        T1 = np.cross(CE, np.where(np.abs(CE[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]])); T1 /= np.linalg.norm(T1, axis=1, keepdims=True); T2 = np.cross(CE, T1)
+        O = W + CE * .012; e = .004; Q = np.stack([O - T1 * e - T2 * e, O + T1 * e - T2 * e, O + T2 * e], 1)
+        Q = Q.reshape(-1, 3).astype(np.float32); Q[:, 1] *= -1; Q = Q.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3).copy()     # Spiegelung y dreht den Umlauf
+        me = bpy.data.meshes.new('f'); me.vertices.add(3 * n); me.vertices.foreach_set('co', Q.ravel()); me.loops.add(3 * n); me.loops.foreach_set('vertex_index', np.arange(3 * n, dtype=np.int32)); me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(n, dtype=np.int32) * 3); me.polygons.foreach_set('loop_total', np.full(n, 3, np.int32)); me.update(calc_edges=True)
+        ca = me.color_attributes.new('licht', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = ca; m_, nt, b = nodes('fuehl'); b.inputs['Base Color'].default_value = (.5, .5, .5, 1); b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m_); o = bpy.data.objects.new('f', me); c.objects.link(o); return o
+    s.cycles.samples = spp; s.cycles.use_denoising = False; s.cycles.diffuse_bounces = 3; s.cycles.max_bounces = 3; s.cycles.use_adaptive_sampling = False; s.cycles.sample_clamp_direct = 0; s.cycles.sample_clamp_indirect = 4
+    s.render.bake.target = 'VERTEX_COLORS'; s.render.bake.use_pass_color = False; s.render.bake.use_clear = True
+    def backen(o, N_):
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS', use_clear=True); a = np.zeros(3 * n * 4, np.float32); o.data.color_attributes['licht'].data.foreach_get('color', a); return a.reshape(-1, 3, 4)[..., :3].mean(1)
+    # Außenseite: beide Seiten kurz bei Nacht (Himmelslicht) messen, die hellere gilt
+    modus(s, 0); s.cycles.samples = 12; b_ = []
+    for si in (1, -1): o = fuehler(CE * si); b_.append(backen(o, n).sum(1)); bpy.data.objects.remove(o)
+    um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp; o = fuehler(CE); modus(s, 1); L1 = backen(o, n); modus(s, 0); L0 = backen(o, n)
+    # Eckpunkte, die in einem anderen Bauteil stecken, sehen nichts (schwarz): Licht der Nachbarn übernehmen
+    for _ in range(2):
+        gut = L0.sum(1) > .006; S = np.zeros((n, 7)); 
+        for a in range(3):
+            for b in range(3):
+                if a != b: v = gut[IX[:, b]]; np.add.at(S, IX[v, a], np.concatenate([L1[IX[v, b]], L0[IX[v, b]], np.ones((v.sum(), 1))], 1))
+        f_ = ~gut & (S[:, 6] > 0); L1[f_] = S[f_, :3] / S[f_, 6:]; L0[f_] = S[f_, 3:6] / S[f_, 6:]
+    return ablegen(locals())
+def ablegen(x):
+    P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split())
+    # ---- ablegen ----
+    P = P - [mx, my, 0]; P[:, 1] *= -1; Nn = Nn * [1, -1, 1]; lo, hi = P.min(0), P.max(0); sk = float((hi - lo).max()); q16 = np.round((P - lo) / sk * 65535).astype(np.uint16)
+    enc = lambda L: np.round(np.sqrt(np.clip(L, 0, MAXI) / MAXI) * 255).astype(np.uint8); nb = np.round(Nn * 127).astype(np.int8); uvh = UV.astype(np.float16)
+    buf = [q16.tobytes(), nb.tobytes(), uvh.tobytes(), enc(L1).tobytes(), enc(L0).tobytes(), np.stack([M, np.clip(Lt / 2 * 255, 0, 255), Z % 1 * 255], 1).astype(np.uint8).tobytes(), IX.astype(np.uint32).tobytes()]
+    uhr = [[a_, *[[round(float(q[0]), 3), round(float(-q[1]), 3), round(float(q[2]), 3)] for q in (np.array(c_) - [mx, my, 0], u_, w_)], g_] for a_, c_, u_, w_, g_ in d.get('uhren', [])]                 # Zeiger zeichnet der Betrachter nach der Uhrzeit: Mitte, Richtungen u (rechts), w (oben), Längen
+    for it in d['items']:
+        for q in it.get('s', []) if it['t'] == 'plane' else []:
+            if not q.get('h'): continue
+            o_, u_, v_ = (np.array(it[k], float) for k in 'ouv'); p_ = q['s'][0]['p'][0]; nn = np.cross(u_, v_); nn /= np.linalg.norm(nn); c_ = o_ + u_ * p_[0] + v_ * p_[1] - [mx, my, 0] + (nn if nn @ (o_ + u_ * p_[0] + v_ * p_[1] - [mx, my, o_[2]]) > 0 else -nn) * .16; f3 = lambda a: [round(float(a[0]), 3), round(float(-a[1]), 3), round(float(a[2]), 3)]
+            uhr.append([q['h'], f3(c_), f3(u_ * q['l']), f3(-v_ * q['l']), 1 if 'au' in q['c'].split() else 0])
+    H = V[:, 2]; ks = []
+    for m in mats: a, b, c_, e = farbe(m); sc = SCHICHT.get(m, (0, 1.)); ks.append([m, [round(x, 4) for x in a], b, c_, e, sc[0], sc[1]])
+    kopf = {'n': n, 'i': len(IX) * 3, 'lo': [round(float(x), 3) for x in lo], 'sk': round(sk, 4), 'mats': ks, 'boden': [round(gx - mx, 2), round(-(gy - my), 2), round(gr, 2)], 'h': round(float(H.max()), 2), 'bb': [round(float(V[:, 0].max() - mx), 2), round(float(-(V[:, 1].min() - my)), 2), round(float(H.max()), 2)], 'lob': [round(float(V[:, 0].min() - mx), 2), round(float(-(V[:, 1].max() - my)), 2), 0], 'mitte': [round(float((V[:, 0].min() + V[:, 0].max()) / 2 - mx), 2), round(float(-((V[:, 1].min() + V[:, 1].max()) / 2 - my)), 2), round(float((max(0, H.min()) + H.max()) / 2), 2)], 'r': round(float(np.linalg.norm(V.max(0) - V.min(0)) / 2), 2), 'phi': d['phi'], 'uhr': uhr, 'kirche': d.get('kirche', 0), **({'blick': d['blick']} if d.get('blick') is not None else {}), 'maxi': MAXI}
+    z = gzip.compress(b''.join(buf), 9); os.makedirs(WEB + '/pakete', exist_ok=True); json.dump({'kopf': kopf, 'b': base64.b64encode(z).decode()}, open(f'{WEB}/pakete/k_{name}.json', 'w'), separators=(',', ':'))
+    print('KÖRPER', name, 'Punkte', n, 'Dreiecke', len(IX), 'MB %.2f' % (len(z) * 4 / 3 / 1e6), '%.0f s' % (time.time() - t0), 'Licht max', round(float(L1.max()), 2), 'mittel', L1.mean(0).round(3), L0.mean(0).round(3), flush=True)
+if __name__ == '__main__':
+    L = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'blender/out'))) if sys.argv[1] == 'alle' else sys.argv[1].split(',')
+    for n in L: koerper(n, int(sys.argv[2]) if len(sys.argv) > 2 else 96)

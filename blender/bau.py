@@ -67,6 +67,9 @@ SOLID = {   # Grundfarbe, Rauheit, Fleckigkeit, Relief: Quaderbreite, -höhe, St
     'auto1': ((.30, .30, .31), .25, 0, 0, 0, 0), 'auto2': ((.03, .035, .045), .25, 0, 0, 0, 0), 'auto3': ((.16, .02, .02), .25, 0, 0, 0, 0), 'dark': ((.012, .012, .014), .5, 0, 0, 0, 0), 'court': ((.03, .03, .03), .8, 0, 0, 0, 0), 'gold': ((.80, .52, .12), .3, .1, 0, 0, 0), 'ink': ((.05, .02, .015), .7, 0, 0, 0, 0),
     'gt': ((.060, .064, .068), .9, .35, 0, 0, 0), 'gr': ((.20, .062, .036), .8, .4, .30, .36, .3), 'schotter': ((.105, .085, .070), .95, .35, 0, 0, 0), 'schiene': ((.34, .33, .33), .3, .1, 0, 0, 0), 'zug1': ((.45, .03, .025), .35, .1, 0, 0, 0), 'zug2': ((.62, .62, .60), .35, .1, 0, 0, 0), 'zugd': ((.17, .175, .18), .6, .2, 0, 0, 0), 'rasen': ((.035, .11, .025), .95, .15, 0, 0, 0), 'rasen2': ((.055, .15, .035), .95, .15, 0, 0, 0), 'gras': ((.030, .052, .022), .95, .6, 0, 0, 0), 'boden': ((.050, .052, .050), .75, .45, 0, 0, 0),
     'baum': ((.032, .050, .022), .95, .5, 0, 0, 0), 'stamm': ((.06, .045, .03), .95, .3, 0, 0, 0), 'apron': ((.085, .088, .088), .7, .35, 6, 6, .05),
+    'oc': ((.60, .415, .20), .85, .3, 0, 0, 0), 'sg': ((.56, .44, .27), .85, .45, 1.15, .46, .25), 'dq': ((.205, .155, .105), .9, .6, .8, .36, .5), 'dh': ((.36, .285, .19), .9, .5, .8, .36, .4), 'kb': ((.155, .075, .050), .5, .4, 0, 0, 0),
+    'ws': ((.72, .70, .64), .5, .05, 0, 0, 0), 'be': ((.55, .55, .53), .8, .35, 2.6, 2.6, .06), 'sf': ((.060, .064, .074), .55, .3, .5, .3, .12), 'gelb': ((.62, .36, .04), .6, .1, 0, 0, 0), 'rot': ((.42, .045, .045), .6, .1, 0, 0, 0), 'blau': ((.16, .28, .50), .6, .1, 0, 0, 0), 'rosa': ((.55, .36, .40), .6, .1, 0, 0, 0), 'holz': ((.10, .050, .026), .6, .3, 0, 0, 0), 'blei': ((.16, .17, .18), .5, .3, 0, 0, 0),
+    'rk': ((.30, .125, .085), .85, .45, 0, 0, 0), 'uhrg': ((.06, .15, .12), .5, .2, 0, 0, 0), 'uhrd': ((.022, .020, .020), .4, 0, 0, 0, 0),
     'fin-a': ((.05, .16, .36), .35, 0, 0, 0, 0), 'fin-b': ((.04, .08, .25), .35, 0, 0, 0, 0), 'fin-c': ((.08, .42, .72), .35, 0, 0, 0, 0), 'fin-d': ((.05, .32, .2), .35, 0, 0, 0, 0), 'fin-r': ((.6, .06, .04), .35, 0, 0, 0, 0)}
 EMIT = {'clock': ((1, .84, .58), 1.1), 'ltr': ((1, .62, .18), 3.), 'neon': ((.35, .92, 1), 7.), 'spot': ((1, .84, .55), 22.), 'lampe': ((1, .74, .38), 26.), 'nav-r': ((1, .08, .05), 25.), 'nav-g': ((.1, 1, .35), 18.), 'lant': ((1, .74, .38), 2.3), 'scheinw': ((1, .95, .85), 14.), 'rueckl': ((1, .04, .02), 9.), 'blau': ((.12, .3, 1), 25.), 'rwb': ((1, .92, .75), 22.)}
 def material(n):
@@ -157,7 +160,21 @@ def ribbon(net, P, n, w, h, mat, closed=False):
         d /= L; s = np.cross(n, d); l = np.linalg.norm(s)
         if l < 1e-6: continue
         s = s / l * w / 2; o = n * h; e = d * w * .5 * (1 if k > 2 else 0); a1, b1 = a - e, b + e; u = [(0, 0), (L, 0), (L, w), (0, w)]
+        t_ = max(1, round(L / FEIN)) if FEIN else 1
+        if t_ > 1:
+            q = [a1 + (b1 - a1) * j / t_ for j in range(t_ + 1)]
+            for a1, b1 in zip(q, q[1:]): net.face([a1 - s + o, b1 - s + o, b1 + s + o, a1 + s + o], mat, u); net.face([a1 - s, b1 - s, b1 - s + o, a1 - s + o], mat, u); net.face([a1 + s + o, b1 + s + o, b1 + s, a1 + s], mat, u)
+            continue
         net.face([a1 - s + o, b1 - s + o, b1 + s + o, a1 + s + o], mat, u); net.face([a1 - s, b1 - s, b1 - s + o, a1 - s + o], mat, u); net.face([a1 + s + o, b1 + s + o, b1 + s, a1 + s], mat, u)
+FEIN = 0.        # > 0: Flächen in Felder dieser Kantenlänge (m) teilen, damit das eingebrannte Licht je Eckpunkt weich verläuft (koerper.py)
+def felder(poly, m=1.):      # m = Meter je Einheit
+    if poly.is_empty: return
+    st = FEIN / m; a, b, c, d = poly.bounds
+    if not FEIN or (c - a <= st * 1.25 and d - b <= st * 1.25): yield from tri(poly); return
+    nx, ny = max(1, round((c - a) / st)), max(1, round((d - b) / st)); X, Y = np.linspace(a, c, nx + 1), np.linspace(b, d, ny + 1); B = shapely.box(np.repeat(X[:-1], ny), np.tile(Y[:-1], nx), np.repeat(X[1:], ny), np.tile(Y[1:], nx)); shapely.prepare(poly); inn = shapely.contains(poly, B); sch = shapely.intersects(poly, B) & ~inn
+    for g in list(B[inn]) + list(shapely.intersection(poly, B[sch])):
+        for V, T, R in tri(g):       # einheitlicher Umlauf
+            t = T[0]; k = (V[t[1]][0] - V[t[0]][0]) * (V[t[2]][1] - V[t[0]][1]) - (V[t[1]][1] - V[t[0]][1]) * (V[t[2]][0] - V[t[0]][0]); yield V, ([q[::-1] for q in T] if k < 0 else T), R
 def tri(poly):
     if poly.is_empty: return
     for g in (poly.geoms if hasattr(poly, 'geoms') else [poly]):
@@ -165,6 +182,23 @@ def tri(poly):
         rings = [np.array(g.exterior.coords)[:-1]] + [np.array(r.coords)[:-1] for r in g.interiors]; V = np.concatenate(rings).astype(np.float64); ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
         if len(rings) == 1 and len(V) <= 4 and g.convex_hull.area - g.area < 1e-4: yield V, [list(range(len(V)))], rings; continue
         T = earcut.triangulate_float64(V, ends).reshape(-1, 3); yield V, T.tolist(), rings
+def relief(net, at, uvw, P, h0, h1, m, s=1., innen=True, teil=5.):       # Fläche P in Wandkoordinaten als Auftrag von h0 bis h1
+    for V, T, _ in felder(P, s * FEIN / teil if FEIN else s):
+        for t in T: net.face([at(V[a], h1) for a in t], m, [uvw(V[a]) for a in t])
+    for g in (P.geoms if hasattr(P, 'geoms') else [P]):
+        if g.geom_type != 'Polygon': continue
+        for r in ([g.exterior, *g.interiors] if innen else [g.exterior]):
+            q = np.array(r.coords)
+            for a, b in zip(q, q[1:]):
+                L = math.dist(a, b) * s
+                if L < 1e-3: continue
+                k = max(1, round(L / teil)) if FEIN else 1
+                for j in range(k): c, d = a + (b - a) * j / k, a + (b - a) * (j + 1) / k; net.face([at(c, h0), at(d, h0), at(d, h1), at(c, h1)], m, [uvw(c), uvw(d), uvw(d), uvw(c)])
+# Bauteile, die in der Zeichnung nur Linien waren: Gewände, Sohlbänke, profilierte Gesimse, Firste und Traufen (je Gebäude abschaltbar)
+BAUTEILE = True
+OHNE = {'ihmezentrum', 'nordlb', 'telemax', 'vwtower', 'heinzvonheidenarena', 'heizkraftwerklinden', 'flughafen', 'kroepcke', 'anzeiger', 'nikolaikapelle', 'waterloo', 'beginenturm', 'hcc'}
+GEWAENDE = {'st': 'st', 'rs': 'st', 'pl': 'st', 'gb': 'st', 'bk': 'bk', 'sg': 'st', 'oc': 'sg', 'dq': 'dh', 'dh': 'dh', 'kl': 'kl'}
+AKT = ''
 def valid(p):
     try: p = sg.Polygon(p)
     except Exception: return sg.Polygon()
@@ -217,7 +251,7 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
     o, u, v = (np.array(it[k], float) for k in 'ouv'); s = np.linalg.norm(u) or 1; n = np.cross(u, v); n /= (np.linalg.norm(n) or 1); up = abs(n[2]) > .7
     at = lambda p, h=0.: o + u * p[0] + v * p[1] + n * h
     uvw = lambda p: (p[0] * s, -p[1] * s + (o[2] if not up else 0))
-    sol, win, lin = [], [], []; cut = so.unary_union(it['_cut']) if it.get('_cut') else None
+    sol, win, lin = [], [], []; RAH = {}; cut = so.unary_union(it['_cut']) if it.get('_cut') else None
     for i, q in enumerate(it['s']):
         k, rest = klass(q['c'])
         if k in SKIP or not k: continue
@@ -228,7 +262,7 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
         P = comp(q['s'])
         if cut is not None and not P.is_empty: P = P.difference(cut)
         if P.is_empty or P.area * s * s < 4e-4: continue
-        if k in ('wn', 'lv', 'gwin'): win.append((i, k, lit_of(rest), P))
+        if k in ('wn', 'lv', 'gwin'): win.append((i, k, lit_of(rest), P)); RAH[i] = next((t[2:] for t in rest if t.startswith('r:')), None)
         else: sol.append((i, ALIAS.get(k, k), P))
     base = sol[0][1] if sol else 'st'
     h0 = 0. if up or any(klass(q['c'])[0] == 'wsh' for q in it['s']) or it.get('_wand') else .05
@@ -236,7 +270,7 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
     if up:      # Dach/Boden: nichts ausschneiden, nur leicht anheben
         h = .02
         for i, m, P in sol:
-            for V, T, _ in tri(P):
+            for V, T, _ in felder(P, s):
                 for t in T: net.face([at(V[a], h) for a in t], m, [uvw(V[a]) for a in t])
             h += .03
         for i, k, l, P in win:
@@ -256,9 +290,13 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
             if tree is not None:
                 c = [allw[a][1] for a in tree.query(P) if allw[a][0] > i]
                 if c: Q = P.difference(so.unary_union(c))
+            e = m in EMIT
+            if FEIN:
+                for V, T, _ in felder(Q, s):
+                    for t in T: net.face([at(V[a], h) for a in t], m, [uvw(V[a]) for a in t])
             for V, T, rings in tri(Q):
-                e = m in EMIT
-                for t in T: net.face([at(V[a], h) for a in t], m, [uvw(V[a]) for a in t])
+                if not FEIN:
+                    for t in T: net.face([at(V[a], h) for a in t], m, [uvw(V[a]) for a in t])
                 if h > 0 and not e:
                     for r in rings:
                         for a in range(len(r)):
@@ -269,13 +307,16 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
                 lo, hi = np.array(g.bounds[:2]), np.array(g.bounds[2:]); d = np.maximum(hi - lo, 1e-6); w = min(d) * s; dep = min(.36 if k == 'wn' else .5, w * .3)
                 m = next((m2 for (i2, m2, P2, h2) in reversed(lay) if i2 < i and P2.buffer(.01).contains(g.representative_point())), base)
                 h = next((h2 for (i2, m2, P2, h2) in reversed(lay) if i2 < i and P2.buffer(.01).contains(g.representative_point())), 0.)
-                r = np.array(g.exterior.coords)[:-1]
+                r = np.array(g.exterior.coords)[:-1]; gew = BAUTEILE and AKT not in OHNE and m in GEWAENDE and k == 'wn' and w > .55 and g.area * s * s > .7; h_ = h + .055 if gew else h
                 for a in range(len(r)):
-                    p, q = r[a], r[(a + 1) % len(r)]; net.face([at(p, h), at(q, h), at(q, -dep), at(p, -dep)], m, [uvw(p), uvw(q), uvw(q), uvw(p)])
+                    p, q = r[a], r[(a + 1) % len(r)]; net.face([at(p, h_), at(q, h_), at(q, -dep), at(p, -dep)], m, [uvw(p), uvw(q), uvw(q), uvw(p)])
                 net.zz = (net.zz * 7.31 + .6180339 + abs(lo[0]) * .137) % 1
                 for V, T, _ in tri(g):
                     for t in T: net.face([at(V[a], -dep) for a in t], 'wn' if k == 'wn' else 'dark', [((V[a][0] - lo[0]) / d[0], 1 - (V[a][1] - lo[1]) / d[1]) for a in t], l)
-                if k == 'wn' and w > .5: ribbon(net, [at(p, -dep + .02) for p in r], n, min(.16, w * .12), .05, 'dark' if m in ('kc', 'tm', 'glb') else m, True)
+                if gew:
+                    gm = GEWAENDE[m]; b_ = min(.17, w * .14) / s; ring = g.buffer(b_, join_style='mitre').difference(g); relief(net, at, uvw, ring, h, h + .055, gm, s, False)
+                    y1 = hi[1]; sb = sg.box(lo[0] - b_ * 1.7, y1, hi[0] + b_ * 1.7, y1 + .13 / s); relief(net, at, uvw, sb, h, h + .17, gm, s, False, 9.)
+                if k == 'wn' and w > .5: ribbon(net, [at(p, -dep + .02) for p in r], n, min(.16, w * .12), .05, RAH.get(i) or ('dark' if m in ('kc', 'tm', 'glb') else m), True)
     # Linien = Gesimse, Lisenen, Sprossen
     for i, k, q in lin:
         c = q['c']
@@ -287,12 +328,16 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
             if cut is not None and cut.contains(sg.LineString(P).interpolate(.5, True)): continue
             L = sum(math.dist(P[a], P[a + 1]) for a in range(len(P) - 1)) * s
             if L < .12: continue
-            if k == 'mul': ribbon(net, [at(p, -.26) for p in P], n, .11, .06, 'dark' if base in ('kc', 'tm', 'glb', 'kl') else base, g['z']); continue
+            if k == 'mul': ribbon(net, [at(p, -.26) for p in P], n, q.get('b', .11), .06, next((t[2:] for t in c.split() if t.startswith('r:')), None) or 'dark' if any(t.startswith('r:') for t in c.split()) or base in ('kc', 'tm', 'glb', 'kl') else base, g['z']); continue
             if k in ('pave-d', 'stl', 'pvl'): continue
             m = 'gold' if k == 'hand' else 'ink' if k == 'ink' else 'iron' if k in ('gz',) and base in ('iron',) else 'cu' if 'cu-d' in c else 'sl' if 'sl-d' in c else 'tl' if 'tl-d' in c else ('bk' if 'rb' in c.split() else base)
-            hor = len(P) == 2 and abs(P[0][1] - P[1][1]) < .02 and L > 5 and not up
+            hor = len(P) == 2 and abs(P[0][1] - P[1][1]) < .02 and (L > 5 or q.get('ges')) and not up
             if m == base: m = next((b2 for i2, b2, _ in reversed(sol) if i2 < i), 'st' if sol else base)
             if m in EMIT or m in ('dark', 'glb', 'gl'): m = 'kc'
+            if hor and BAUTEILE and AKT not in OHNE and m in ('st', 'pl', 'rs', 'bk', 'gb', 'sg', 'oc', 'dq', 'dh', 'kl') and (L > 5 or q.get('ges')):     # Gesims mit Profil: Wulst, Platte, Kehle
+                y = P[0][1]; xa, xb = sorted((P[0][0], P[1][0])); gross = 1.5 if y * s < 1.3 else 1.
+                for y0, y1, hh in ((-.10, .02, .24), (.02, .11, .17), (.11, .21, .09)): relief(net, at, uvw, sg.box(xa, y + y0 * gross / s, xb, y + y1 * gross / s), 0, hh * gross, m, s, False)
+                continue
             ribbon(net, [at(p, .01) for p in P], n, .20 if hor else .13, .13 if hor else .07, m, g['z'])
 
 def loft(net, it):          # Hülle aus Ringen (Flugzeugrumpf, Triebwerk)
@@ -312,7 +357,7 @@ def poly3(net, it, k0):     # freie 3D-Flächen und -Linien
         z = S[0]['p'][0][2]
         if all(abs(p[2] - z) < .05 for g in S for p in g['p']):
             G = comp([{'p': [p[:2] for p in g['p']]} for g in S])
-            for V, T, _ in tri(G):
+            for V, T, _ in felder(G):
                 for t in T: net.face([(V[a][0], V[a][1], z) for a in t], ALIAS.get(k, k), [tuple(V[a]) for a in t])
             return
     for g in S:
@@ -333,7 +378,7 @@ def poly3(net, it, k0):     # freie 3D-Flächen und -Linien
         q = np.stack([(P - O) @ e1, (P - O) @ e2], 1); w = k in ('wn', 'gwin'); m = 'wn' if w else ALIAS.get(k, k); G = valid(q)
         gr = m in ('pave', 'apron', 'court', 'gras', 'boden') and abs(n[2]) > .99
         if gr: net.bo = getattr(net, 'bo', 0) + 1; hoehe = .102 + .003 * min(net.bo, 14)       # jede Bodenfläche auf eigener Höhe: gleich hohe Flächen verschatten sich gegenseitig (schwarz)
-        for V, T, _ in tri(G):
+        for V, T, _ in (tri(G) if w else felder(G)):
             lo, hi = V.min(0), V.max(0); d = np.maximum(hi - lo, 1e-6); z = np.array([0, 0, hoehe]) if gr else off + (CAM * .05 if w else 0)
             for t in T: net.face([O + e1 * V[a][0] + e2 * V[a][1] + z for a in t], m, [tuple((V[a] - lo) / d) if w else (V[a][0], V[a][1]) for a in t], lit_of(rest) if w else 0)
 
@@ -348,6 +393,7 @@ def dreh(net, it):          # Drehkörper
             a0 = math.atan2(pr[i][1] - pr[i - 1][1], pr[i][0] - pr[i - 1][0]); a1 = math.atan2(pr[i + 1][1] - pr[i][1], pr[i + 1][0] - pr[i][0])
             if abs((a1 - a0 + math.pi) % (2 * math.pi) - math.pi) > .5: bands.append(cur); cur = [pr[i]]
     bands.append(cur)
+    if FEIN: bands = [[tuple(np.array(B[j]) + (np.array(B[j + 1]) - np.array(B[j])) * q / k) for j in range(len(B) - 1) for k in [max(1, round(math.dist(B[j], B[j + 1]) / FEIN))] for q in range(k)] + [B[-1]] for B in bands]
     for B in bands:
         V, UV, F = [], [], []; s = 0.
         for j, (z, r) in enumerate(B):
@@ -366,7 +412,9 @@ def dreh(net, it):          # Drehkörper
             net.grid([(cx + rr * math.cos(2 * math.pi * a / seg), cy + rr * math.sin(2 * math.pi * a / seg), zz) for zz, rr in ((z0, r0), (z1, r1)) for a in range(seg + 1)], [[a, a + 1, a + seg + 2, a + seg + 1] for a in range(seg)], 'st' if m == 'lant' else m, [(0, 0)] * (2 * seg + 2), 0, True)
 
 def wahrzeichen(name, coll):
-    global LW
+    global LW, AKT
+    AKT = name
+    if os.path.exists(os.path.join(ROOT, 'blender/modelle', name + '.py')): import modell; return modell.lade(name, coll)
     d = json.load(open(os.path.join(ROOT, 'blender/out', name + '.json'))); LW = max(.08, min(1., max(d['w'], d['d']) / 45))
     if name == 'heinzvonheidenarena':
         pass
@@ -378,8 +426,33 @@ def wahrzeichen(name, coll):
         t = it['t']
         try: flaeche(net, it) if t == 'plane' else dreh(net, it) if t == 'lathe' else loft(net, it) if t == 'loft' else poly3(net, it, i)
         except Exception as e: print('!!', name, i, t, type(e).__name__, str(e)[:120])
+    if BAUTEILE and name not in OHNE: firste(net, d['items'])
+    try: import zusatz; zusatz.bauen(name, d, net)
+    except ImportError: pass
     net.build(coll); return d, net
-
+def firste(net, items):        # Firstziegel und Grate dort, wo zwei Dachflächen aneinanderstoßen; Dachrinne an waagerechten Traufen
+    K = {}
+    for it in items:
+        if it['t'] != 'poly' or klass(it['c'])[0] not in ('tl', 'sl', 'cu', 'hb') or klass(it['c'])[0] in LINE: continue
+        m = klass(it['c'])[0]
+        for g in it['s']:
+            P = np.array(g['p'], float)
+            if len(P) < 3: continue
+            n = sum(np.cross(P[a] - P[0], P[a + 1] - P[0]) for a in range(1, len(P) - 1)); l = np.linalg.norm(n)
+            if l < 2: continue
+            n = n / l * (1 if n[2] >= 0 else -1)
+            if n[2] < .12 or n[2] > .985: continue
+            for a in range(len(P)):
+                p, q = P[a], P[(a + 1) % len(P)]
+                if math.dist(p, q) < .8: continue
+                k = tuple(sorted((tuple(np.round(p, 1)), tuple(np.round(q, 1))))); K.setdefault(k, []).append((p, q, n, m, P))
+    for L in K.values():
+        p, q, n, m, P = L[0]; h = abs(p[2] - q[2]) < .06
+        if len(L) >= 2:
+            nn = L[0][2] + L[1][2]; nn /= np.linalg.norm(nn); mid = (p + q) / 2; konvex = (L[1][4].mean(0) - mid) @ L[0][2] < -.02
+            if konvex: ribbon(net, [p, q], nn, .34, .11, m)
+        elif h and p[2] < P[:, 2].min() + .1 and math.dist(p, q) > 2.5:
+            a = np.array([n[0], n[1], 0]); a /= (np.linalg.norm(a) or 1); ribbon(net, [p + a * .02 - [0, 0, .06], q + a * .02 - [0, 0, .06]], a, .16, .17, 'cu' if m in ('tl', 'cu', 'hb') else 'sl')
 # ---------------------------------------------------------------- Umgebung aus OSM
 _mi = None
 LATERNEN = False
@@ -571,6 +644,7 @@ def anstrahlen(coll, d, kraft=1.):
             for z, r in it['prof']:
                 if z < 5 and r > 1.5: base += [np.array([it['c'][0] + r * math.cos(a), it['c'][1] + r * math.sin(a), z]) for a in np.linspace(0, 6.28, 13)]; fuss = min(fuss, z)
                 else: top.append(np.array([*it['c'], z]))
+    if d.get('punkte') is not None: base = [p for p in d['punkte'] if p[2] < 5]; top = [p for p in d['punkte'] if p[2] >= 5]; fuss = 0.
     if len(base) < 3: base = top
     H = sg.MultiPoint([tuple(p[:2]) for p in base]).convex_hull; F = so.unary_union([sg.Point(p[:2]).buffer(2.5) for p in base]).union(H.buffer(.5)) if H.area < 60 else sg.MultiPoint([tuple(p[:2]) for p in base]).buffer(11).buffer(-8)
     hgt = max(p[2] for p in top) if top else 10; n = 0
