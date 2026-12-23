@@ -23,3 +23,6 @@ Was schon gut ist, bleibt. Kein Neubau ohne Grund; Lage, Achsen, Höhen (aus Lan
 - Kein git, kein Veröffentlichen, kein `koerper.py` mit Licht, keine Kartenrechnung: das macht der Koordinator. Rechner hat 2 Kerne und 8 GB für alle: keine eigenen Blender-Läufe außer w.sh, keine Schleifen im Hintergrund.
 - Bilder wirklich ansehen (Read) und kritisch sein: der Auftraggeber sieht jeden Spalt.
 - Schlussbericht kurz: pro Gebäude, was falsch war und geändert ist, was bewusst bleibt, Lückensumme vorher → nachher. Nur behaupten, was du geprüft hast.
+
+## Sparsam arbeiten
+Das Nutzungskontingent ist knapp (eine Runde ist schon daran abgebrochen). Pro Gebäude etwa: Fotos einmal zusammen ansehen, Datei in einem Zug überarbeiten, 3 bis 5 Prüfbilder (Montagen), nachbessern, melden. Keine zweite Runde für Kleinigkeiten, die nur aus 2 m Abstand auffallen. Jedes Gebäude sofort nach Abschluss mit `fertig` melden, dann das nächste. Bilder in Montagen bis etwa 1600 px Breite.

@@ -30,6 +30,11 @@ def bau(B):
             u = rand + (L - 2 * rand) * (i + .5) / m; p = p0 + (p1 - p0) * u / L; d = (p1 - p0) / L; p = p + np.array([-d[1], d[0]]) * .4
             if frei(name, p, w / 2 + .35, z): t += rahmen(u, z, w, h, 'r', nx, nz, 'ws')
         return t
+    def rgaube(p, n_, b_, h, t, flach=False, mat='blei', uz=.42):         # Gaube mit rundem Kopf: Front mit Fenster, Mantel bis in die Dachfläche
+        n_ = np.array(n_, float); g = np.array([-n_[1], n_[0]]) * -1; p = np.array(p, float); P = [(-b_ / 2, 0), (b_ / 2, 0)] + [(b_ / 2 * math.cos(v), h + b_ * .36 * math.sin(v)) for v in np.linspace(0, pi, 8)]; P = [(-b_ / 2, 0), (b_ / 2, 0), (b_ / 2, h + b_ * .36), (-b_ / 2, h + b_ * .36)] if flach else P; X = lambda x, z, d: (*(p[:2] + g * x - n_ * d), p[2] + z); ht = h + b_ * .36
+        B.wand(X(-b_ / 2, 0, 0)[:2], X(b_ / 2, 0, 0)[:2], p[2], p[2] + ht, mat, [fen(b_ / 2, p[2] + uz, b_ * .56, h - uz + .07, 'r', 2, 2, 'ws')], [(x + b_ / 2, ht - z) for x, z in P])
+        for u_1, v_1 in zip(P[1:], P[2:] + P[:1]): B.f([X(*u_1, -.1), X(*v_1, -.1), X(*v_1, t), X(*u_1, t)], mat)
+        if flach: ox = h + b_ * .36; B.leiste([X(-b_ / 2 - .1, ox, .05), X(b_ / 2 + .1, ox, .05)], .35, .1, 'blei', (0, 0, 1)); B.f([X(-b_ / 2 - .12, ox + .06, -.2), X(b_ / 2 + .12, ox + .06, -.2), X(b_ / 2 + .12, ox + .06, t), X(-b_ / 2 - .12, ox + .06, t)], 'blei')
     # ---- Umgang: Halbsäulen, Portale mit Vordächern, Gebälk, Attika mit ovalen Fenstern ----
     O = B.ecke(cx, cy, R1, n)[::-1]; vorn = lambda p: (np.array(p) - [cx, cy]) @ -nS / R1; mi = [(np.array(O[i]) + O[(i + 1) % n]) / 2 for i in range(n)]
     def u_(i, L):
@@ -61,7 +66,7 @@ def bau(B):
     for i in range(192): t = 2 * pi * i / 192; r = np.array([math.cos(t), math.sin(t)]); g = np.array([-r[1], r[0]]); p = np.array([cx, cy]) + r * (R2 + .5); B.prisma([tuple(p - g * .2 - r * .35), tuple(p + g * .2 - r * .35), tuple(p + g * .2 + r * .22), tuple(p - g * .2 + r * .22)], 29.3, 29.76, H, None, H)
     P = [(30.7, 30.6), (31.9, 27.2), (32.25, 26.1)] + [(17.4 + math.sqrt(906 - v * v), v) for v in 30.1 * np.sin(np.linspace(math.asin(26 / 30.1), math.asin(7.2 / 30.1), 13))]; B.dreh(cx, cy, P, K)
     for i in range(56): t = 2 * pi * i / 56; Q = [(cx + q_ * math.cos(t), cy + q_ * math.sin(t), z) for z, q_ in P[2:]]; [B.leiste([p, s], .16, .1, K, (math.cos(t) * .6, math.sin(t) * .6, .8)) for p, s in zip(Q, Q[1:])]
-    for i in range(20): t = 2 * pi * (i + .5) / 20; r = np.array([math.cos(t), math.sin(t)]); B.gaube((*(np.array([cx, cy]) + r * 26.9), 31.5), r, 1.25, 1.5, 2.2, 'kup', 'blei', [fen(.625, 32., .85, .95, 'r', 2, 2, 'ws')], False)      # Luken am Kuppelfuß
+    for i in range(20): t = 2 * pi * (i + .5) / 20; r = np.array([math.cos(t), math.sin(t)]); rgaube((*(np.array([cx, cy]) + r * 26.9), 31.4), r, 1.25, 1.3, 2.4, True, 'kup', .75)      # Luken am Kuppelfuß
     B.dreh(cx, cy, [(46., 7.4), (47., 7.4), (47.1, 7.9), (47.4, 7.9), (49.2, .4)], 'blei', 32); B.stab((cx, cy, 49), (cx, cy, 51.5), .08, 'iron')
     # ---- Verbindungsbauten zur Kuppel ----
     def haus(name, u0, u1, v0, v1, zt_, f, dach, att=.4):
@@ -80,16 +85,12 @@ def bau(B):
     for i in range(7): B.wand(Bq[i], Bq[i + 1], 0, zt + .3, D, rahmen(math.dist(Bq[i], Bq[i + 1]) / 2, 8.4, 1.45, 3.9, 'r', 3, 5, 'ws', 'hi') if i in (1, 3, 5) else [])
     sims(B, Bq, 7.3, zu=False); sims(B, Bq, zt - .1, [(-.05, -.25), (.15, -.2), (.35, .1), (.7, .75), (.8, 1.5), (.8, 1.65), (-2., 1.75)], H, zu=False)       # ausladende Attika über dem Bogen
     V0 = versatz(Bq, -1.9, False); B.f([(*p, zt + 1.64) for p in V0] + [e(m0 + hb_ - .3, 6.4, zt + 1.64), e(m0 - hb_ + .3, 6.4, zt + 1.64)], 'blei'); V1 = versatz(Bq, .8, False)
-    for p, g in ((V1[0], -1), (V1[-1], 1)): B.f([(*p, zt - .3), e(m0 + g * (hb_ + .3), 6.4, zt - .3), e(m0 + g * (hb_ + .3), 6.4, zt + 1.6), (*p, zt + 1.6)], H); B.f([(*p, zt + 1.6), e(m0 + g * (hb_ + .3), 6.4, zt + 1.6), e(m0 + g * (hb_ - .6), 6.4, zt + 1.66), (*V0[0 if g < 0 else -1], zt + 1.66)], 'blei')
+    for p, g in ((V1[0], -1), (V1[-1], 1)): ii = 0 if g < 0 else -1; B.f([(*Bq[ii], zt - .35), e(m0 + g * (hb_ + .3), 6.4, zt - .35), e(m0 + g * (hb_ + .3), 6.4, zt + 1.6), (*p, zt + 1.6), (*versatz(Bq, .7, False)[ii], zt + .65), (*versatz(Bq, .35, False)[ii], zt)], H); B.f([(*p, zt + 1.6), e(m0 + g * (hb_ + .3), 6.4, zt + 1.6), e(m0 + g * (hb_ - .6), 6.4, zt + 1.66), (*V0[0 if g < 0 else -1], zt + 1.66)], 'blei')
     A, C = e(a + 7.5, 0, zf), e(b - 7.5, 0, zf); W = [e(a - .5, 9.2, zt - .1), e(b + .5, 9.2, zt - .1), e(b + .5, -9.2, zt - .1), e(a - .5, -9.2, zt - .1)]
     for F in ([W[0], W[1], C, A], [W[1], W[2], C], [W[2], W[3], A, C], [W[3], W[0], A]): B.f(F, 'tl')
     B.f([(*p[:2], p[2] - .12) for p in W], D)
     for p, r in ((A, C), (W[0], A), (W[3], A), (W[1], C), (W[2], C)): B.leiste([p, r], .36, .12, 'tl')
     for p, r, m in ((W[0], W[1], nS), (W[1], W[2], nO), (W[2], W[3], -nS), (W[3], W[0], -nO)): B.leiste([(*p[:2], p[2] - .03), (*r[:2], r[2] - .03)], .2, .18, 'kb', (*m, 0))
-    def rgaube(p, n_, b_, h, t):         # Gaube mit rundem Kopf: Front mit Fenster, Mantel bis in die Dachfläche
-        n_ = np.array(n_, float); g = np.array([-n_[1], n_[0]]) * -1; p = np.array(p, float); P = [(-b_ / 2, 0), (b_ / 2, 0)] + [(b_ / 2 * math.cos(v), h + b_ * .36 * math.sin(v)) for v in np.linspace(0, pi, 8)]; X = lambda x, z, d: (*(p[:2] + g * x - n_ * d), p[2] + z); ht = h + b_ * .36
-        B.wand(X(-b_ / 2, 0, 0)[:2], X(b_ / 2, 0, 0)[:2], p[2], p[2] + ht, 'blei', [fen(b_ / 2, p[2] + .42, b_ * .56, h - .35, 'r', 2, 2, 'ws')], [(x + b_ / 2, ht - z) for x, z in P])
-        for u_1, v_1 in zip(P[1:], P[2:] + P[:1]): B.f([X(*u_1, -.1), X(*v_1, -.1), X(*v_1, t), X(*u_1, t)], 'blei')
     st = (zf - zt + .1) / 9.2
     for sg_ in (1, -1):
         for k in range(18):
@@ -108,6 +109,6 @@ def bau(B):
     niedrig('ost2', 51., 64.6, -14., 17., 6.2, 1); W3 = [e(50.5, 17.5, 6.1), e(65.1, 17.5, 6.1), e(65.1, -14.5, 6.1), e(50.5, -14.5, 6.1)]; A3, C3 = e(57.8, 11., 12.2), e(57.8, -8., 12.2); [B.f(F, 'hb') for F in ([W3[0], W3[1], A3], [W3[1], W3[2], C3, A3], [W3[2], W3[3], C3], [W3[3], W3[0], A3, C3])]
     for p, r in ((A3, C3), (W3[0], A3), (W3[1], A3), (W3[2], C3), (W3[3], C3)): B.leiste([p, r], .34, .12, 'hb')
     for i, m in enumerate((nS, nO, -nS, -nO)): p, r = W3[i], W3[(i + 1) % 4]; B.leiste([p, r], .2, .16, 'kb', (*m, 0))
-    for k in range(7): t = .25; B.gaube(e(65.1 - 7.3 * t, -9 + k * 3.7, 6.1 + 6.1 * t - .3), nO, 1.3, .9, 1.6, 'ws', 'kb', None, False)
+    for k in range(7): t = .25; rgaube(e(65.1 - 7.3 * t, -9 + k * 3.7, 6.1 + 6.1 * t - .3), nO, 1.3, .8, 1.7, True, 'ws', .4)
     # ---- Westlicher Zwischenbau mit begrüntem Dach, schließt an den Saal an ----
     haus('west', -56., a + .2, -4., 20., 10.4, lambda p, r, L: [ges(5.2), fw('west', p, r, L, 6., 2., 2.8, int(L / 3)), fw('west', p, r, L, 1., 2., 3.4, int(L / 3))], 'grf')

@@ -110,7 +110,7 @@ def bau(B):
                     if St and St[-1][2] == o: St[-1][1] = d1
                     else: St.append([d0, d1, o])
                 for d0, d1, o in St: sockelwand(np.array(Z.interpolate(d0).coords[0]), np.array(Z.interpolate(d1).coords[0]), H1 if o else H0)
-        kante = hoch.boundary.intersection(S.boundary.buffer(.06)).buffer(.02).union(hoch.boundary.intersection(S.boundary.buffer(.06)).buffer(1.7, cap_style=2, join_style=2)); band(S, 3.7, 1.2, 1.5, 'be'); band(S, 7.4, 1.15, 1.1, 'be', kante); band(S, H0 - .35, 1.25, .8, 'be', kante)
+        kante = hoch.buffer(1.6, join_style=2); band(S, 3.7, 1.2, 1.5, 'be'); band(S, 7.4, 1.15, 1.1, 'be', kante); band(S, H0 - .35, 1.25, .8, 'be')      # Brüstung läuft durch: am Schiefer liegt sie zwischen zwei Fensterreihen
         frei = S.difference(W.buffer(-.1)); p = [(frei.difference(hoch), H0), (frei.intersection(hoch), H1)]
         lang = sg.Polygon([(-94, 0), (104, 52), (96, 84), (60, 76), (-60, 42), (-98, 22)]).intersection(sg.Polygon([(x * .966 - y * .259, x * .259 + y * .966) for x, y in ((-74, -200), (300, -200), (300, 200), (-74, 200))]))
         for G, z in p:

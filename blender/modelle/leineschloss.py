@@ -1,79 +1,183 @@
-# Leineschloss (Niedersächsischer Landtag): Flügel an der Leine, Portikus (Laves 1830er), Plenarbau 1962/2017: Grundriss/Höhen LGLN, Gliederung nach Fotos (Wikimedia Commons)
+# Leineschloss (Niedersächsischer Landtag): Flügel an der Leine, Portikus (Laves 1830er), Plenarbau 1962/2017: Grundriss aus LoD2, Höhen aus dem Höhenmodell (LGLN), Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
+from modell import _bo
 BLICK = -2.3
+# ---- Helfer dieser Datei: echte Öffnungen in der Wand (Portal mit Tiefe), geschlossene Dachschale ----
+def umriss(L, H, tore=(), oben=None):       # Wandumriss für wand(form=…) mit ausgesparten Toren [(u, w, h, art)], die unten am Boden beginnen; oben = [(u, Höhe)…] von links nach rechts
+    P = [(u, H - z) for u, z in (oben or [(0, H), (L, H)])] + [(L, H)]
+    for u, w, h, art in sorted(tore, key=lambda t: -t[0]): o = _bo(w, h, art); P += [(u + x, H - z) for x, z in o[1:] + o[:1]]
+    return P + [(0, H)]
+def laibung(B, a, b, u, stufen, mat, art='b', z0=0.):       # gestufte Laibung: stufen [(w, h, Tiefe)…] von vorn nach hinten; liefert Anfang und Ende der Ebene ganz hinten
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / math.dist(a, b); n = np.array([-d[1], d[0]]); Q = lambda x, z, t: (*(a + d * (u + x) - n * t), z0 + z)
+    for i, (w, h, t) in enumerate(stufen):
+        o = _bo(w, h, art); k = o[1:] + o[:1]; t0 = stufen[i - 1][2] if i else -.05
+        for p, q in zip(k, k[1:]): B.f([Q(*p, t0), Q(*q, t0), Q(*q, t + .02), Q(*p, t + .02)], mat)
+        if i + 1 < len(stufen): w2, h2, _ = stufen[i + 1]; B.platte(Q(0, 0, t), (*d, 0), (0, 0, 1), sg.Polygon(o).difference(sg.Polygon(_bo(w2, h2, art))), mat, n=(*n, 0))
+    t = stufen[-1][2]; return a - n * t, b - n * t
+def blatt(B, a, b, u, w, h, mat, teile=(), art='b', z0=0.):       # Türblatt oder Füllung in der hinteren Ebene
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / math.dist(a, b); p, q = a + d * (u - w / 2 - .06), a + d * (u + w / 2 + .06); L = w + .12; o = _bo(L, h + .06, art); B.wand(p, q, z0, z0 + h + .06, mat, teile, [(L / 2 + x, h + .06 - z) for x, z in o])
+def fuellungen(u, z, w, h, nx, nz, mat, r=.12):       # gerahmte Türfüllungen
+    e, f = w / nx, h / nz; return [t for i in range(nx) for j in range(nz) for t in auf(u - w / 2 + e * (i + .5), z + f * j + r / 2, e - r, f - r, mat) + auf(u - w / 2 + e * (i + .5), z + f * j + r / 2 + .1, e - r - .2, f - r - .2, mat)]
+def ring(u, z, w, h, k, mat, art='b'):       # Bogenrahmen (Gewände) rund um eine Öffnung
+    o, i = _bo(w + 2 * k, h + k, art), _bo(w, h, art); return [{'c': mat, 's': [{'p': [(u + x, z + y) for x, y in o[1:] + o[:1] + i[:1] + i[1:][::-1]]}]}]
+def schale(B, P, X, t0, t1, mat, dick=.2, rand=None, unten=None):       # Dach als geschlossene Schale: P = Querschnitt [(quer, z)…] von Traufe zu Traufe, X(längs, quer, z) → Punkt
+    for (d, z), (e, y) in zip(P, P[1:]):
+        B.f([X(t0, d, z), X(t1, d, z), X(t1, e, y), X(t0, e, y)], mat); B.f([X(t0, d, z - dick), X(t1, d, z - dick), X(t1, e, y - dick), X(t0, e, y - dick)], unten or mat)
+        for t in (t0, t1): B.f([X(t, d, z), X(t, e, y), X(t, e, y - dick), X(t, d, z - dick)], rand or mat)
+    for d, z in (P[0], P[-1]): B.f([X(t0, d, z), X(t1, d, z), X(t1, d, z - dick), X(t0, d, z - dick)], unten or mat)
+def quer(prof): return [(-d, z) for d, z in prof[::-1]] + list(prof[1:] if prof[0][0] == 0 else prof)       # halber Querschnitt → ganzer
+def hoehe(prof, d): return float(np.interp(abs(d), [p[0] for p in prof], [p[1] for p in prof]))
+D, H, S, N = 'oc', 'sg', 'sl', 'pls'
 def bau(B):
-    D, H, S = 'oc', 'sg', 'sl'; zt = 14.6; zk = 18.6; zf = 20.4
-    def achse(u, w=1.35, r='ws', bog=True):     # EG Rundbogen, zwei Obergeschosse
-        return [*fen(u, 1.5, w, 2.3, 'b' if bog else 'r', 2, 3, r), *bogen(u, 1.5, w, 2.3, .28, 'b' if bog else 'r'), *auf(u, 5.5, w + .7, 3.3, H), *fen(u, 5.8, w, 2.7, 'r', 2, 4, r), *auf(u, 8.75, w + .9, .22, H), *auf(u, 10., w + .6, 2.7, H), *fen(u, 10.2, w, 2.2, 's', 2, 3, r)]
-    gem = [ges(.9), ges(4.7), ges(5.1), ges(9.5), ges(zt - .7), ges(zt - .2)]
-    def fass(n, rand=1.4): return lambda L: gem + [q for v in (.5, L - .5) for k, z in enumerate(np.arange(1., 13.6, .62)) for q in auf(v, z, 1. - (k % 2) * .3, .5, H)] + [q for i in range(n) for q in achse(rand + (L - 2 * rand) * (i + .5) / n)]
-    def mansarde(P, z0, z1, zd, d, teile=None, gab=3.):     # Mansarddach über Rechteck (Eckenfolge W-S-O-N)
-        P = [np.array(p, float) for p in P]; c = sum(P) / 4; rein = lambda e: [P[i] + ((P[(i - 1) % 4] - P[i]) / math.dist(P[(i - 1) % 4], P[i]) + (P[(i + 1) % 4] - P[i]) / math.dist(P[(i + 1) % 4], P[i])) * e for i in range(4)]
-        A, C = rein(-.35), rein(1.25)
+    zt = 14.6; zk = 18.6; zf = 20.4
+    def kr(P, e, z0, z1, m, oben=None): R = sg.Polygon(P).buffer(e, join_style='mitre') if not hasattr(P, 'buffer') else P.buffer(e, join_style='mitre'); B.prisma(list(R.exterior.coords)[:-1], z0, z1, m, oben, m)      # umlaufende, rundum geschlossene Platte
+    def achse(u, w=1.5, r='ws'):     # EG Rundbogen mit Schlussstein, zwei Obergeschosse
+        return [*ring(u, 1.4, w, 2.4, .3, H), *auf(u, 3.7, .34, .55, H), *fen(u, 1.4, w, 2.4, 'b', 2, 3, r), *auf(u, 5.5, w + .6, 3.35, H), *fen(u, 5.8, w, 2.8, 'r', 2, 4, r), *auf(u, 8.85, w + .9, .2, H), *auf(u, 10., w + .6, 2.95, H, 's'), *fen(u, 10.2, w, 2.4, 's', 2, 4, r), *auf(u, 12.75, .4, .45, H)]
+    def gem(L): return [ges(.9)(L), ges(4.7)(L), ges(5.1)(L), ges(9.5)(L), ges(zt - .75)(L)]
+    def fass(us): return lambda L: gem(L) + [q for v in (.55, L - .55) for k, z in enumerate(np.arange(1.05, 13.6, .62)) for q in auf(v, z, 1. - (k % 2) * .24, .56, H)] + [q for u in (us(L) if callable(us) else us) for q in achse(u)]
+    gl = lambda n, rand=1.6: lambda L: [rand + (L - 2 * rand) * (i + .5) / n for i in range(n)]
+    def nische(a, e, m, z0, z1, t, mat):          # Seiten und Decke hinter einer vorgesetzten Fensterwand
+        for p in (a, e): B.f([(*p, z0), (*(p - m * t), z0), (*(p - m * t), z1), (*p, z1)], mat)
+        for z in (z0, z1): B.f([(*a, z), (*e, z), (*(e - m * t), z), (*(a - m * t), z)], mat)
+    def gaupe(q, m, z, b=1.3, h=2., t=1.9):      # Dachfenster: geschlossener Kasten mit Kappe, Stichbogenfenster
+        q, m = np.array(q, float), np.array(m, float); u = np.array([m[1], -m[0]]); u = u if np.cross([*u, 0], [0, 0, 1.]) @ [*m, 0] < 0 else -u; a, e = q - u * b / 2, q + u * b / 2
+        if np.array([-(e - a)[1], (e - a)[0]]) @ m < 0: a, e = e, a
+        B.wand(a, e, z, z + h, 'blei', fen(b / 2, z + .2, b - .36, h - .4, 's', 2, 3, 'ws')); nische(a, e, m, z - .3, z + h, .42, 'blei'); B.prisma([tuple(a - m * .4), tuple(e - m * .4), tuple(e - m * t), tuple(a - m * t)], z - .3, z + h, 'blei'); B.f([(*a, z - .3), (*e, z - .3), (*e, z), (*a, z)], 'blei')
+        g = .12; w = (e - a) / b; B.prisma([tuple(a - w * g + m * g), tuple(e + w * g + m * g), tuple(e + w * g - m * (t + .5)), tuple(a - w * g - m * (t + .5))], z + h - .03, z + h + .1, 'blei', None, 'blei')
+    def mansarde(P, z0, z1, zd, fenster):     # Mansarddach über Viereck (Eckenfolge W-S-O-N); fenster(i, L) → Lagen der Dachfenster
+        P = [np.array(p, float) for p in P]; rein = lambda e: [P[i] + ((P[(i - 1) % 4] - P[i]) / math.dist(P[(i - 1) % 4], P[i]) + (P[(i + 1) % 4] - P[i]) / math.dist(P[(i + 1) % 4], P[i])) * e for i in range(4)]
+        A, C = rein(-.3), rein(1.25); Q = [tuple(p) for p in P]; kr(Q, .14, z0 - .62, z0 - .36, H); kr(Q, .34, z0 - .38, z0 - .16, H); kr(Q, .52, z0 - .18, z0 + .04, H, 'blei')
         for i in range(4):
-            j = (i + 1) % 4; B.f([(*A[i], z0), (*A[j], z0), (*C[j], z1), (*C[i], z1)], S); B.leiste([(*C[i], z1), (*C[j], z1)], .3, .22, 'blei'); B.leiste([(*A[i], z0 - .05), (*A[j], z0 - .05)], .3, .3, H); L = math.dist(P[i], P[j]); n = max(1, int(L / gab)); u = (P[j] - P[i]) / L; m = np.array([-u[1], u[0]])
-            for k in range(n): q = P[i] + u * L * (k + .5) / n - m * .42; B.gaube((*q, z0 + 1.1), m, 1.25, 1.75, 1.2, 'blei', 'blei', [fen(.625, z0 + 1.3, .8, 1.4, 's', 2, 3, 'ws')], False)
+            j = (i + 1) % 4; B.f([(*A[i], z0), (*A[j], z0), (*C[j], z1), (*C[i], z1)], S); L = math.dist(P[i], P[j]); u = (P[j] - P[i]) / L; m = np.array([-u[1], u[0]])
+            for k in fenster(i, L): gaupe(P[i] + u * k + m * .12, m, z0 + 1.15)
+        kr([tuple(c) for c in C], .14, z1 - .14, z1 + .06, 'blei')
         e = min(math.dist(P[0], P[1]), math.dist(P[1], P[2])) / 2; lang = math.dist(P[0], P[1]) > math.dist(P[1], P[2]); q = [(P[1] + P[2]) / 2, (P[3] + P[0]) / 2] if lang else [(P[0] + P[1]) / 2, (P[2] + P[3]) / 2]; v = (q[1] - q[0]) / math.dist(*q); q = [q[0] + v * e, q[1] - v * e]; r = [(*x, zd) for x in q]
-        for i in range(4): j = (i + 1) % 4; a, b = (*C[i], z1), (*C[j], z1); s = sorted(r, key=lambda x: math.dist(x[:2], C[i])); t = sorted(r, key=lambda x: math.dist(x[:2], C[j])); B.f([a, b, t[0]] if s[0] == t[0] else [a, b, t[0], s[0]], S)
-        B.leiste(r, .35, .14, 'blei')
-    # ---- Flügel an der Leine ----
-    xa, xb = -31.2, -19.8
-    B.wand((xa, -26.), (xa, -3.6), 0, zt, D, [fass(7)]); B.wand((xa, 15.4), (xa, 36.4), 0, zt, D, [fass(7)]); B.wand((xb, 16.), (xb, -21.), 0, zt, D, [fass(5)])
-    B.wand((xa, -3.6), (xa, 15.4), 5., zt, D, [ges(9.5), ges(zt - .7), ges(zt - .2)])
-    P = [(xa, 38.), (xb, 38.), (xb, -28.), (xa, -28.)]; mansarde(P, zt, zk, zf, 1.2)
-    B.wand((xb, 41.), (xb, 16.), 0, zt, D, gem); B.wand((xa, 36.4), (xa, 41.), 0, zt, D, gem)
-    # Loggia (Laves) auf Rundbogensockel
-    q = [(xa, -3.6), (-36.4, -3.6), (-36.4, 15.4), (xa, 15.4)]
-    B.zug(q, 0, 5.1, H, lambda i, L: [ges(.9), ges(4.7)] + [t for k in range(7 if L > 9 else 1) for u in [(L - 1.) * (k + .5) / (7 if L > 9 else 1) + .5] for t in fen(u, 1.2, 1.5, 2.6, 'b', 2, 3, 'ws') + bogen(u, 1.2, 1.5, 2.6, .35)], False); B.f([(*p, 5.1) for p in q], 'pave'); B.balustrade(q, 5.1, .9, H, .45, False)
-    i_ = [(xa, -2.6), (-35., -2.6), (-35., 14.4), (xa, 14.4)]; B.zug(i_, 5.1, 12.4, 'pls', lambda i, L: [t for k in range(7 if L > 9 else 1) for u in [(L - 1.) * (k + .5) / (7 if L > 9 else 1) + .5] for t in fen(u, 5.8, 1.9, 5., 'r', 2, 5, 'ws', 'hi')], False)
-    for y in np.linspace(-3., 14.8, 8): B.saeule(-36., y, 5.1, 12., .36, 'pls')
-    for x in (-33.4,): [B.saeule(x, y, 5.1, 12., .36, 'pls') for y in (-3., 14.8)]
-    B.zug(q, 12., 13.2, H, lambda i, L: [ges(13.)], False); B.f([(*p, 12.) for p in q][::-1], 'pls'); B.f([(*p, 13.2) for p in q], 'rf'); [figur(B, -36., y, 13.2, 1.9, 'dh') for y in np.linspace(-2.4, 14.2, 7)]
+        for i in range(4):
+            j = (i + 1) % 4; a, b = (*C[i], z1), (*C[j], z1); s = min(r, key=lambda x: math.dist(x[:2], C[i])); t = min(r, key=lambda x: math.dist(x[:2], C[j]))
+            for T in ([[a, b, t]] if s == t else [[a, b, t], [a, t, s]]): B.f(T, S)
+        B.leiste(r, .35, .12, 'blei')
+    # ---- Flügel an der Leine: rundum geschlossen, Fenster nur wo er frei steht ----
+    xa, xb = -31.2, -19.8; P = [(xa, 38.), (xb, 38.), (xb, -28.), (xa, -28.)]
+    WW = [28 - 25.6 + 2.6 + d for d in (0, 5.2, 10.4, 15.6)] + [28 + 15.4 + 2.2 + d for d in (0, 5.2, 10.4, 15.6)]       # vier Achsen je Seite der Loggia
+    B.wand(P[0], P[1], 0, zt, D); B.wand(P[2], P[3], 0, zt, D); B.wand(P[1], P[2], 0, zt, D, [gem]); B.wand(P[3], P[0], 0, zt, D, [gem] + [achse(u) for u in WW] + [[*auf(28 + 5.9 + d, 10., 2.1, 2.95, H, 's'), *fen(28 + 5.9 + d, 10.5, 1.5, 2.1, 's', 2, 3, 'ws')] for d in (-6., 0, 6.)])
+    mansarde(P, zt, zk, zf, lambda i, L: [] if i % 2 == 0 else [u for u in np.arange(6., 62, 4.35)] if i == 3 else [u for u in np.arange(23., 58, 4.35)])
+    # Loggia (Laves) auf Rundbogensockel, verglast zwischen den Säulen, Vasen auf dem Dach
+    xl = -36.4; q = [(xa + .1, -3.6), (xl, -3.6), (xl, 15.4), (xa + .1, 15.4)]; K = [(xa + .4, -3.6), (xl, -3.6), (xl, 15.4), (xa + .4, 15.4)]
+    B.zug(q, 0, 5.1, H, lambda i, L: [ges(.9), ges(4.6)] + [t for k in range(7 if L > 9 else 1) for u in [(L - 1.) * (k + .5) / (7 if L > 9 else 1) + .5] for t in ring(u, 1.2, 1.6, 2.7, .32, H) + fen(u, 1.2, 1.6, 2.7, 'b', 2, 3, 'ws') + auf(u, 3.85, .34, .5, H)], False); kr(K, .12, 5., 5.35, H, 'pave')
+    i_ = [(xa + .1, -3.0), (-35.8, -3.0), (-35.8, 14.8), (xa + .1, 14.8)]; B.zug(i_, 5.3, 12., N, lambda i, L: [t for k in range(7 if L > 9 else 1) for u in [(L - (.9 if L > 9 else 2.)) * (k + .5) / (7 if L > 9 else 1) + (.45 if L > 9 else 1.)] for t in fen(u, 5.5, 2.2 if L > 9 else 2.7, 6.1, 'r', 2 if L > 9 else 3, 3, 'ws', 'hi')], False)
+    for y in np.linspace(-3.15, 14.95, 8): B.saeule(-36., y, 5.35, 11.9, .3, N)
+    for y in (-3.15, 14.95): [B.saeule(x, y, 5.35, 11.9, .3, N) for x in (-34.5, -31.8)]
+    kr(K, .06, 11.88, 12.35, H); kr(K, .0, 12.33, 12.95, H); kr(K, .3, 12.9, 13.2, H, 'rf')
+    for y in np.linspace(-2.4, 14.2, 4):
+        for d in ((-.55, .55)): B.kasten(-36.25, y + d - .24, 13.15, .48, .48, .22, 'dh'); B.dreh(-36., y + d, [(13.35, .17), (13.5, .1), (13.6, .13), (13.85, .34), (14.15, .36), (14.25, .27), (14.45, .27), (14.6, .4), (14.68, .38), (14.68, .02)], 'dh', 10)
     # Südpavillon, leicht gedreht
     P = [(-37.2, 50.8), (-18., 53.4), (-16.6, 40.), (-35.8, 36.6)]
-    for i, n in enumerate((3, 3, 4, 3)): a, b = P[i], P[(i + 1) % 4]; B.wand(a, b, 0, zt + .8, D, [fass(n, 2.2 if i else 3.)])
-    mansarde(P, zt + .8, zk + .9, zf + .5, 1.2)
+    for i in range(4): a, b = P[i], P[(i + 1) % 4]; B.wand(a, b, 0, zt + .8, D, [fass([4.2, 9.2, 14.2] if i == 0 else gl(3, 2.2) if i == 3 else [])])
+    mansarde(P, zt + .8, zk + .9, zf + .5, lambda i, L: [4.2, 9.2, 14.2] if i == 0 else [3.6, 7.2, 10.8] if i == 3 else [4., 9.4] if i == 1 else [])
     # mittlerer Pavillon und schräger Nordflügel
     P = [(-36.4, -25.6), (-21.6, -25.6), (-21.6, -39.), (-36.4, -39.)]
-    for i, n in enumerate((4, 3, 4, 3)): B.wand(P[i], P[(i + 1) % 4], 0, zt + .4, D, [fass(n, 1.6)])
-    mansarde(P, zt + .4, zk + .4, zf + .3, 1.2)
-    w = np.array([11., -48.]); w /= np.linalg.norm(w); m = np.array([-w[1], w[0]]); o = np.array([-28.4, -34.]); q = lambda u, v: tuple(o + w * u + m * v); P = [q(0, -7.), q(0, 7.), q(50., 7.), q(50., -7.)]; P = P if sg.LinearRing(P).is_ccw is False else P[::-1]; k = [i for i in range(4)]
+    for i in range(4): a, b = P[i], P[(i + 1) % 4]; B.wand(a, b, 0, zt + .4, D, [fass([2.6] if i == 0 else gl(3, 1.6) if i == 3 else [])])
+    mansarde(P, zt + .4, zk + .4, zf + .3, lambda i, L: [3.4, 6.7, 10.] if i == 3 else [2.6] if i == 0 else [])
+    w = np.array([11., -48.]); w /= np.linalg.norm(w); m = np.array([-w[1], w[0]]); o = np.array([-28.4, -34.]); q = lambda u, v: tuple(o + w * u + m * v); P = [q(0, -7.), q(0, 7.), q(50., 7.), q(50., -7.)]; P = P if sg.LinearRing(P).is_ccw is False else P[::-1]
     for i in range(4):
-        a, b = P[i], P[(i + 1) % 4]; L = math.dist(a, b)
-        if min(a[1], b[1]) > -36: B.wand(a, b, 0, zt, D, gem); continue
-        B.wand(a, b, 0, zt, D, [fass(13 if L > 20 else 4)])
-    mansarde(P, zt, zk, zf, 1.2)
-    # ---- Hofflügel (Klassizismus, heller Sandstein) ----
-    N, Z = 'pls', 14.4
-    def hell(n, rand=1.2): return lambda L: [ges(.9), ges(4.9), ges(5.4), ges(Z - 1.1), ges(Z - .25), *fugen((1.7, 2.4, 3.1, 3.8, 4.5), L, [(rand + (L - 2 * rand) * (i + .5) / n, 2.4) for i in range(n)])] + [t for i in range(n) for u in [rand + (L - 2 * rand) * (i + .5) / n] for t in [*fen(u, 1.5, 1.5, 2.6, 'r', 2, 3, 'ws'), *auf(u, 6.2, 2.2, 3.3, H), *fen(u, 6.4, 1.5, 2.9, 'r', 2, 4, 'ws'), *auf(u, 9.45, 2.5, .26, H), *lin([(u - 1.2, 9.75), (u, 10.35), (u + 1.2, 9.75)], True), *fen(u, 11., 1.4, 1.9, 'r', 2, 3, 'ws')]]
-    B.wand((36.8, -21.), (xb, -21.), 0, Z, N, [hell(15)]); B.wand((36.8, 15.2), (36.8, -21.), 0, Z, N, [hell(9)]); B.wand((36.8, 21.), (36.8, 15.2), 0, Z, N, [hell(1)])
-    hof = [(-15., 13.4), (-15., -6.), (16.6, -6.), (16.6, 13.4)]; [B.wand(hof[i], hof[(i + 1) % 4], 0, Z, N, [hell(5 if i % 2 == 0 else 8)]) for i in range(4)]
-    G = sg.box(xb, -21., 36.8, 58.).difference(sg.Polygon(hof)).difference(sg.box(24., 21., 38., 49.6)); [B.f([(*V[i], Z) for i in t], 'rf') for V, T, _ in felder(G) for t in T]; B.f([(*p, .1) for p in hof], 'pave')
-    for a, b in (((36.8, -21.), (xb, -21.)), ((36.8, 21.), (36.8, -21.))): L = math.dist(a, b); u = (np.array(b) - a) / L; n = np.array([-u[1], u[0]]); B.leiste([(*a, Z - .1), (*b, Z - .1)], .5, .7, H, (*n, 0)); [B.prisma([tuple(np.array(a) + u * (j * .7 + .2)), tuple(np.array(a) + u * (j * .7 + .5)), tuple(np.array(a) + u * (j * .7 + .5) + n * .5), tuple(np.array(a) + u * (j * .7 + .2) + n * .5)], Z - .6, Z - .32, H) for j in range(int(L / .7))]
-    B.kasten(-12., -25., 3.6, 10., 4., .5, 'be'); [B.dreh(x, -24.4, [(0, .2), (3.6, .2)], 'zugd') for x in (-11.4, -7., -2.6)]
-    B.zug([(28., -12.), (36., -12.), (36., -19.6), (28., -19.6)], Z, Z + 3.4, 'zugd'); [B.kasten(29 + (k % 4) * 1.7, -18.6 + (k // 4) * 2., Z + 3.4, 1.3, 1.5, .5, 'dark') for k in range(12)]; B.kasten(33.4, -11., Z, 3.2, 25., 2., N, 'rf')
-    # ---- Portikus zur Leinstraße ----
-    x0, x1, y0, y1 = 24., 38., 21., 49.6; ze, zg = 17.2, 21.6; ym = (y0 + y1) / 2; W = y1 - y0
-    B.wand((x1, y1), (x1, y0), 0, ze, N, [lambda L: [ges(2.6), ges(ze - 1.)] + [t for k in (-2, -1, 0, 1, 2) for u in [L / 2 + k * 4.75] for t in [*tuer(u, 2.8, 1.9, 4.4, 'r', 'holz'), *auf(u, 7.3, 2.8, .3, H), *fen(u, 9., 2.2, 1.9, 'b', 4, 2, 'dark', 'hi'), *bogen(u, 9., 2.2, 1.9, .3)]]]); B.wand((x0, y0), (x0, y1), Z, ze, N); B.wand((x1, y0), (x0, y0), 0, ze, N); B.wand((x0, y1), (x1, y1), 0, ze, N)
-    xp = 45.4; zs = 2.6; B.kasten(x1, y0 + .4, 0, xp - x1 - .2, W - .8, zs, H); [B.kasten(xp - .3, y0 + 3.6, 0, .42 * (13 - i), W - 7.2, .2 * (i + 1), H) for i in range(12)]; [B.kasten(xp - .4, y, 0, 5.6, 3.2, zs, H) for y in (y0 + .4, y1 - 3.6)]
-    def kor(x, y):          # korinthische Säule mit Kanneluren
-        B.kasten(x - 1.05, y - 1.05, zs, 2.1, 2.1, .4, H); B.dreh(x, y, [(zs + .4, 1.), (zs + .7, 1.), (zs + .85, .84), (zs + 1.1, .8)], H, 20); B.dreh(x, y, [(zs + 1.1, .77), (9., .74), (ze - 2.9, .66)], H, 20); [B.leiste([(x + r * math.cos(a), y + r * math.sin(a), z) for z, r in ((zs + 1.1, .78), (9., .75), (ze - 2.9, .67))], .1, .07, H, (math.cos(a), math.sin(a), 0)) for a in np.linspace(0, 2 * pi, 21)[:-1]]
-        B.dreh(x, y, [(ze - 2.9, .74), (ze - 2.7, .74), (ze - 2.6, .66), (ze - 2.1, .82), (ze - 1.9, .74), (ze - 1.5, .95), (ze - 1.35, 1.)], H, 8); B.kasten(x - 1.05, y - 1.05, ze - 1.35, 2.1, 2.1, .25, H)
-    for y in np.linspace(y0 + 1.6, y1 - 1.6, 6): kor(xp - 1.7, y)
-    for y in (y0 + 1.6, y1 - 1.6): B.kasten(x1, y - .9, zs, .5, 1.8, ze - zs - 1.1, H)
-    q = [(x1, y1 - .3), (xp - .5, y1 - .3), (xp - .5, y0 + .3), (x1, y0 + .3)]; B.zug(q, ze - 1.1, ze + 1.1, H, lambda i, L: [ges(ze - .5), ges(ze + .85)], False); B.f([(*p, ze - 1.1) for p in q][::-1], N); a, b = (xp - .5, y1 - .3), (xp - .5, y0 + .3); L = y1 - y0 - .6
-    B.wand(a, b, ze + 1.1, zg + .9, N, [], [(0, zg - ze - .2), (L / 2, 0), (L, zg - ze - .2)]); B.leiste([(xp - .5, y1 + .3, ze + 1.25), (xp - .5, ym, zg + 1.2), (xp - .5, y0 - .3, ze + 1.25)], .55, 1., H, (1, 0, 0)); B.leiste([(xp - .5, y1 + .3, ze + 1.), (xp - .5, y0 - .3, ze + 1.)], .4, 1., H, (1, 0, 0)); [B.kasten(xp - .5, y0 + .5 + j * .72, ze + .55, .75, .32, .3, H) for j in range(int(W / .72))]
-    for k, r in ((-3.6, .5), (-2.1, .75), (-.7, .9), (.7, .9), (2.1, .75), (3.6, .5)): B.dreh(xp - .3, ym + k, [(ze + 1.4, r * .5), (ze + 1.4 + r * 1.2, r * .45), (ze + 1.4 + r * 2.1, r * .3), (ze + 1.4 + r * 2.5, .05)], H, 8)
-    for s, y in ((1, y1 + .5), (-1, y0 - .5)): F = [(x0 - .3, y, ze + 1.2), (xp + .4, y, ze + 1.2), (xp + .4, ym, zg + 1.4), (x0 - .3, ym, zg + 1.4)]; B.f(F if s > 0 else F[::-1], 'blei'); B.leiste([(x0, y - s * .4, ze + .6), (xp, y - s * .4, ze + .6)], .8, .5, H, (0, s, 0))
-    B.wand((x0, y0 - .2), (x0, y1 + .2), ze - .1, zg + 1.3, N, [], [(0, zg - ze + .2), (W / 2 + .2, 0), (W + .4, zg - ze + .2), (W + .4, zg - ze + 1.4), (0, zg - ze + 1.4)]); B.leiste([(x0, ym, zg + 1.4), (xp + .4, ym, zg + 1.4)], .4, .15, 'blei')
-    # ---- Plenarbau Süd ----
+        a, b = P[i], P[(i + 1) % 4]; L = math.dist(a, b); us = [] if min(a[1], b[1]) > -36 else [u for u in gl(12 if L > 20 else 3)(L) if L < 20 or (np.array(a) + (np.array(b) - a) * u / L)[1] < -41.5]
+        B.wand(a, b, 0, zt, D, [fass(us)])
+    mansarde(P, zt, zk, zf, lambda i, L: [] if min(P[i][1], P[(i + 1) % 4][1]) > -36 else [u for u in gl(12 if L > 20 else 3)(L) if L < 20 or (np.array(P[i]) + (np.array(P[(i + 1) % 4]) - P[i]) * u / L)[1] < -42.5])
+    # ---- Hoftrakt: Nordseite gelb verputzt, Hof hell, zur Leinstraße Sandstein ----
+    Z = 14.; ZS = 16.9; hof = [(-15., 13.4), (-15., -5.6), (15.6, -5.6), (15.6, 13.4)]; BX = sg.Polygon([(-20.2, -21), (37., -21), (37., 17), (30.6, 17), (30.6, 58.), (-20.2, 58.)])
+    def nord(L): return [ges(.9), ges(4.7), ges(5.1), ges(9.5)] + [q for u in np.arange(L - 37.2 + 2.3, L - 1, 3.42) for q in (achse(u, 1.35) if u < 10.5 or u > 27. else [*auf(u, 5.5, 1.95, 3.35, H), *fen(u, 5.8, 1.35, 2.8, 'r', 2, 4, 'ws'), *auf(u, 8.85, 2.25, .2, H), *auf(u, 10., 1.95, 2.95, H, 's'), *fen(u, 10.2, 1.35, 2.4, 's', 2, 4, 'ws')])]
+    B.wand((17.4, -21.), (-19.8, -21.), 0, Z, D, [nord]); kr([(17.4, -21.), (-19.8, -21.), (-19.8, -20.), (17.4, -20.)], .4, Z - .5, Z - .02, H, 'blei')
+    def hell(n, rand=1.2): return lambda L: [ges(.9), ges(4.7), ges(9.6), ges(Z - .75)] + [t for i in range(n) for u in [rand + (L - 2 * rand) * (i + .5) / n] for t in [*fen(u, 1.5, 1.5, 2.6, 'r', 2, 3, 'ws'), *fen(u, 6.2, 1.5, 2.9, 'r', 2, 4, 'ws'), *auf(u, 9.25, 2.3, .2, H), *fen(u, 10.4, 1.4, 2.2, 'r', 2, 3, 'ws')]]
+    for i in range(4): B.wand(hof[i], hof[(i + 1) % 4], 0, Z, N, [hell(5 if i % 2 == 0 else 8)])
+    G = BX.difference(sg.Polygon(hof)); [B.f([(*V[i], Z) for i in t], 'rf') for V, T, _ in felder(G) for t in T]; B.f([(*p, .1) for p in hof], 'pave'); [B.kasten(min(a[0], b[0]) - .15, min(a[1], b[1]) - .15, Z - .1, abs(a[0] - b[0]) + .3, abs(a[1] - b[1]) + .3, .5, 'blei', None, 'blei') for a, b in zip(hof, hof[1:] + hof[:1])]
+    # Straßenflügel mit Eckbau und Attika
+    W1 = sg.box(29., -21.2, 36.8, 17.).union(sg.box(17., -21.2, 36.8, -14.)).union(sg.box(24., 6., 31.4, 22.)).simplify(.01); R = list(sg.polygon.orient(W1, -1.).exterior.coords)
+    def giebelfen(u, w=1.6): return [*fen(u, 1.6, w, 2.1, 'r', 2, 2, 'ws'), *auf(u, 5.7, w + .56, 3.6, H), *fen(u, 5.9, w, 3.1, 'r', 2, 4, 'ws'), *auf(u, 9.2, w + .9, .22, H), *auf(u, 11.1, w + .56, 3., H), *fen(u, 11.2, w, 2.7, 'r', 2, 3, 'ws'), *auf(u, 14.1, w + .95, .2, H), {'c': H, 's': [{'p': [(u - w / 2 - .55, 14.3), (u + w / 2 + .55, 14.3), (u, 14.95)]}]}]
+    def eck(L, us): return [ges(.9), ges(4.6), ges(5.3), ges(10.4), *fugen([1.5 + .56 * k for k in range(6)], L, [(u, 2.3) for u in us]), *[t for u in us for t in giebelfen(u)]]
+    for a, b in zip(R, R[1:]):
+        L = math.dist(a, b); us = []
+        if abs(a[0] - 36.8) < .1 and abs(b[0] - 36.8) < .1: us = [2.6 + 4.05 * k for k in range(7)]
+        elif abs(a[1] + 21.2) < .1 and abs(b[1] + 21.2) < .1: us = [3.6, L / 2, L - 3.6]
+        B.wand(a, b, 0, ZS, N, [lambda L, us=us: eck(L, us)] if us else [ges(10.4)])
+    def konsolen(P, z, e):         # Konsolen unter dem Hauptgesims
+        q = list(sg.polygon.orient(P, -1.).exterior.coords)
+        for a, b in zip(q, q[1:]):
+            a, b = np.array(a), np.array(b); L = math.dist(a, b); d = (b - a) / L; n = np.array([-d[1], d[0]]); k = max(1, round(L / .85))
+            for j in range(k): o = a + d * L * (j + .5) / k; B.prisma([tuple(o - d * .16 - n * .05), tuple(o + d * .16 - n * .05), tuple(o + d * .16 + n * e), tuple(o - d * .16 + n * e)], z, z + .3, H, None, H)
+    kr(W1, .08, ZS - 1.6, ZS - 1.35, H); kr(W1, .2, ZS - .95, ZS - .78, H); konsolen(W1, ZS - .8, .5); kr(W1, .62, ZS - .52, ZS - .2, H); kr(W1, .78, ZS - .22, ZS, H, 'blei')
+    AT = sg.box(17.2, -21., 36.6, -17.6).union(sg.box(33.2, -21., 36.6, -9.)); kr(AT, 0, ZS - .05, 19., N); kr(AT, .12, 18.55, 18.75, H); kr(AT, .34, 18.75, 19.05, H, 'blei')
+    nische(np.array([37.2, -13.75]), np.array([37.2, -20.85]), np.array([1., 0]), 4.2, 14.95, .45, N); B.kasten(36.7, -20.95, 0, .5, 7.3, 4.4, N, None, N); B.kasten(36.7, -20.95, 14.8, .55, 7.3, .2, H, None, H)         # Eckachse tritt leicht vor, großes Fenster
+    B.wand((37.2, -13.75), (37.2, -20.85), 4.4, 14.8, N, [ges(5.3), ges(10.4), *auf(3.55, 5.6, 2.9, 3.6, H), *fen(3.55, 5.8, 2.3, 3.2, 'r', 3, 4, 'ws'), *[t for s in (-1, 1) for t in auf(3.55 + s * 2.1, 5.5, .5, 4.2, H) + auf(3.55 + s * 2.1, 9.5, .7, .25, H)], *auf(3.55, 11.1, 2.9, 3., H), *fen(3.55, 11.2, 2.3, 2.7, 'r', 3, 3, 'ws'), *auf(3.55, 14.05, 3.3, .2, H), {'c': H, 's': [{'p': [(1.85, 14.25), (5.25, 14.25), (3.55, 14.78)]}]}])
+    # Säulenvorhalle um die Ecke
+    V1 = sg.box(17.6, -24., 39.2, -21.).union(sg.box(36.6, -24., 39.2, -13.4)); kr(V1, 0, 3.7, 4.1, H); kr(V1, .14, 4.08, 4.32, H, 'blei'); kr(V1, .0, 0, .12, 'pave')
+    for x, y in [(x, -23.7) for x in np.linspace(18., 38.8, 9)] + [(38.8, y) for y in (-21.2, -18.6, -16., -13.9)]: B.kasten(x - .36, y - .36, .1, .72, .72, .16, H); B.dreh(x, y, [(.25, .34), (.4, .32), (1.6, .31), (3.2, .26), (3.3, .32), (3.5, .38)], H, 14); B.kasten(x - .4, y - .4, 3.48, .8, .8, .24, H, None, H)
+    # Altan im Vorhof: Arkaden mit eisernem Geländer
+    V2 = [(-8.8, -20.9), (-8.8, -25.9), (5.8, -25.9), (5.8, -20.9)]; V2 = V2[::-1]
+    for i in range(3):
+        a, b = V2[i], V2[i + 1]; L = math.dist(a, b); k = 5 if L > 9 else 1; e = (L - .7) / k; w_ = 2.05 if k > 1 else 3.5; h = 3. if k > 1 else 2.95
+        o = [oeff(.35 + e * (j + .5), 0, w_, h, 'b') if k > 1 else [(.35 + e / 2 + x, z) for x, z in [(-w_ / 2, 0), (w_ / 2, 0)] + [(w_ / 2 * math.cos(t), 1.75 + 1.2 * math.sin(t)) for t in np.linspace(0, pi, 12)]] for j in range(k)]; B.loch(a, b, 0, [(0, 0), (L, 0), (L, 3.7), (0, 3.7)], o, .55, H); d = (np.array(b) - a) / L; n = np.array([-d[1], d[0]])
+        for j in range(k + 1): c = np.array(a) + d * (.35 + e * j if k > 1 else (.45 if j == 0 else L - .45)); B.prisma([tuple(c - d * .2 - n * .1), tuple(c + d * .2 - n * .1), tuple(c + d * .2 + n * .09), tuple(c - d * .2 + n * .09)], 0, 3.6, H)
+        for z in (4.05, 4.85): B.leiste([(*(np.array(a) - n * .1), z), (*(np.array(b) - n * .1), z)], .07, .05, 'iron')
+        for j in range(int(L / .3) + 1): c = np.array(a) + d * L * j / int(L / .3) - n * .1; B.stab((*c, 3.9), (*c, 4.88), .018, 'iron', 4)
+    kr(V2, .22, 3.6, 3.92, H, 'pave')
+    B.zug([(27.6, -8.), (33., -8.), (33., -13.4), (27.6, -13.4)], ZS - 3., ZS + 1.2, 'zugd'); B.f([(27.6, -8., ZS + 1.2), (33., -8., ZS + 1.2), (33., -13.4, ZS + 1.2), (27.6, -13.4, ZS + 1.2)], 'rf')
+    # ---- Portikus zur Leinstraße: sechs korinthische Säulen vor tiefer Vorhalle ----
+    x0, xi, xs, xp, y0, y1 = 22.4, 32.4, 37.9, 39., 21., 49.6; ym = (y0 + y1) / 2; zs = 2.6; za = 14.7; ze = 16.9; zg = 20.45; W = y1 - y0; sl = (zg - ze) / (W / 2 + .9)
+    FR = sg.box(x0, y0, xp, y1)
+    def innen(L):
+        t = [ges(zs + 1.), ges(8.8), ges(za - .4)]
+        for k in range(-2, 3):
+            u = L / 2 + k * 4.95; t += [*auf(u, zs, 3., 5.3, H), *auf(u, 7.9, 3.4, .3, H), *ring(u, 9.3, 2.9, 3.2, .34, H), *fen(u, 9.3, 2.9, 3.2, 'b', 4, 4, 'dark', 'hi')]
+            t += [*fen(u, zs + .06, 2.2, 4.8, 'r', 2, 3, 'dark', 'hi')] if abs(k) < 2 else [*fen(u, zs + 1.2, 2., 3.6, 'r', 2, 3, 'dark')]
+        for k in range(6): t += pil(L / 2 + (k - 2.5) * 4.95, zs, za, .95, H) if 0 < k < 5 else []
+        return t
+    B.wand((xi, y1), (xi, y0), 0, za + .3, N, [innen]); B.wand((x0, y0), (x0, y1), Z - .3, ze, N)
+    for y, s in ((y0, -1), (y1, 1)):          # Seitenwände bis zur Antenstirn
+        yy = sorted((y, y - s * 1.)); B.kasten(x0, yy[0], 0, xi - x0 + 1.3, 1., za + .3, N, None, N); B.kasten(xi + .5, min(y - s * 1.1, y + s * .1), zs, .9, 1.2, .5, H); B.kasten(xi + .5, min(y - s * 1.08, y + s * .08), za - 1.3, .88, 1.16, 1.2, H)
+    B.kasten(x0 + .1, y0 + .3, 0, xp - x0 + .4, W - .6, zs, H, 'pave')
+    for i in range(12): B.kasten(xp - .5, y0 + 3.6, 0, .5 + .42 * (13 - i), W - 7.2, .2 * (i + 1), H)
+    for y in (y0 + .2, y1 - 3.7): B.kasten(xp - .4, y, 0, 5.7, 3.5, zs - .25, H); B.kasten(xp - .4, y - .1, zs - .27, 5.8, 3.7, .27, H, None, H)
+    for y in (y0 + 3.9, y1 - 3.9): [B.stab((xp + a_, y, z), (xp + a_, y, z + .95), .03, 'iron', 6) for a_, z in ((.5, zs), (4.6, .7))]; B.stab((xp + .45, y, zs + .95), (xp + 4.65, y, 1.62), .03, 'iron', 6)
+    def kor(x, y):          # korinthische Säule mit Kanneluren und zwei Blattkränzen
+        B.kasten(x - 1., y - 1., zs - .02, 2., 2., .36, H); B.dreh(x, y, [(zs + .32, .98), (zs + .6, .98), (zs + .72, .82), (zs + .86, .9), (zs + 1., .8)], H, 20); B.dreh(x, y, [(zs + .98, .75), (9., .71), (za - 2., .63)], H, 20)
+        [B.leiste([(x + r * math.cos(a), y + r * math.sin(a), z) for z, r in ((zs + 1., .73), (9., .69), (za - 2., .61))], .11, .09, H, (math.cos(a), math.sin(a), 0)) for a in np.linspace(0, 2 * pi, 21)[:-1]]
+        B.dreh(x, y, [(za - 2.05, .72), (za - 1.92, .72), (za - 1.9, .6), (za - .9, .64), (za - .35, .84)], H, 12)
+        for z, h, r, k0 in ((za - 1.9, .72, .62, 0.), (za - 1.5, .85, .66, .5)):
+            for i in range(8): w = (i + k0) * pi / 4; e, f = np.array([math.cos(w), math.sin(w)]), np.array([-math.sin(w), math.cos(w)]); p_ = lambda d, k, zz: (*(np.array([x, y]) + e * d + f * k), zz); B.f([p_(r - .02, -.2, z), p_(r - .02, .2, z), p_(r + .14, .17, z + h * .75), p_(r + .14, -.17, z + h * .75)], H); B.f([p_(r + .14, -.17, z + h * .75), p_(r + .14, .17, z + h * .75), p_(r + .3, .08, z + h), p_(r + .3, -.08, z + h)], H); [B.f([p_(r - .02, k * .2, z), p_(r + .14, k * .17, z + h * .75), p_(r + .3, k * .08, z + h), p_(r - .02, k * .06, z + h)], H) for k in (-1, 1)]; B.f([p_(r - .02, -.06, z + h), p_(r - .02, .06, z + h), p_(r + .3, .08, z + h), p_(r + .3, -.08, z + h)], H)
+        for w in np.arange(4) * pi / 2 + pi / 4: c = np.array([x, y]) + np.array([math.cos(w), math.sin(w)]) * 1.02; B.dreh(c[0], c[1], [(za - .62, .04), (za - .56, .17), (za - .3, .19), (za - .22, .1)], H, 7)
+        B.kasten(x - .98, y - .98, za - .26, 1.96, 1.96, .27, H, None, H)
+    for y in np.linspace(y0 + 1., y1 - 1., 6): kor(xs, y)
+    # Gebälk, Decke, Giebel, Dach
+    kr(FR, 0, za, za + .5, H); kr(FR, .05, za + .48, za + 1.02, H); kr(FR, .13, za + 1., za + 1.12, H); kr(FR, .0, za + 1.1, ze - .3, N); kr(FR, .16, ze - .62, ze - .5, H)
+    for a, b in (((xp, y1), (xp, y0)), ((x0, y1), (xp, y1)), ((xp, y0), (x0, y0))):         # Zahnschnitt und Rankenfries
+        a, b = np.array(a), np.array(b); L = math.dist(a, b); d = (b - a) / L; n = np.array([-d[1], d[0]]); k = round(L / .62)
+        for j in range(k): c = a + d * L * (j + .5) / k; B.prisma([tuple(c - d * .15 - n * .05), tuple(c + d * .15 - n * .05), tuple(c + d * .15 + n * .5), tuple(c - d * .15 + n * .5)], ze - .52, ze - .3, H, None, H)
+        k = round(L / 1.1)
+        for j in range(k): c = a + d * L * (j + .5) / k; r_ = lambda u, z: (*(c + d * u + n * .06), za + 1.36 + z); B.f([r_(-.34, 0), r_(0, -.15), r_(.34, 0), r_(0, .15)], H); [B.f([r_(s * .55 - .1, -.12), r_(s * .55 + .1, -.12), r_(s * .55 + .16, .06), r_(s * .55, .17), r_(s * .55 - .16, .06)], H) for s in ((-1, 1) if j == 0 else (1,))]
+    kr(FR, .62, ze - .32, ze - .08, H); kr(FR, .8, ze - .1, ze + .04, H)
+    for xg, dir_ in ((xp, 1), (x0, -1)):         # Giebelfelder
+        a, b = ((xg, y1), (xg, y0)) if dir_ > 0 else ((xg, y0), (xg, y1)); h = sl * W / 2; B.wand(a, b, ze, ze + h + .3, N, [], [(0, h - .0), (W / 2, 0), (W, h), (W, h + .3), (0, h + .3)])
+    kz = lambda y: ze + (W / 2 + .9 - abs(y - ym)) * sl
+    for s in (-1, 1):
+        ya = ym + s * (W / 2 + .9)
+        for t0, t1, u0, u1, mt in ((.0, .17, x0 - .8, xp + .85, 'blei'), (-.2, .02, x0 - .7, xp + .66, H), (-.62, -.18, x0 - .1, xp + .2, H)):          # Dachplatte und steigendes Gesims: durchgehende Körper
+            Q_ = [(u, *p) for u in (u0, u1) for p in ((ya, ze + t0), (ya, ze + t1), (ym, zg + t1), (ym, zg + t0))]; F = [Q_[:4], Q_[4:]] + [[Q_[i], Q_[(i + 1) % 4], Q_[(i + 1) % 4 + 4], Q_[i + 4]] for i in range(4)]; [B.f(f, mt) for f in F]
+        for j in range(20): y = ym + s * (W / 2) * (j + .5) / 20; z = kz(y) - .42; B.prisma([(xp + .1, y - .15), (xp + .52, y - .15), (xp + .52, y + .15), (xp + .1, y + .15)], z, z + .3, H, None, H)
+    plastik(B, 'loewe', xp + .3, ym + 1.95, ze + .04, 2.1, (0, -1), H); plastik(B, 'loewe', xp + .3, ym - 1.95, ze + .04, 2.1, (0, 1), H)      # Wappen zwischen zwei Schildhaltern
+    for r_, t in ((.95, .22), (.72, .32)): o = [(ym + r_ * .8 * math.cos(w), ze + 1.15 + r_ * math.sin(w)) for w in np.linspace(0, 2 * pi, 17)[:-1]]; B.f([(xp + t, *p) for p in o], H); [B.f([(xp + t, *p), (xp + t, *k), (xp - .05, *k), (xp - .05, *p)], H) for p, k in zip(o, o[1:] + o[:1])]
+    B.kasten(xp - .1, ym - .5, ze + 2.05, .42, 1., .22, H); [B.kasten(xp - .1, ym + k * .34 - .1, ze + 2.25, .38, .2, .3, H) for k in (-1, 0, 1)]
+    # Zwischenbau südlich des Portikus
+    B.kasten(24., 49., 0, 6.8, 10., ZS, N, 'rf'); nische(np.array([31.25, 58.95]), np.array([31.25, 49.6]), np.array([1., 0]), 0, ZS - .35, .5, N); B.wand((31.25, 58.95), (31.25, 49.6), 0, ZS - .35, N, [ges(.9, 0, 2.65), ges(.9, 6.55, 9.35), ges(4.6), ges(10.4), *ring(4.6, 0, 3., 4., .4, H), *auf(4.6, 0, 3., 4., 'dark', 'b'), *fen(4.6, 6., 1.6, 2.9, 'r', 2, 4, 'ws'), *fen(4.6, 11.2, 1.6, 2.6, 'r', 2, 3, 'ws')]); kr(sg.box(24., 49., 31.25, 59.), .45, ZS - .4, ZS + .02, H, 'blei')
+    # ---- Plenarbau Süd: fensterlose Natursteinhülle über verglastem Erdgeschoss ----
     a, b, c, d = -20.4, 31., 57.6, 86.; zp = 14.6
     def plen(i, L):
-        t = [auf(L / 2, 0, L, 3.9, 'dark'), ges(3.95), ges(zp - .4)] + [q for k in range(int(L / 3.)) for q in fen(L / int(L / 3.) * (k + .5), .4, 2.7, 3.2, 'r', 2, 1, 'dark', 'hi')] + [q for z in (6.6, 9.2, 11.8) for q in lin([(.1, z), (L - .1, z)])] + [q for u in np.arange(3.2, L - 1, 3.2) for q in lin([(u, 4.), (u, zp - .5)])]
-        if i == 3: t += [q for k in range(4) for q in fen(L * .52 + k * 2.2, 5., 1.6, 2.6, 'r', 1, 1, 'dark', 'hi')] + auf(L * .52 + 3.3, 4.7, 9.4, .18, H)
-        elif i in (0, 1): t += [q for k in range(int(L / 5.2)) for q in fen(L / int(L / 5.2) * (k + .5), 4.4, 1., 9.6, 'r', 1, 6, 'dark', 'hi')]
+        k = int(L / 3.); t = [auf(L / 2, 0, L, 3.9, 'dark'), ges(3.95), ges(zp - .4)] + [q for j in range(k) for q in fen(L / k * (j + .5), .4, 2.7, 3.2, 'r', 2, 1, 'dark', 'hi')]
+        if i == 3: t += [q for k in range(4) for q in fen(L * .52 + k * 2.2, 4.9, 1.6, 2.6, 'r', 1, 1, 'dark', 'hi')]
+        elif i in (0, 1): t += [q for k in range(int(L / 5.2)) for q in fen(L / int(L / 5.2) * (k + .5), 4.4, 1., 9.4, 'r', 1, 6, 'dark', 'hi')]
         return t
-    E = [(a, d), (b, d), (b, c), (a, c)]; B.zug(E, 0, zp, 'pls', plen); B.f([(*p, zp - .3) for p in E], 'rf'); T = [(-12.6, 78.), (22.6, 78.), (22.6, 60.6), (-12.6, 60.6)]; B.zug(T, zp - .3, 17.4, 'zugd'); B.sattel(-12.6, 22.6, 60.6, 78., 17.4, 19.2, 'tm', .4, True, (4., 4.)); [B.kasten(x, y, 18.6, 1.4, 1., .9, 'zugd') for x in (0., 5., 10.) for y in (66., 70.)]
-    B.kasten(-6., 26.6, Z, 25., 15., .9, 'zugd'); B.f([(-5.6, 41.2, Z + 1.), (18.6, 41.2, Z + 1.), (18.6, 27., Z + 1.), (-5.6, 27., Z + 1.)], 'glh'); [B.leiste([(x, 27., Z + 1.05), (x, 41.2, Z + 1.05)], .14, .1, 'ws') for x in np.linspace(-5.6, 18.6, 9)]; [B.leiste([(-5.6, y, Z + 1.05), (18.6, y, Z + 1.05)], .12, .1, 'ws') for y in np.linspace(27, 41.2, 6)]
-    for x, y, w_, l_, h in ((-10., 46.4, 7., 3., 2.6), (0., 45., 12., 2.4, 2.), (14., 47., 5., 5., 2.8), (-10.6, 30., 2.2, 14., 1.6), (21., 32., 2.2, 24., 1.6), (-8., 52., 16., 2.6, 2.)): B.kasten(x, y, Z, w_, l_, h, 'zugs')
-    B.wand((36.8, 57.6), (36.8, 49.6), 0, Z, N, [hell(2)]); B.wand((31., 57.6), (36.8, 57.6), 0, Z, N); B.wand((xb, 52.8), (-20.4, 57.6), 0, Z, 'pls', []); B.kasten(-21.8, 16.4, Z, 5.4, 10.6, 5.4, D, 'rf')
+    E = [(a, d), (b, d), (b, c), (a, c)]; B.zug(E, 0, zp, N, plen); kr(E, .12, zp - .2, zp + .05, H, 'rf'); B.kasten(a - 1.3, c + (d - c) * .52 - 1.4, 4.35, 1.4, 9.6, .22, H, 'pave', H); yb = c + (d - c) * .52 - 1.35
+    [B.stab((a - 1.24, yb + 9.5 * k / 24, 4.5), (a - 1.24, yb + 9.5 * k / 24, 5.45), .02, 'iron', 4) for k in range(25)]; B.leiste([(a - 1.24, yb, 5.45), (a - 1.24, yb + 9.5, 5.45)], .07, .05, 'iron'); [B.stab((a - 1.24, y, 5.45), (a, y, 5.45), .025, 'iron', 4) for y in (yb, yb + 9.5)]
+    T = [(-12.6, 78.), (22.6, 78.), (22.6, 60.6), (-12.6, 60.6)]; B.zug(T, zp - .3, 17.5, 'zugd'); kr(T, .45, 17.2, 17.45, 'zugd'); B.sattel(-12.6, 22.6, 60.6, 78., 17.4, 19.2, 'tm', .4, True, (4., 4.), False); [B.kasten(x, y, 17.4, 1.4, 1., 1.9, 'zugd') for x in (0., 5., 10.) for y in (66., 70.)]
+    B.kasten(-6., 26.6, Z - .1, 25., 15., 1., 'zugd'); B.kasten(-5.6, 27., Z + .8, 24.2, 14.2, .2, 'glh'); [B.leiste([(x, 27., Z + 1.02), (x, 41.2, Z + 1.02)], .14, .1, 'ws') for x in np.linspace(-5.6, 18.6, 9)]; [B.leiste([(-5.6, y, Z + 1.02), (18.6, y, Z + 1.02)], .12, .1, 'ws') for y in np.linspace(27, 41.2, 6)]
+    for x, y, w_, l_, h in ((-10., 46.4, 7., 3., 2.6), (0., 45., 12., 2.4, 2.), (14., 47., 5., 5., 2.8), (-10.6, 30., 2.2, 14., 1.6), (21., 32., 1.2, 14., 1.6), (-8., 52., 16., 2.6, 2.)): B.kasten(x, y, Z - .1, w_, l_, h, 'zugs')
+    B.kasten(-20.2, 50., 0, 6., 8., Z - .02, N); B.kasten(-22.2, 16.4, Z - .6, 6., 11.4, 5.4, D, 'rf'); kr(sg.box(-22.2, 16.4, -16.2, 27.8), .2, 18.5, 18.85, H, 'rf')

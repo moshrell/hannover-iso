@@ -1,34 +1,81 @@
-# Nikolaikapelle (Ruine, 13./14. Jh.): Grundriss/Höhen LGLN, Gliederung nach Fotos (Wikimedia Commons)
+# Nikolaikapelle (Ruine, 13./14. Jh.): Grundriss/Höhen LGLN (Luftbild, Höhenmodell), Gliederung nach Fotos (Wikimedia Commons). Heutiger Zustand: gepflasterter Platz, kein Rasen; Grabdenkmäler an den Wänden
 from modell import *
+from modell import _bo
 KIRCHE = 0; BLICK = -.7
+# ---- Helfer ----
+class Eb:       # senkrechte Ebene: Mitte p, u nach rechts (von außen gesehen), n nach außen; P(x, e, z)
+    def __init__(s, B, p, u): s.B = B; s.p = np.array(p, float); s.u = np.array(u, float) / np.linalg.norm(u); s.n = np.array([-s.u[1], s.u[0]]); s.N = (*s.n, 0)
+    def P(s, x, e, z): return (*(s.p + s.u * x + s.n * e), z)
+    def platte(s, G, e, mat): s.B.platte(s.P(0, e, 0), (*s.u, 0), (0, 0, 1), G, mat, 0., s.N)
+    def rueck(s, G, e, mat): s.B.platte(s.P(0, e, 0), (*s.u, 0), (0, 0, 1), G, mat, 0., (*-s.n, 0))
+    def linie(s, Q, e, w, h, mat, zu=False): s.B.leiste([s.P(x, e, z) for x, z in Q], w, h, mat, s.N, zu)
+    def strang(s, x0, x1, prof, mat):      # geschlossener Körper: Profil [(e, z)…] (konvex) entlang x
+        A, C = [[s.P(x, e, z) for e, z in prof] for x in (x0, x1)]; c = np.mean(A + C, 0); k = len(prof); fo(s.B, A, c, mat); fo(s.B, C, c, mat); [fo(s.B, [A[i], C[i], C[(i + 1) % k], A[(i + 1) % k]], c, mat) for i in range(k)]
+    def kasten(s, x0, x1, e0, e1, z0, z1, mat): s.strang(x0, x1, [(e0, z0), (e1, z0), (e1, z1), (e0, z1)], mat)
+def fo(B, P, c, mat):       # Fläche eines konvexen Körpers mit Mitte c, Vorderseite außen
+    Q = [np.array(p, float) for p in P]; n = sum(np.cross(Q[a] - Q[0], Q[a + 1] - Q[0]) for a in range(1, len(Q) - 1)); B.f([tuple(q) for q in (Q if n @ (np.mean(Q, 0) - c) < 0 else Q[::-1])], mat)
+def balken(B, p, q, a, b, mat):       # geschlossener Balken p→q, Querschnitt a × b
+    p, q, a, b = (np.array(t, float) for t in (p, q, a, b)); V = [p, p + a, p + a + b, p + b]; W = [v + q - p for v in V]; c = np.mean(V + W, 0); fo(B, V, c, mat); fo(B, W, c, mat); [fo(B, [V[i], W[i], W[(i + 1) % 4], V[(i + 1) % 4]], c, mat) for i in range(4)]
+def pfad(w, zk, zs, beine=(0.,), k=6):      # Spitzbogen: Weite w, Kämpfer zk, Scheitel zs; von links unten über den Scheitel nach rechts unten
+    a, s = w / 2, zs - zk; r = (a * a + s * s) / 2 / a; t = math.asin(min(1, s / r)); R = [(a - r + r * math.cos(t * i / k), zk + r * math.sin(t * i / k)) for i in range(k + 1)]; R[-1] = (0., zs); L = [(-x, z) for x, z in R]; b = [z for z in beine if z < zk - .02]
+    return [(-a, z) for z in b] + L + R[::-1][1:] + [(a, z) for z in b[::-1]]
+def trichter(E, ringe, mat, beine=(0.,), k=6):       # gestuftes Gewände: ringe [(e, w, zk, zs)…] von außen nach innen; mat(i, j, m) mit m = Segmentzahl
+    S = [pfad(w, zk, zs, beine, k) for _, w, zk, zs in ringe]; m = len(S[0]) - 1
+    for i in range(len(ringe) - 1):
+        e0, e1 = ringe[i][0], ringe[i + 1][0]; A, C = S[i], S[i + 1]
+        for j in range(m):
+            q = mat(i, j, m); E.B.f([E.P(A[j][0], e0, A[j][1]), E.P(A[j][0], e1, A[j][1]), E.P(A[j + 1][0], e1, A[j + 1][1]), E.P(A[j + 1][0], e0, A[j + 1][1])], q)
+            if math.dist(A[j], C[j]) > .01: E.B.f([E.P(A[j][0], e1, A[j][1]), E.P(C[j][0], e1, C[j][1]), E.P(C[j + 1][0], e1, C[j + 1][1]), E.P(A[j + 1][0], e1, A[j + 1][1])], q)
+def rand(E, G, e0, e1, mat):       # ausgeschnittene Platte mit Dicke (e0 vorn, e1 hinten), auch mit Löchern
+    for g in (G.geoms if hasattr(G, 'geoms') else [G]):
+        if g.geom_type != 'Polygon' or g.area < .01: continue
+        g = sg.polygon.orient(g, 1.); E.platte(g, e0, mat); E.rueck(g, e1, mat)
+        for R in (g.exterior, *g.interiors): C = list(R.coords); [E.B.f([E.P(p[0], e1, p[1]), E.P(q[0], e1, q[1]), E.P(q[0], e0, q[1]), E.P(p[0], e0, p[1])], mat) for p, q in zip(C, C[1:])]
+def band(P, b): return sg.LineString(P).buffer(b, cap_style='flat', join_style='mitre', mitre_limit=8)
+def rest(w, h, voll):       # Maßwerk im Spitzbogen (Ursprung unten Mitte): voll = Pfosten und Kreis, sonst nur die Reste am Bogen
+    O = sg.Polygon(_bo(w + .06, h + .03, 'g')); I = sg.Polygon(_bo(w - .3, h - .16, 'g')); zk = h - w * .9; T = O.difference(I)
+    for v in (-1, 1): T = T.union(sg.Polygon([(v * w * .5, zk + w * .12), (v * w * .25, zk + w * .2), (v * w * .40, zk + w * .32)])).union(sg.Polygon([(v * w * .42, zk + w * .42), (v * w * .13, zk + w * .55), (v * w * .22, zk + w * .7)]))
+    if voll:
+        e = w / 2; T = T.union(sg.box(-.07, 0, .07, zk + .05)); [T := T.union(sg.LineString([(v * e / 2 + x, zk - .25 + y - _bo(e, e, 'g')[2][1]) for x, y in _bo(e, e, 'g')[2:]]).buffer(.06, 2)) for v in (-1, 1)]; T = T.union(sg.Point(0, zk + w * .42).buffer(w * .24, 5).difference(sg.Point(0, zk + w * .42).buffer(w * .24 - .13, 5)))
+    return T.intersection(O)
+import shapely.affinity as sa
+def epitaph(E, x, z, w, h, art=0, e=0.):       # Grabdenkmal an der Wand: Rahmen, Schrifttafel, Gebälk, geschweifter Aufsatz (art 1: mit Seitenfiguren und Schutzdach)
+    D, K = 'dq', 'dh'; E.kasten(x - w / 2 - .06, x + w / 2 + .06, e - .05, e + .24, z, z + h * .1, D); E.kasten(x - w / 2, x + w / 2, e - .05, e + .1, z + h * .09, z + h * .78, D); rand(E, sg.box(x - w * .3, z + h * .15, x + w * .3, z + h * .7), e + .13, e + .05, K)
+    [E.linie([(x - w * .24, zz), (x + w * .24, zz)], e + .125, .02, .015, D) for zz in np.arange(z + h * .2, z + h * .67, .1)]
+    for v in (-1, 1): E.kasten(x + v * w * .4 - w * .06, x + v * w * .4 + w * .06, e, e + .19, z + h * .1, z + h * .74, D)
+    E.strang(x - w * .56, x + w * .56, [(e - .05, z + h * .73), (e + .2, z + h * .73), (e + .3, z + h * .78), (e + .3, z + h * .8), (e - .05, z + h * .82)], D); G = sg.Polygon([(x + a * w, z + h * b) for a, b in ((-.46, .81), (-.42, .87), (-.3, .88), (-.26, .95), (-.1, .96), (0, 1.), (.1, .96), (.26, .95), (.3, .88), (.42, .87), (.46, .81))]); rand(E, G, e + .14, e - .05, D); rand(E, sa.scale(sg.Point(x, z + h * .885).buffer(w * .14, 5), 1.25, 1.), e + .19, e + .1, K)
+    if art: [plastik(E.B, 'figur', *E.P(x + v * (w * .5 + .22), e + .2, 0)[:2], z + h * .3, h * .3, E.n, D) for v in (-1, 1)]; [E.kasten(x + v * (w * .5 + .22) - .16, x + v * (w * .5 + .22) + .16, e - .05, e + .36, z + h * .27, z + h * .305, D) for v in (-1, 1)]; [fo(E.B, F, c, 'blei') for F, c in _dach(E, x, z + h * .9, w * .5 + .5, .55, e)]
+def _dach(E, x, z, w, t, e):       # zwei geneigte Platten als Schutzdach
+    r = []
+    for v in (-1, 1):
+        A = [np.array(E.P(x, e + q, z + .42 + d)) for q in (-.05, t) for d in (0, .07)]; C = [np.array(E.P(x + v * w, e + q, z + d)) for q in (-.05, t) for d in (0, .07)]; c = np.mean(A + C, 0); r += [([A[0], A[2], C[2], C[0]], c), ([A[1], A[3], C[3], C[1]], c), ([A[2], A[3], C[3], C[2]], c), ([C[0], C[1], C[3], C[2]], c), ([A[0], A[1], C[1], C[0]], c)]
+    return r
+def krone(B, C, a, i, z0, z1, mat, x0):       # Mauerabdeckung in einem Stück: a außen, i innen über den Mauerzug C, ab x0
+    P = sg.Polygon(C); G = P.buffer(a, join_style='mitre').difference(P.buffer(-i, join_style='mitre')).intersection(sg.box(x0, -50, 90, 50)); [B.platte((0, 0, z), (1, 0, 0), (0, 1, 0), G, mat, 0., n) for z, n in ((z1, (0, 0, 1)), (z0, (0, 0, -1)))]
+    for g in (G.geoms if hasattr(G, 'geoms') else [G]): R = list(sg.polygon.orient(g, 1.).exterior.coords); [B.f([(*q, z0), (*p, z0), (*p, z1), (*q, z1)], mat) for p, q in zip(R, R[1:])]
 def bau(B):
-    D, H = 'hs', 'sg'; d = .75; cx, cy = 3.4, -.3
+    D, H, U = 'hs', 'sg', 'dq'; d = .8; r = 4.2; cx, cy = 2.5, .35; k = r * math.tan(pi / 8); xg = -.35; hz = 6.6
+    SO = [(-.05, 0), (.22, 0), (.22, .5), (.1, .62), (-.05, .62)]; WA = [(-.05, 1.72), (.16, 1.74), (.18, 1.86), (-.05, 2.12)]
     # ---- Chor: fünf Seiten des Achtecks, offen, mit Fensterhöhlen ----
-    r = 4.25; f = r / math.cos(pi / 8); C = [(-.3, cy + 4.25), (cx + 1.76, cy + 4.25), (cx + 4.25, cy + 1.76), (cx + 4.25, cy - 1.76), (cx + 1.76, cy - 4.25), (-.3, cy - 4.25)]; rn = np.random.default_rng(3); hz = 6.9
+    C = [(xg + .1, cy + r), (cx + k, cy + r), (cx + r, cy + k), (cx + r, cy - k), (cx + k, cy - r), (xg + .1, cy - r)]
     for i, (a, b) in enumerate(zip(C, C[1:])):
-        L = math.dist(a, b); n = 6; o = [(0, 0), (L, 0)] + [(L * (n - k) / n, hz + (0 if k in (0, n) else rn.uniform(-.3, .12))) for k in range(n + 1)]; ff = [oeff(L * (.5 if L < 4 else .62), 2.2, 1.55, 3.9)] + ([oeff(L * .2, 2.2, 1.2, 3.5)] if L > 4.6 and i == 0 else []); B.loch(a, b, 0, o, ff, d, D, 'rz2')
-        u = (np.array(b) - a) / L; m = np.array([-u[1], u[0]]); P = lambda x, z, e=.02: (*(np.array(a) + u * x + m * e), z); N = (*m, 0); uu = L * (.5 if L < 4 else .62)
-        B.leiste([P(uu + x, 2.2 + z) for x, z in _s(1.95, 4.1)[1:]] + [P(uu - .975, 2.2)], .22, .12, H, N); B.leiste([P(uu - 1.1, 2.12), P(uu + 1.1, 2.12)], .26, .22, H, N)
-        for z, w in ((.7, .3), (1.8, .22)): B.leiste([P(0, z), P(L, z)], w, .16, H, N)
-        [B.leiste([P(L * k / n, hz - .1, -d / 2), P(L * (k + 1) / n, hz - .1, -d / 2)], d + .1, .22, H) for k in range(n) if k % 3 != 1]
-        B.leiste([P(uu, 2.2, -.38), P(uu, 3.1 + rn.uniform(0, .5), -.38)], .12, .14, H, N)
-    for k, p in enumerate(C[1:-1]): m = np.array(p) - [cx, cy]; B.strebe(*p, m, .85, [(0, 2., 1.15), (2., 5.4, .75)], D, H); mm = m / np.linalg.norm(m); [B.kasten(p[0] + mm[0] * .2 - .5, p[1] + mm[1] * .2 - .5, z, 1., 1., .2, H) for z in (5.6,)]
-    B.strebe(.4, cy + 4.25, (0, 1), .85, [(0, 2., 1.1), (2., 5.2, .7)], D, H)
+        L = math.dist(a, b); E = Eb(B, np.mean([a, b], 0), np.array(b) - a); m = L * .13 if i == 0 else -L * .13 if i == 4 else 0; w, h = 1.6, 3.95; z = 2.15
+        B.loch(a, b, 0, [(0, 0), (L, 0), (L, hz), (0, hz)], [oeff(L / 2 + m, z, w, h)], d, D); T = lambda G: sa.translate(G, m, z)
+        rand(E, T(rest(w, h, False)), -.22, -.4, H); rand(E, T(sg.Polygon(_bo(w + .5, h + .28, 'g')).difference(sg.Polygon(_bo(w, h, 'g')))).intersection(sg.box(-9, z, 9, 9)), .07, -.05, H); rand(E, T(sg.Polygon(_bo(w + .5, h + .28, 'g')).difference(sg.Polygon(_bo(w, h, 'g')))).intersection(sg.box(-9, z, 9, 9)), -d + .02, -d - .06, 'rz2')
+        x0, x1 = -L / 2 - (.09 if i else 0), L / 2 + (.09 if i < 4 else 0); E.strang(x0, x1, SO, U); E.strang(x0, x1, WA, H)
+        E.strang(m - w / 2 - .1, m + w / 2 + .1, [(-d + .05, z - .12), (.14, z - .12), (.14, z - .04), (-d + .05, z + .08)], H)
+    krone(B, [(-3., cy + r)] + C[1:-1] + [(-3., cy - r)], .13, d + .1, hz - .08, hz + .09, 'blei', xg + d - .05)
+    for i, p in enumerate(C[1:-1]):
+        n = np.array(p) - [cx, cy]; n /= np.linalg.norm(n); B.strebe(*p, n, .8, [(0, 2., 1.05), (2., 4.4, .8), (4.4, 5.7, .6)], D, H); G = Eb(B, p, (n[1], -n[0])); G.strang(-.5, .5, [(-.3, 0), (1.2, 0), (1.2, .5), (1.08, .62), (-.3, .62)], U); rand(G, sg.Polygon([(-.22, 3.), (.22, 3.), (.22, 3.9), (0, 4.2), (-.22, 3.9)]), .83, .7, 'dq' if i != 1 else 'dh')
+        if i == 1: epitaph(G, 0, 2.55, .85, 1.75, 0, .8)
     # ---- Triumphbogenwand mit steilem Giebel ----
-    a, b = (-.3, cy - 4.9), (-.3, cy + 4.9); L = 9.8; B.loch(b, a, 0, [(0, 0), (L, 0), (L, 5.2), (L - .7, 6.4), (L / 2 + .25, 12.4), (L / 2 - .25, 12.4), (.7, 6.4), (0, 5.2)], [oeff(L / 2, 0, 4.4, 6.), oeff(L / 2, 8.6, .7, 1.7)], .8, D); B.leiste([(-.7 + .8, cy + 4.3, 6.4), (.1, cy, 12.55), (.1, cy - 4.3, 6.4)], .95, .16, H, (0, 0, 1)); B.kasten(-.1, cy - .2, 12.4, .4, .4, .5, H); B.dreh(.1, cy, [(12.9, .16), (13.2, .2), (13.5, .05)], H, 8)
-    B.leiste([(-.28, cy + x, z) for x, z in _s(4.9, 6.25)[1:]] + [(-.28, cy - 2.45, 0)], .26, .14, H, (-1, 0, 0)); B.leiste([(.52, cy + x, z) for x, z in _s(4.9, 6.25)[1:]] + [(.52, cy - 2.45, 0)], .26, .14, H, (1, 0, 0))
-    # ---- Reste des Langhauses ----
-    y = cy - 4.3; B.loch((-.3, y), (-7.2, y), 0, [(0, 0), (6.9, 0), (6.9, 1.7), (6.3, 3.5), (5.4, 4.6), (4., 5.2), (0, 5.3)], [oeff(2.2, 1.9, 1.25, 2.6)], d, D); B.leiste([(-.3 - 2.2 + x, y - .02, 1.9 + z) for x, z in _s(1.6, 2.8)[1:]] + [(-3.3, y - .02, 1.9)], .2, .1, H, (0, -1, 0)); B.leiste([(-.3, y, .7), (-7.2, y, .7)], .3, .16, H, (0, -1, 0)); B.strebe(-4.4, y, (0, -1), .8, [(0, 1.8, .9), (1.8, 3.6, .55)], D, H)
-    y = cy + 4.3; B.loch((-6.9, y), (-.3, y), 0, [(0, 0), (6.6, 0), (6.6, 5.2), (4.6, 4.2), (2.4, 2.4), (.8, 1.1), (0, .7)], [], d, D); B.prisma([(-7.2, cy - 4.3), (-6.5, cy - 4.3), (-6.4, cy + 4.3), (-6.9, cy + 4.3)], 0, .5, D); [B.kasten(-6.9 + .3 * k, cy - 3.2 + 1.5 * k, 0, .6, .8, .3 + .12 * (k % 3), H) for k in range(5)]
-    B.f([(-6.5, cy + 3.6, .05), (cx + 1.6, cy + 3.6, .05), (cx + 3.5, cy + 1.6, .05), (cx + 3.5, cy - 1.6, .05), (cx + 1.6, cy - 3.6, .05), (-6.5, cy - 3.6, .05)], 'pave'); B.kasten(cx + .8, cy - 1., .05, 1., 2., 1., H); B.kasten(cx + .7, cy - 1.1, 1.05, 1.2, 2.2, .15, 'st')
-    # ---- barocke Grabsteine auf der Wiese, Grabplatten an der Wand ----
-    B.f([(-10., 11., .02), (12., 11., .02), (12., 5.6, .02), (-10., 5.6, .02)], 'gras')
-    for x, y, h, w in ((-4.6, 8.2, 2.7, .95), (2.4, 9.4, 2.3, .85), (7.6, 8., 2.5, .9), (-8.4, 9.4, 2.1, .8), (10.2, 1.2, 2.2, .8)):
-        B.kasten(x - w * .62, y - .28, 0, w * 1.24, .56, .3, 'dh'); B.wand((x - w / 2, y + .15), (x + w / 2, y + .15), .3, h, 'dq', [*feld(w / 2, .3 + h * .28, w * .62, h * .3, 'dh', 'dq', 'o'), *auf(w / 2, h * .7, w * .5, h * .12, 'dh', 'o')], _stein(w, h - .3)); B.wand((x + w / 2, y - .15), (x - w / 2, y - .15), .3, h, 'dq', [], _stein(w, h - .3)); Q = _stein(w, h - .3); [B.f([(x - w / 2 + p[0], y + .15, h - p[1]), (x - w / 2 + q[0], y + .15, h - q[1]), (x - w / 2 + q[0], y - .15, h - q[1]), (x - w / 2 + p[0], y - .15, h - p[1])][::s], 'dq') for p, q in zip(Q, Q[1:] + Q[:1]) for s in (1, -1)]
-    for x, z, w, h in ((-1.4, .9, 1., 2.2), (-3.1, .6, .9, 1.7)): B.wand((x - w / 2, cy + 4.42), (x + w / 2, cy + 4.42), z, z + h, 'dh', [*feld(w / 2, z + .2, w * .7, h * .5, 'dq', 'dh'), *auf(w / 2, z + h * .72, w * .5, h * .16, 'dq', 'o')])
-    [B.kasten(x, y, .02, 1.1, 2.1, .1, 'dh') for x, y in ((-1.4, 7.8), (4.6, 7.2), (-7., 6.6))]
-    for x, y in ((9.6, 6.4), (-9., 4.6)): B.stab((x, y, 0), (x, y, 3.6), .06, 'iron', 6); B.dreh(x, y, [(3.6, .1), (3.7, .2), (4.1, .22), (4.2, .05)], 'lampe', 8)
-def _s(w, h):
-    import modell; return modell._bo(w, h, 'g')
-def _stein(w, h):         # geschweifter Umriss, y nach unten
-    P = [(0, h), (0, h * .3), (w * .06, h * .22), (0, h * .16), (w * .14, h * .1), (w * .3, h * .07), (w * .42, 0), (w * .58, 0), (w * .7, h * .07), (w * .86, h * .1), (w, h * .16), (w * .94, h * .22), (w, h * .3), (w, h)]; return P
+    q = 5.2; E = Eb(B, (xg, cy), (0, 1)); ga = [(-q, 5.), (-.2, 11.6), (.2, 11.6), (q, 5.)]; B.loch(E.P(-q, 0, 0)[:2], E.P(q, 0, 0)[:2], 0, [(0, 0), (2 * q, 0), (2 * q, 5.)] + [(q + x, z) for x, z in ga[::-1][1:3]] + [(0, 5.)], [oeff(q, 0, 4.1, 6.3), oeff(q, 8.5, .75, 1.9, 'r')], d, D)
+    rand(E, band(ga, .1), .1, -d - .12, 'blei'); rand(E, sg.Polygon(_bo(4.16, 6.33, 'g')).difference(sg.Polygon(_bo(3.5, 5.9, 'g'))), .05, -d - .05, 'bk'); rand(E, sg.box(-.4, 9.75, .4, 10.42).difference(so.unary_union([sg.Point(x, z).buffer(.15, 4) for x, z in ((-.12, 9.98), (.12, 9.98), (0, 10.18))])), -.2, -.4, 'bk')
+    t = E.P(0, -d / 2, 0)[:2]; B.dreh(*t, [(11.6, .22), (12.05, .16), (12.1, .1), (12.9, .07)], H, 6); B.kasten(t[0] - .06, t[1] - .24, 12.5, .12, .48, .12, H)
+    epitaph(E, -3.35, .3, 1.05, 2.9); epitaph(E, 3.5, .3, 1.2, 2.8)
+    # ---- Reste des Langhauses: Nordwand mit Fenster, Südwand als Stumpf ----
+    yn = cy - q; E = Eb(B, (-3.2, yn), (-1, 0)); l = 2.9; W = [(0, 0), (5.8, 0), (5.95, .9), (5.75, 1.9), (5.9, 3.), (5.7, 4.1), (5.75, 4.75), (4.9, 4.9), (3.4, 4.85), (1.6, 4.95), (0, 5.)]; B.loch((-.3, yn), (-6.1, yn), 0, W, [oeff(3.6, 1.6, 1.3, 2.7, 's')], .85, D)
+    f = 3.6 - l; rand(E, band([(x - l, z) for x, z in W[6:][::-1]], .07), .08, -.93, 'blei'); G = sg.Polygon(_bo(1.8, 2.95, 's')).difference(sg.Polygon(_bo(1.3, 2.7, 's'))).intersection(sg.box(-2, 0, 2, 4)); rand(E, sa.translate(G, f, 1.6), .07, -.05, 'dh'); rand(E, sa.translate(G, f, 1.6), -.82, -.9, 'rz2'); E.strang(f - .95, f + .95, [(-.9, 1.45), (.14, 1.45), (.14, 1.55), (-.9, 1.66)], 'dh'); E.strang(-l + .1, l, [(-.05, 0), (.16, 0), (.16, .4), (-.05, .55)], U)
+    epitaph(E, f - 1.75, .8, 1., 2.6); epitaph(E, f + 1.55, 1.3, .95, 2.4); ys = cy + q; E = Eb(B, (-1.55, ys), (1, 0)); W = [(0, 0), (2.5, 0), (2.5, 5.), (1.4, 4.9), (.55, 4.7), (.3, 3.9), (.42, 2.6), (.05, 1.4), (.12, .7)]; B.loch((-2.8, ys), (-.3, ys), 0, W, [], .85, D); rand(E, band([(x - 1.25, z) for x, z in W[2:5]], .07), .08, -.93, 'blei'); epitaph(E, .1, .5, 1.35, 3.5, 1)
+    # ---- Boden: Schotter in der Kapelle, Schwelle zum Platz ----
+    B.f([(-6., yn + .4, .05), (-2.6, ys - .4, .05), (cx + 1.5, cy + 3.7, .05), (cx + 3.7, cy + 1.5, .05), (cx + 3.7, cy - 1.5, .05), (cx + 1.5, cy - 3.7, .05), (-.2, cy - 4.4, .05)], 'schotter'); balken(B, (-6.15, yn + .2, 0), (-2.75, ys - .1, 0), (.32, -.12, 0), (0, 0, .2), 'dh'); B.kasten(xg - .35, cy - 1.75, 0, .4, 3.5, .16, 'dh')

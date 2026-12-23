@@ -84,7 +84,7 @@ def bau(B):
         for x in ((-4.3, xm, xm + b - .15) if xm == G2 else (xm - b + .1, xm)): pfeiler(B, (x, ng), (0, -1), .95, [(0, 4.6, 1.3), (4.6, 11.4, .85)])
     B.wand((G2 + b, YN + 2.6), (G2 + b, ng), 0, zt, D, [])
     B.wand((X1, YN), (G2 + b - .1, YN), 0, zN - .03, D, rundfenster(3.4, 5.4, 1., 3., 3)); sims(B, [(X1, YN), (G2 + b, YN)], zN - .5, H, .3, .5, False)
-    quader(B, (-4.3, ng), (0, -1), -.42, .42, -.2, .36, 12.4, 13.35, 'cu', 'cu'); B.stab((-4.6, ng - .2, 12.5), (-5.05, ng - .16, 11.9), .07, 'cu', 6)          # Rinnenkasten in der Kehle
+    quader(B, (-4.3, ng), (0, -1), -.42, .42, -.3, .36, 12.4, 13.6, 'cu', 'cu'); B.stab((-4.6, ng - .2, 12.5), (-5.05, ng - .16, 11.9), .07, 'cu', 6)          # Rinnenkasten in der Kehle
     for x in (-4.3 - .75, 6.45): z1 = 11.95 if x < 0 else 9.6; B.stab((x, ng - .16 if x < 0 else YN - .18, .3), (x, ng - .16 if x < 0 else YN - .18, z1), .07, 'cu', 6)         # Fallrohre
     # ---- Dächer: alle Kehlen ausgerechnet ----
     X_ = -18.55; zq = 23.5; ze = 16.8; dq = (zq - ze) / 4.75; oe = 5.15; yv = lambda z: (zf - z) / st; za = zq - oe * dq; e1 = X1 - .3; ys = 9.9; xw = W0 - .05

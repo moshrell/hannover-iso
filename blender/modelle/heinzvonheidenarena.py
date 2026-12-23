@@ -26,24 +26,25 @@ def bau(B):
             s, r = j / k, (j + 1) / k; f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); za = z0 + (z1 - z0) * s ** 1.12; zb = z0 + (z1 - z0) * r ** 1.12; (a, b), (c, d) = f(s), f(r); n, n2 = na + (nb - na) * s, na + (nb - na) * r
             for i in range(N):
                 t0, t1 = T[i], T[i + 1]; q = mat if (i // st) % 2 or hell is None else hell; p0, p1, p2, p3 = (np.array(v) for v in (P(a, b, t0, n), P(a, b, t1, n), P(c, d, t1, n2), P(c, d, t0, n2)))
-                B.f([(*p1, za), (*p0, za), (*p0, zb), (*p1, zb)], q); B.f([(*p1, zb), (*p0, zb), (*p3, zb), (*p2, zb)], q)
                 u = (p1 - p0) / np.linalg.norm(p1 - p0); m = (p0 + p1) / 2; g = np.array([-u[1], u[0]]); g = g if g @ ((p2 + p3) / 2 - m) > 0 else -g; ti = np.linalg.norm((p2 + p3) / 2 - m); Q = lambda x, y, z: (*(m + u * x + g * y), z); L = np.linalg.norm(p1 - p0)
                 schrift = m[1] < cy and abs(m[0] - cx) < tb; gang_ = i % st == st // 2 and not schrift
+                q = 'scw' if schrift and a0 > 80 else q       # hinter HANNOVER 96 durchgehend schwarze Sitze
+                B.f([(*p1, za), (*p0, za), (*p0, zb), (*p1, zb)], q); B.f([(*p1, zb), (*p0, zb), (*p3, zb), (*p2, zb)], q)
                 if gang_:          # Treppe: ganze und halbe Stufe als Block, etwas vor dem Rang
                     for y0, y1, z_ in ((-.05, ti, zb + .05), (-.05 - min(.5, ti * .45), -.05, (za + zb) / 2 + .03)):
                         fl([Q(-.6, y0, za), Q(.6, y0, za), Q(.6, y0, z_), Q(-.6, y0, z_)], 'be'); fl([Q(-.6, y0, z_), Q(.6, y0, z_), Q(.6, y1, z_), Q(-.6, y1, z_)], 'be'); [fl([Q(e, y0, za), Q(e, y1, za), Q(e, y1, z_), Q(e, y0, z_)], 'be') for e in (-.6, .6)]
                 if not (schrift and j + 1 in tj or schrift and j in tj):      # Sitzreihe: durchgehende Schalen mit Lehne
-                    for x0, x1 in (((-L / 2, -.75), (.75, L / 2)) if gang_ else ((-L / 2, L / 2),)):
-                        y0, y1 = ti * .52, ti * .52 + .42; h0, h1, h2 = zb + .3, zb + .34, zb + .72
-                        fl([Q(x0, y0, h0), Q(x1, y0, h0), Q(x1, y0, h1), Q(x0, y0, h1)], q); fl([Q(x0, y0, h1), Q(x1, y0, h1), Q(x1, y1, h1), Q(x0, y1, h1)], q); fl([Q(x0, y1, zb), Q(x1, y1, zb), Q(x1, y1 + .06, h2), Q(x0, y1 + .06, h2)], q)
-    TX[65.], TX[86.4] = (range(4, 9), 27.), (range(5, 11), 38.)
+                    for x0, x1 in (((-9, -.75), (.75, 9)) if gang_ else ((-9, 9),)):
+                        y0, y1 = ti * .52, ti * .52 + .42; h0, h1, h2 = zb + .3, zb + .34, zb + .72; W_ = lambda x, y, z: Q(x, y, z) if abs(x) < 9 else (*((p1 + (p2 - p1) * y / ti) if x > 0 else (p0 + (p3 - p0) * y / ti)), z)      # an den Knicken stoßen die Reihen genau aneinander
+                        fl([W_(x0, y0, h0), W_(x1, y0, h0), W_(x1, y0, h1), W_(x0, y0, h1)], q); fl([W_(x0, y0, h1), W_(x1, y0, h1), W_(x1, y1, h1), W_(x0, y1, h1)], q); fl([W_(x0, y1, zb), W_(x1, y1, zb), W_(x1, y1 + .06, h2), W_(x0, y1 + .06, h2)], q)
+    TX[65.], TX[86.4] = (range(4, 9), 39.), (range(5, 11), 45.)
     B_ = K(64., 45.5, .05, 3.); ring(K(65., 46.5, 1.5, 3.), B_, 'be'); rang(65., 46.5, 1.5, 84., 66., 9.6, 13, 'sgr', 'sg2', 3., 2.6); ring(K(86.4, 68.6, 12.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be'); ring(K(86.3, 68.5, 12.3, 2.6), K(86.3, 68.5, 10., 2.6), 'dark'); ring(K(84., 66., 9.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be', 0., True)
     [B.f([(*P(86.2, 68.4, T[i], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 12.1), (*P(86.2, 68.4, T[i], 2.6), 12.1)][::-1], 'lant') for i in range(N) if 56 < i < 88 and i % 2]
     rang(86.4, 68.6, 12.6, 107., 90., 21.6, 15, 'scw', 'sgd', 2.6, 2.25)
-    def tribtext(t, j0, hs, a0, b0, z0, a1, b1, z1, k, na, nb):       # weiße Sitze: Buchstaben folgen den Stufen der Nordtribüne (Setz- und Trittstufe), j0 = erste Stufe, hs = Höhe in Stufen
+    def tribtext(t, eng, j0, hs, a0, b0, z0, a1, b1, z1, k, na, nb):       # weiße Sitze: Buchstaben folgen den Stufen der Nordtribüne (Setz- und Trittstufe), j0 = erste Stufe, hs = Höhe in Stufen
         from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties; import shapely.affinity as sa; G = sg.Polygon(); f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); zz = lambda q: z0 + (z1 - z0) * q ** 1.12
         for p in TextPath((0, 0), t, size=100, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons(): G = G.symmetric_difference(sg.Polygon(p).buffer(0))
-        e = [(zz((j + 1) / k) - zz(j / k), f((j + 1) / k)[1] - f(j / k)[1]) for j in range(k)]; hoch = sum(math.hypot(*e[j]) for j in range(j0, j0 + hs)); q = hoch / 72.9; m = (G.bounds[0] + G.bounds[2]) / 2; G = sa.affine_transform(G.simplify(.5), [q * .95, 0, 0, hs / 72.9, -m * q * .95, 0])
+        e = [(zz((j + 1) / k) - zz(j / k), f((j + 1) / k)[1] - f(j / k)[1]) for j in range(k)]; hoch = sum(math.hypot(*e[j]) for j in range(j0, j0 + hs)); q = hoch / 72.9; m = (G.bounds[0] + G.bounds[2]) / 2; G = sa.affine_transform(G.simplify(.5), [q * eng, 0, 0, hs / 72.9, -m * q * eng, 0])
         tn = np.linspace(pi, 2 * pi, 241); yk = lambda a, b, n: (lambda x, C=np.array([P(a, b, w, n) for w in T if pi - .01 <= w <= 2 * pi + .01]): float(np.interp(x, C[:, 0], C[:, 1])))
         for i in range(hs):
             j = j0 + i; vo, hi_ = yk(*f(j / k), na + (nb - na) * j / k), yk(*f((j + 1) / k), na + (nb - na) * (j + 1) / k); za, zb = zz(j / k), zz((j + 1) / k); w = e[j][0] / sum(e[j])
@@ -57,7 +58,7 @@ def bau(B):
                             r = min(1, max(0, (v - i - u0) / (u1 - u0))); X = cx + x; yv = vo(X)
                             A.append((X, yv + .06, za + (zb - za) * r + .02) if not art else (X, yv + (hi_(X) - yv) * r, zb + .06))
                         for d in Tr: B.f([A[c] for c in d], 'ws')
-    tribtext('HANNOVER 96', 5, 6, 86.4, 68.6, 12.6, 107., 90., 21.6, 15, 2.6, 2.25); tribtext('HEINZ VON HEIDEN', 4, 5, 65., 46.5, 1.5, 84., 66., 9.6, 13, 3., 2.6)
+    tribtext('HANNOVER 96', .86, 5, 6, 86.4, 68.6, 12.6, 107., 90., 21.6, 15, 2.6, 2.25); tribtext('HEINZ VON HEIDEN', .62, 4, 5, 65., 46.5, 1.5, 84., 66., 9.6, 13, 3., 2.6)
     # ---- Außenhaut: Betonstützen, Umgang, Glasfronten ----
     za = lambda t: 22.2 + 1.2 * abs(math.sin(t))
     for i in range(N):
@@ -86,7 +87,7 @@ def bau(B):
         for s in (-.5, .5): B.stab(tuple(p + [0, 0, .5]), tuple(np.array(M(t + s * w)) + [0, 0, .1]), .1, R, 5)
         B.stab(tuple(p + [0, 0, .4]), tuple(np.array(mix_(A, M, .45)(t)) + [0, 0, .1]), .09, R, 5); B.stab(tuple(np.array(A(t))), tuple(p - [0, 0, 1.]), .12, R, 5)
     # Anzeigetafeln, Haupteingang, Schriftzug
-    for t in (pi * .985 + .32, pi * 2.015 - .32): p = np.array(P(80., 62., t, 2.5)); n = np.array([cx, cy]) - p; n /= np.linalg.norm(n); u = np.array([-n[1], n[0]]); [B.f([(*(p - u * 5 * s), 17.), (*(p + u * 5 * s), 17.), (*(p + u * 5 * s), 22.4), (*(p - u * 5 * s), 22.4)], 'dbt') for s in (1, -1)]; B.leiste([(*(p - u * 5), 17.), (*(p + u * 5), 17.), (*(p + u * 5), 22.4), (*(p - u * 5), 22.4)], .3, .3, 'dark', (*n, 0), True); B.schrift((*(p + n * .1), 18.6), n, 2.2, '96 : 0', 'ltr', 1., 'sans', .05)
-    B.kasten(cx - 13., cy + 93., 0, 26., 8., 8.6, 'glb2', 'rf'); B.wand((cx - 13.02, cy + 101.04), (cx + 13.02, cy + 101.04), 0, 8.6, 'zugd', [lambda L: [t for i in range(9) for z in (.2, 4.4) for t in fen(L * (i + .5) / 9, z, L / 9 - .2, 3.7, 'r', 2, 2, R, 'hi')]]); B.schrift((cx, cy + 101.1, 9.), (0, 1), 1.9, 'HEINZ VON HEIDEN ARENA', 'lgr', 1., 'sans', .2)
-    for s in (-1, 1): B.kasten(cx + s * 34. - 5., cy + 88., 0, 10., 7., 6., 'be', 'rf')
+    for t in (pi * .985 + .32, pi * 2.015 - .32): p = np.array(P(80., 62., t, 2.5)); n = np.array([cx, cy]) - p; n /= np.linalg.norm(n); u = np.array([-n[1], n[0]]); [B.f([(*(p - u * 5 * s), 17.), (*(p + u * 5 * s), 17.), (*(p + u * 5 * s), 22.4), (*(p - u * 5 * s), 22.4)], 'dbt') for s in (1, -1)]; B.leiste([(*(p - u * 5), 17.), (*(p + u * 5), 17.), (*(p + u * 5), 22.4), (*(p - u * 5), 22.4)], .3, .3, 'dark', (*n, 0), True); [B.stab((*(p + u * 4. * s), 22.4), (*(p + u * 4. * s), 27.4), .12, R, 6) for s in (-1, 1)]; B.schrift((*(p + n * .1), 18.6), n, 2.2, '96 : 0', 'ltr', 1., 'sans', .05)
+    B.kasten(cx - 13., cy + 93., 0, 26., 8., 8.6, 'glb2', 'rf'); B.wand((cx - 13.02, cy + 101.04), (cx + 13.02, cy + 101.04), 0, 8.6, 'zugd', [lambda L: [t for i in range(9) for z in (.2, 4.4) for t in fen(L * (i + .5) / 9, z, L / 9 - .2, 3.7, 'r', 2, 2, R, 'hi')]]); B.kasten(cx - 12.6, cy + 100.3, 8.5, 25.2, .7, 2.9, 'ws'); B.schrift((cx, cy + 101., 9.4), (0, 1), 1.12, 'HEINZ VON HEIDEN ARENA', 'lgr', 1., 'sans', .1)      # Schild auf der Vorderkante
+    for s in (-1, 1): x_ = cx + s * 34.; E = [(x_ - 5., cy + 95.), (x_ + 5., cy + 95.), (x_ + 5., cy + 86.), (x_ - 5., cy + 86.)]; B.zug(E, 0, 6., 'be', lambda i, L: [ges(.5), ges(5.7)] + (tuer(L * .25, .1, 2.2, 2.6, 'r', 'zugd') + fen(L * .68, 1.2, 3.6, 1.6, 'r', 3, 1, R) + fen(L / 2, 4., 8., 1.1, 'r', 5, 1, R) if i == 0 else [])); B.f([(*p, 6.) for p in E], 'rf')
 def _dt(P, a, b, t, n): e = 1e-3; return .75 * 2 * e / max(1e-4, math.dist(P(a, b, t + e, n), P(a, b, t - e, n))) if abs(math.sin(2 * t)) > .02 else .75 / max(a, b) * .35

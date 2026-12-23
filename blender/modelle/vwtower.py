@@ -3,14 +3,14 @@ from modell import *
 BLICK = -.8
 def bau(B):
     D = 'be'; n = 48
-    B.dreh(0, 0, [(0, 3.6), (20, 3.4), (45, 3.2), (71.5, 3.05)], D); [B.dreh(0, 0, [(z, r + .02), (z + .05, r + .035), (z + .1, r + .02)], 'dh') for z, r in [(z, 3.6 - .0085 * z) for z in np.arange(3, 71, 3.)]]
+    B.dreh(0, 0, [(0, 3.6), (20, 3.4), (45, 3.2), (71.5, 3.05)], D)      # Schaft glatt wie in echt
     for z, k in ((56., 6), (60., 6), (64., 6), (67., 12), (30., 3), (42., 3), (16., 3)):         # Bullaugen im Schaft
-        for i in range(k): a = 2 * pi * i / k + z; r = 3.62 - .0083 * z; c = np.array([math.cos(a), math.sin(a)]); t = np.array([-c[1], c[0]]); B.f([(*(c * r + t * .16 * math.cos(w)), z + .16 * math.sin(w)) for w in np.linspace(0, 2 * pi, 9)[:-1]], 'lampe' if (i + int(z)) % 2 else 'dark')
-    B.wand((-1.1, 3.62), (1.1, 3.62), 0, 2.8, 'zugd', [tuer(1.1, .1, 1.5, 2.3, 'r', 'dark')]); B.dreh(0, 0, [(0, 5.2), (.35, 5.2), (.36, 3.4)], 'st', 24)
+        for i in range(k): a = 2 * pi * i / k + z; r = float(np.interp(z, (0, 20, 45, 71.5), (3.6, 3.4, 3.2, 3.05))); c = np.array([math.cos(a), math.sin(a)]); t = np.array([-c[1], c[0]]); W = np.linspace(0, 2 * pi, 13); [B.net.face([B.T((*(c * (r + e) + t * q * math.cos(w)), z + q * math.sin(w))) for e, q, w in ((e0, q0, w0), (e0, q0, w1), (e1, q1, w1), (e1, q1, w0))], 'zugd') for e0, q0, e1, q1 in ((-.06, .3, .1, .3), (.1, .3, .1, .2), (.1, .2, .02, .2)) for w0, w1 in zip(W, W[1:])]; r += .04; B.f([(*(c * r + t * .21 * math.cos(w)), z + .21 * math.sin(w)) for w in np.linspace(0, 2 * pi, 13)[:-1]], 'lampe' if (i + int(z)) % 2 else 'dark')
+    B.kasten(-1.5, 2.9, .3, 3., 1.3, 2.9, 'zugd'); B.wand((-1.3, 4.24), (1.3, 4.24), .36, 3.1, 'zugs', [tuer(1.3, .4, 1.7, 2.2, 'r', 'dark')]); B.kasten(-1.8, 2.9, 3.2, 3.6, 1.9, .16, 'zugd'); B.dreh(0, 0, [(0, 5.2), (.35, 5.2), (.36, 3.4)], 'st', 24)
     # ---- Kanzel ----
     B.dreh(0, 0, [(70.4, 3.05), (71.2, 4.4), (72.6, 7.2), (74.4, 9.8), (76., 11.1)], 'patd', n)
     for i in range(24): a = 2 * pi * (i + .5) / 24; Q = [(r * math.cos(a), r * math.sin(a), z) for z, r in ((71.2, 4.42), (72.6, 7.22), (74.4, 9.82), (76., 11.12))]; B.leiste(Q, .12, .1, 'zugd', (math.cos(a), math.sin(a), -1.2))
-    E = B.ecke(0, 0, 11.1, n)[::-1]; B.zug(E, 76., 80., 'zugd', lambda i, L: [{'c': 'lbl', 's': [{'p': [(.1, 76.5), (L - .1, 76.5), (L - .1, 79.1), (.1, 79.1)]}]}, *lin([(L / 2, 76.5), (L / 2, 79.1)])]); B.dreh(0, 0, [(75.8, 11.1), (76.1, 11.4), (76.5, 11.4), (76.55, 11.1)], D, n); B.dreh(0, 0, [(79.1, 11.1), (79.2, 11.4), (80.6, 11.4), (80.7, 11.2), (80.5, 3.)], D, n)
+    E = B.ecke(0, 0, 11.1, n)[::-1]; B.zug(E, 76., 80., 'zugd', lambda i, L: [{'c': 'lbl', 's': [{'p': [(.1, 76.5), (L - .1, 76.5), (L - .1, 79.1), (.1, 79.1)]}]}, *lin([(L / 2, 76.5), (L / 2, 79.1)])]); B.dreh(0, 0, [(75.8, 11.1), (76.1, 11.4), (76.5, 11.4), (76.55, 11.1)], 'zugd', n); B.dreh(0, 0, [(79.1, 11.1), (79.2, 11.4), (80.6, 11.4), (80.7, 11.2)], 'zugd', n); B.dreh(0, 0, [(80.7, 11.2), (80.5, 2.6)], 'rf', n)
     for i in range(n): a = 2 * pi * (i + .5) / n; B.stab((11.2 * math.cos(a), 11.2 * math.sin(a), 76.4), (11.2 * math.cos(a), 11.2 * math.sin(a), 79.2), .07, 'zugd', 5)
     B.leiste([(11. * math.cos(a), 11. * math.sin(a), 81.7) for a in np.linspace(0, 2 * pi, 49)], .06, .06, 'iron'); [B.stab((11. * math.cos(a), 11. * math.sin(a), 80.6), (11. * math.cos(a), 11. * math.sin(a), 81.7), .03, 'iron', 5) for a in np.linspace(0, 2 * pi, 33)[:-1]]
     # ---- leuchtende Teller am achteckigen Kern ----

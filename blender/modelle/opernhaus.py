@@ -112,7 +112,7 @@ def bau(B):
     B.wand((X, y1), (X, y0), 19., zh, P, [hoch(11)]); B.wand((-X, y0), (-X, y1), 19., zh, P, [hoch(11)]); E = [(X, y1), (X, y0)], [(-X, y0), (-X, y1)]
     for s, y in ((1, y1), (-1, y0)):
         a, b = ((-X, y), (X, y)) if s > 0 else ((X, y), (-X, y)); L = 2 * X; B.giebel(a, b, 18.6, zh, zr, P, [ges(21.8), ges(28.25), *[t for v in AX for t in [*fen(v + X, 22.6, 2.4, 4.8, 'b', 4, 5, 'dark'), *rund(v + X, 22.6, 2.4, 4.8, .4)]], *lin([(1.6, zh + .5), (X, zr - 1.0), (L - 1.6, zh + .5)], True)])
-        n = (0, s, 0); zahn([a, b], zh - .75, 0, a=.8, h=.4, t=.55); B.leiste([(*a, zh - .1), (*b, zh - .1)], .5, .8, H, n); B.leiste([(-X - .7, y, zh + .1), (0, y, zr + .4), (X + .7, y, zh + .1)], .65, .85, H, n); B.leiste([(-X - .42, y + s * .4, zh + .63), (0, y + s * .4, zr + .8), (X + .42, y + s * .4, zh + .63)], .9, .1, K)
+        n = (0, s, 0); zahn([a, b], zh - .75, 0, a=.8, h=.4, t=.55); B.leiste([(*a, zh - .1), (*b, zh - .1)], .5, .8, H, n); B.leiste([(-X - .7, y - s * .1, zh + .05), (0, y - s * .1, zr + .3), (X + .7, y - s * .1, zh + .05)], .85, .95, H, n); B.leiste([(-X - .42, y + s * .4, zh + .63), (0, y + s * .4, zr + .8), (X + .42, y + s * .4, zh + .63)], .9, .1, K)
         for x in (-X, X):       # Palmetten auf den Giebelecken
             e = np.sign(x); pal = [(-.75, 0), (.75, 0), (.95, .3), (.75, .55), (.85, .95), (.55, 1.1), (.45, 1.5), (.15, 1.55), (0, 1.95), (-.15, 1.55), (-.45, 1.5), (-.55, 1.1), (-.85, .95), (-.75, .55), (-.95, .3)]
             B.kasten(x + e * .1 - .7, y + s * .1 - .7, zh + .3, 1.4, 1.4, .75, H); silhouette(B, x + e * .1, y + s * .45, zh + 1., pal, .3, 'dh'); silhouette(B, x + e * .45, y + s * .1, zh + 1., pal, .3, 'dh', (0, 1))
