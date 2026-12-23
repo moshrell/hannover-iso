@@ -16,6 +16,15 @@ def boden(net, d, V):       # runde Platte: Pflaster unter dem Gebäude, läuft 
     for i in range(n):
         for a in range(k): net.face([P(i, a), P(i, a + 1), P(i + 1, a + 1), P(i + 1, a)] if i else [P(0, 0), P(1, a + 1), P(1, a)], 'boden')
     return c.x, c.y, R
+def flicken(P, Nn, L1, L0, r=2.6):      # schwarze Stellen (Fühler steckt in einem Gesims, Reste hinter Profilen) nehmen das Licht der Umgebung mit gleicher Richtung an
+    from scipy.spatial import cKDTree
+    s1 = L1.sum(1); dk = np.flatnonzero(s1 < .07); gt = np.flatnonzero(s1 > .12)
+    if not len(dk) or len(gt) < 50: return L1, L0
+    F = lambda i: np.concatenate([P[i], Nn[i] * 3.], 1); T = cKDTree(F(gt)); L1, L0 = L1.copy(), L0.copy()
+    for a in range(0, len(dk), 20000):
+        d = dk[a:a + 20000]; w, j = T.query(F(d), k=10, distance_upper_bound=r); ok = np.isfinite(w); n = ok.sum(1); m = n >= 5; j = np.where(ok, j, 0); g = gt[j]; W = np.where(ok, 1 / (w + .25), 0)[..., None]; f_ = W.sum(1); f_[f_ == 0] = 1
+        L1[d[m]] = np.maximum(L1[d], (L1[g] * W).sum(1) / f_ * .8)[m]; L0[d[m]] = np.maximum(L0[d], (L0[g] * W).sum(1) / f_ * .8)[m]
+    return L1, L0
 def koerper(name, spp=96):
     t0 = time.time(); s = szene(); bau.FEIN = 2.6; c = s.collection; d, net = wahrzeichen(name, c); V = np.array(net.v); mx, my = d['cx'], d['cy']
     g = Netz('platte'); gx, gy, gr = boden(g, d, V); g.build(c); anstrahlen(c, d, .75)
@@ -49,7 +58,7 @@ def koerper(name, spp=96):
                 k = (round(A[v][0], 3), round(A[v][1], 3), round(A[v][2], 3), round(nn[0], 2), round(nn[1], 2), round(nn[2], 2), m, round(uv[0], 2), round(uv[1], 2), round(li, 2), round(zz, 3))
                 i = key.get(k)
                 if i is None:
-                    i = key[k] = len(P); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.22, le * .35) if le > 1e-6 else 0)); CE.append(n)
+                    i = key[k] = len(P); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.5, le * .35) if le > 1e-6 else 0)); CE.append(n)
                 idx.append(i)
             for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1]))
     P, Nn, UV, M, Lt, Z, IX, W, CE = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE)); n = len(P)
@@ -91,7 +100,7 @@ def koerper(name, spp=96):
             for b in range(3):
                 if a != b: np.add.at(S, I2[:, a], np.concatenate([L1[I2[:, b]], L0[I2[:, b]], np.ones((len(I2), 1))], 1))
         k_ = np.maximum(S[:, 6:], 1); g_ = bo & (S[:, 6] > 0); L1[g_] = .4 * L1[g_] + .6 * (S[:, :3] / k_)[g_]; L0[g_] = .4 * L0[g_] + .6 * (S[:, 3:6] / k_)[g_]
-    return ablegen(locals())
+    L1, L0 = flicken(P, Nn, L1, L0); return ablegen(locals())
 def ablegen(x):
     P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split())
     # ---- ablegen ----
