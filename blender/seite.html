@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .kopf h1{font-size:21px;line-height:1.15;font-weight:650;margin:0}
 .kopf p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .zoom{position:absolute;right:12px;top:12px;display:grid;gap:8px}
-.zoom button,.zu{width:46px;height:46px;border-radius:50%;background:rgba(17,29,44,.86);display:grid;place-items:center}
+.zoom button,.zoom3 button,.zu{width:46px;height:46px;border-radius:50%;background:rgba(17,29,44,.86);display:grid;place-items:center}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wahl{display:flex;background:rgba(17,29,44,.92);border-radius:99px;padding:4px}
 .wahl button{height:40px;white-space:nowrap;padding:0 16px;border-radius:99px;font-size:15px;color:var(--mut);transition:background .2s,color .2s}
@@ -74,7 +74,11 @@ dialog::backdrop{background:rgba(5,10,17,.8)}
 .k{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .bild{position:relative;overflow:hidden;background:#0b1420}
 .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
-.bild svg#uhr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bild canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s;cursor:grab;outline:0;touch-action:none}
+.bild canvas.da{opacity:1}.bild canvas:active{cursor:grabbing}.bild img{object-fit:contain!important;opacity:0}
+.hinw{position:absolute;left:50%;top:18px;transform:translateX(-50%);margin:0;font-size:14px;color:var(--mut);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.lad{position:absolute;left:50%;top:50%;width:140px;height:3px;margin:-2px 0 0 -70px;border-radius:9px;background:#1c2c40;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s}.lad.an{opacity:1}.lad i{display:block;width:40%;height:100%;border-radius:9px;background:var(--li);animation:lad 1.1s infinite ease-in-out}@keyframes lad{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.zoom3{position:absolute;right:12px;bottom:72px;display:grid;gap:8px}
 .bild .wahl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
 .zu{position:absolute;right:12px;top:12px}
 .txt{padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--pl)}
@@ -90,12 +94,13 @@ dialog::backdrop{background:rgba(5,10,17,.8)}
 }
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="k">
-  <div class="bild"><img id="iN" alt=""><img id="iA" alt=""><svg id="uhr" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
+  <div class="bild"><img id="iA" alt=""><canvas id="d3" tabindex="0" aria-label="3D-модель здания: вращать пальцем, приближать двумя"></canvas><p class="hinw" id="hinw">Крутите пальцем, приближайте двумя</p><div class="lad" id="lad"><i></i></div><div class="zoom3"><button type="button" id="zp3" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zm3" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="zh3" aria-label="Вернуть вид"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button></div><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
     <button class="zu" id="zu" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="txt"><h2 id="dt"></h2><p id="dj" lang="de"></p>
     <div class="nav"><button class="haupt" id="zeig" type="button">Показать на карте</button><button id="vor" type="button" aria-label="Предыдущее здание"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="nach" type="button" aria-label="Следующее здание"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
 </div></dialog>
 <script src="data.js"></script>
+<script src="dreid.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

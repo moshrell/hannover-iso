@@ -87,7 +87,7 @@ open(f'{WEB}/data.js', 'w').write('window.D=' + json.dumps(D, ensure_ascii=False
 print({l: len(v) for l, v in have.items()}, 'Karten', len(karten), 'MB %.1f' % (sum(os.path.getsize(f) for f in glob.glob(WEB + '/**/*.*', recursive=True)) / 1e6))
 # ---- Pakete: viele Kacheln je Datei (base64), damit das Artefakt aus wenigen Dateien besteht ----
 import base64
-P = f'{WEB}/pakete'; shutil.rmtree(P, ignore_errors=True); os.makedirs(P); idx = {}
+P = f'{WEB}/pakete'; os.makedirs(P, exist_ok=True); [os.remove(f) for f in glob.glob(P + '/*.json') if not os.path.basename(f).startswith('k_')]; idx = {}
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 def paket(name, L): json.dump(L, open(f'{P}/{name}.json', 'w'), separators=(',', ':'))
 def packe(layer, l, pfad, menge, block):

@@ -1,7 +1,7 @@
 """Materialbilder (Poly Haven, CC0) → zwei Streifen für die 3D-Karte: web/tex_d.webp (Farbabweichung vom Mittel, ×2) und web/tex_n.webp (Normale xy, Rauheit). Reihenfolge = SCHICHT in koerper.py."""
 import cv2, numpy as np, os
 H = os.path.dirname(os.path.abspath(__file__)); T = 512
-L = ['', 'sandstone_blocks_08', 'sandstone_blocks_05', 'brick_wall_006', 'yellow_brick', 'brick_wall_10', 'plastered_wall_04', 'concrete_wall_008', 'clay_roof_tiles_03', 'roof_slates_03', 'roof_slates_02', 'pavement_03', 'cobblestone_floor_08', 'asphalt_02', 'leafy_grass', 'cu']
+L = ['', 'sandstone_blocks_08', 'sandstone_blocks_05', 'brick_wall_006', 'yellow_brick', 'brick_wall_10', 'plastered_wall_04', 'concrete_wall_008', 'clay_roof_tiles_03', 'grey_roof_tiles_02', 'roof_slates_02', 'pavement_03', 'cobblestone_floor_08', 'asphalt_02', 'leafy_grass', 'cu']
 KRAFT = {'plastered_wall_04': 1.6, 'concrete_wall_008': 2.2, 'sandstone_blocks_08': 1.7}
 def lese(n, a): return cv2.resize(cv2.imread(f'{H}/tex/{n}_{a}.jpg'), (T, T), interpolation=cv2.INTER_AREA)
 D, N = [], []

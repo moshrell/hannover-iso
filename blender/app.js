@@ -34,12 +34,7 @@
       [[(d.getHours() % 12 + m / 60) / 6 * Math.PI, c.h, c.w], [m / 30 * Math.PI, c.l, c.w * .7]].forEach(([t, l, w]) => { cx.lineWidth = w; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(l * Math.sin(t), -l * Math.cos(t)); cx.stroke(); }); });
     cx.setTransform(1, 0, 0, 1, 0, 0);
   }
-  function uhrKarte(n) {      // те же стрелки поверх крупного снимка
-    const g = $('uhr'), q = D.schn && D.schn[n]; g.replaceChildren(); if (!q) return; g.setAttribute('viewBox', `${q[0]} ${q[1]} ${q[2]} ${q[2]}`); const d = new Date(), m = d.getMinutes();
-    D.clocks.forEach(c => { if (c.n !== n) return; [[(d.getHours() % 12 + m / 60) * 30, c.h, c.w], [m * 6, c.l, c.w * .7]].forEach(([t, l, w]) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      Object.entries({ d: `M0 0V${-l}`, transform: `matrix(${c.m}) translate(${c.x} ${c.y}) rotate(${t})`, stroke: c.c, 'stroke-width': w, 'stroke-linecap': 'round' }).forEach(([k, v]) => e.setAttribute(k, v)); g.append(e); }); });
-  }
-  setInterval(() => { if (document.hidden || new Date().getMinutes() === min) return; male(); if ($('dlg').open) uhrKarte(akt); }, 3000);
+  setInterval(() => { if (document.hidden || new Date().getMinutes() === min) return; male(); }, 3000);
   /* ---- Вид ---- */
   const grenze = () => { v.z = Math.min(zMax, Math.max(zMin, v.z)); const [a, b, c, d] = D.box; v.x = Math.min(W * .6 - a * v.z, Math.max(W * .4 - c * v.z, v.x)); v.y = Math.min(H * .6 - b * v.z, Math.max(H * .4 - d * v.z, v.y)); };
   const zoom = (f, px, py) => { const z = v.z; v.z = Math.min(zMax, Math.max(zMin, z * f)); const k = v.z / z; v.x = px - (px - v.x) * k; v.y = py - (py - v.y) * k; grenze(); male(); };
@@ -67,15 +62,21 @@
   const mitteVon = n => { const p = pins.find(q => q.n === n); return [p.x, p.y + 70]; };
   /* ---- Карточка ---- */
   const dlg = $('dlg'); let akt = null;
-  const licht = a => { $('iA').style.opacity = a ? 1 : 0; $('licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); };
+  const licht = a => { abend = a; $('licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); if (d3) d3.licht(a ? 1 : 0); };
+  let abend = true, d3 = null, beruehrt = false; const auspacken = async s => new Response(new Blob([roh(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   async function oeffne(n) {
-    akt = n; const m = D.lm[n]; $('dt').textContent = m.title; $('dj').textContent = m.fact || ''; $('iA').removeAttribute('src'); $('iN').removeAttribute('src'); $('licht').hidden = !D.karten[n]; licht(true); uhrKarte(n); if (!dlg.open) dlg.showModal();
-    Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n)); const k0 = await lade('klein'); if (k0 && akt === n) $('iA').src = url(k0[n]);
-    const p = await lade('karte_' + n); if (!p || akt !== n) return; $('iA').src = url(p.a); if (p.n) $('iN').src = url(p.n);
+    akt = n; const m = D.lm[n], c = $('d3'); $('dt').textContent = m.title; $('dj').textContent = (D.ru && D.ru[n]) || m.fact || ''; $('dj').lang = D.ru && D.ru[n] ? 'ru' : 'de'; c.classList.remove('da'); $('lad').classList.add('an'); $('iA').style.opacity = 0; $('hinw').style.opacity = beruehrt ? 0 : 1; if (!dlg.open) dlg.showModal();
+    Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n));
+    try {
+      if (!d3) { d3 = new Drei(c, { tex: ['tex_d.webp', 'tex_n.webp'] }); c.addEventListener('pointerdown', () => { beruehrt = true; $('hinw').style.opacity = 0; }); }
+      const p = await lade('k_' + n); if (!p) throw new Error('Paket k_' + n); const b = await auspacken(p.b); if (akt !== n || !dlg.open) return; pk.delete('k_' + n); await d3.lade(p.kopf, b); if (akt !== n) return; d3.abend = d3.ziel = abend ? 1 : 0; d3.start(); c.classList.add('da');
+    } catch (e) { console.error('3D', e); const p = await lade('karte_' + n); if (p && akt === n) { $('iA').src = url(p.a); $('iA').style.opacity = 1; } }
+    if (akt === n) $('lad').classList.remove('an');
   }
+  dlg.addEventListener('close', () => { if (d3) d3.stop(); }); const mitte3 = f => { if (d3) { d3.dreh = 0; const c = $('d3'); d3.zoom(f, c.clientWidth / 2, c.clientHeight / 2); } }; $('zp3').onclick = () => mitte3(1.6); $('zm3').onclick = () => mitte3(1 / 1.6); $('zh3').onclick = () => d3 && d3.heim();
   $('licht').onclick = e => { const b = e.target.closest('button'); if (b) licht(b.dataset.l === 'a'); };
   const nachbar = d => oeffne(namen[(namen.indexOf(akt) + d + namen.length) % namen.length]); $('vor').onclick = () => nachbar(-1); $('nach').onclick = () => nachbar(1); $('zu').onclick = () => dlg.close();
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') nachbar(-1); if (e.key === 'ArrowRight') nachbar(1); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('keydown', e => { if (document.activeElement === $('d3') && d3 && e.key.startsWith('Arrow')) { d3.dreh = 0; d3.z.yaw += { ArrowLeft: -.2, ArrowRight: .2 }[e.key] || 0; d3.z.pit = Math.max(.02, Math.min(1.5, d3.z.pit + ({ ArrowUp: .12, ArrowDown: -.12 }[e.key] || 0))); d3.wach(); e.preventDefault(); return; } if (e.key === 'ArrowLeft') nachbar(-1); if (e.key === 'ArrowRight') nachbar(1); });
   $('zeig').onclick = () => { const n = akt; dlg.close(); knopf[n].scrollIntoView({ block: 'nearest', inline: 'center' }); hin(...mitteVon(n), Math.max(1.3, Math.min(2.4, W / 260)), 1500); };
   $('stil').onclick = e => { const b = e.target.closest('button'); if (!b) return; stil = b.dataset.s; $('stil').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); bild(); };
   /* ---- Старт: ратуша крупно ---- */

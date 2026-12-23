@@ -8,7 +8,7 @@ pi = math.pi
 def lade(name, coll):
     d = json.load(open(os.path.join(bau.ROOT, 'blender/out', name + '.json'))); bau.AKT = name; bau.LW = 1.
     sp = importlib.util.spec_from_file_location('m_' + name, os.path.join(bau.ROOT, 'blender/modelle', name + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    B = Bau(name, d); m.bau(B); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in B.licht or B.net.v[::7]]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
+    B = Bau(name, d); m.bau(B); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
 class Bau:
     def __init__(s, name, d):
         s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.c, s.s = math.cos(d['phi']), math.sin(d['phi']); s.o = np.array([d['cx'], d['cy'], 0.]); s.k = 0
@@ -139,3 +139,22 @@ def ges(z, u0=0., u1=None):      # Gesims über die Wandlänge
 def lin(P, zu=False): return [{'c': 'dt', 's': [{'z': zu, 'p': P}]}]
 def reihe(n, z, w, h, art='r', rand=1.2, **k):      # n Fenster gleichmäßig über die Wand
     return lambda L: [q for i in range(n) for q in fen(rand + (L - 2 * rand) * (i + .5) / n, z, w, h, art, **k)]
+def mass(u, z, w, h, n=2, r='dh', lit=None, b=.13, art='g'):       # Maßwerkfenster: n Lanzetten mit Spitzbögen, darüber Kreis
+    q = fen(u, z, w, h, art, 1, 1, r, lit); S = []; e = w / n; zk = h - w * (.95 if n > 1 else .5)
+    for i in range(1, n): S.append({'z': False, 'p': [(u - w / 2 + e * i, z), (u - w / 2 + e * i, z + zk)]})
+    for i in range(n):
+        m = u - w / 2 + e * (i + .5); o = _bo(e, e, 'g')[2:]; S.append({'z': False, 'p': [(m + x, z + zk - e * .25 + y - (o[0][1])) for x, y in o]})
+    if n > 1: c = z + zk + w * .42; k = w * .235; S.append({'z': True, 'p': [(u + k * math.cos(t), c + k * math.sin(t)) for t in np.linspace(0, 2 * pi, 15)[:-1]]}); S += [{'z': False, 'p': [(u, c), (u + k * math.cos(t), c + k * math.sin(t))]} for t in (pi / 2, pi * 7 / 6, pi * 11 / 6)]
+    y = 1.1
+    while y < zk: S.append({'z': False, 'p': [(u - w / 2, z + y), (u + w / 2, z + y)]}); y += 1.1
+    q.append({'c': f'mul r:{r}', 's': S, 'b': b}); return q
+def rose(u, z, w, n=8, r='dh', lit='hi'):       # Rosenfenster, Mitte bei z
+    q = fen(u, z - w / 2, w, w, 'o', 1, 1, r, lit); S = [{'z': True, 'p': [(u + w * .17 * math.cos(t), z + w * .17 * math.sin(t)) for t in np.linspace(0, 2 * pi, 13)[:-1]]}]
+    for i in range(n):
+        a = 2 * pi * i / n; S.append({'z': False, 'p': [(u + w * .17 * math.cos(a), z + w * .17 * math.sin(a)), (u + w * .5 * math.cos(a), z + w * .5 * math.sin(a))]}); m = a + pi / n; k = w * .33; S.append({'z': True, 'p': [(u + k * math.cos(m) + w * .1 * math.cos(t), z + k * math.sin(m) + w * .1 * math.sin(t)) for t in np.linspace(0, 2 * pi, 10)[:-1]]})
+    q.append({'c': f'mul r:{r}', 's': S, 'b': .1}); return q
+def bogen(u, z, w, h, k=.3, art='b'):       # Bogenrahmen als erhabene Linie
+    o = _bo(w + 2 * k, h + k, art); return lin([(u + x, z + y) for x, y in o[1:] + o[:1]])
+def bogenfries(z, u0, u1, w=1.1): n = max(1, round((u1 - u0) / w)); w = (u1 - u0) / n; return [q for i in range(n) for q in lin([(u0 + w * (i + .5) + w / 2 * math.cos(t), z + w / 2 * math.sin(t)) for t in np.linspace(pi, 0, 6)])]
+def fiale(B, x, y, z, b, h, mat): B.kasten(x - b / 2, y - b / 2, z, b, b, h * .45, mat); B.pyramide([(x - b / 2, y + b / 2), (x + b / 2, y + b / 2), (x + b / 2, y - b / 2), (x - b / 2, y - b / 2)], z + h * .45, (x, y, z + h), mat, .08)
+def ortgang(B, a, m, b, w, h, mat, n): B.leiste([a, m, b], w, h, mat, n)

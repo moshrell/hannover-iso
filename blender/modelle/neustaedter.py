@@ -1,6 +1,6 @@
 # Neustädter Hof- und Stadtkirche St. Johannis: Maße aus Luftbild 10 cm und Höhenmodell (LGLN), Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
-KIRCHE = 2; BLICK = 1.15
+KIRCHE = 2; BLICK = -1.15
 def bau(B):
     q = lambda x, y: (x - 29.55, y - 15.6); W = 'ws'
     fuss = [ges(.9), ges(4.7)]
@@ -13,7 +13,7 @@ def bau(B):
             if i == 2 and sued: t += [auf(U(x), 0, 3.6, 4.3, 'st'), tuer(U(x), .15, 1.9, 3.2, 'b', 'ws'), ges(3.95, U(x) - 1.9, U(x) + 1.9)]
             else: t.append(fen(U(x), 1.7, 1.9, 1.5, 'r', 4, 2, W))
         t.append(fen(U(50.4), 1.7, 1., 1.5, 'r', 2, 2, W)); t.append(fen(U(50.4), 6.4, 1., 1.6, 'r', 2, 2, W)); return t
-    B.wand(q(xa, y1), q(xb, y1), 0, zt, 'sg', lang(True)); B.wand(q(xb, y0), q(xa, y0), 0, zt, 'sg', lang(False))
+    B.wand(q(xa, y1), q(xb, y1), 0, zt + .75, 'sg', lang(True)); B.wand(q(xb, y0), q(xa, y0), 0, zt + .75, 'sg', lang(False))
     for i in range(7):
         x = xa + .3 + ax * i
         for y, n in ((y1, (0, 1)), (y0, (0, -1))):

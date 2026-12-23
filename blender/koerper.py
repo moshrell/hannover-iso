@@ -4,7 +4,7 @@ import sys, os, json, gzip, base64, time; sys.path.insert(0, os.path.dirname(os.
 from bau import *; import bau
 WEB = os.path.join(ROOT, 'blender/web'); MAXI = 6.        # Bestrahlung wird als Wurzel in 8 Bit abgelegt: Wert = (b/255)²·MAXI
 # Material → (Schicht im Texturstreifen, Meter je Kachel)
-SCHICHT = {'st': (1, 3.), 'rs': (2, 3.), 'bk': (3, 3.), 'gb': (4, 2.), 'kl': (5, 1.9), 'pl': (6, 3.2), 'kc': (7, 2.7), 'tl': (8, 2.6), 'gr': (8, 2.6), 'sl': (9, 3.), 'hb': (10, 3.), 'pave': (11, 2.), 'court': (12, 2.), 'rf': (13, 3.), 'gt': (13, 3.), 'ter': (13, 3.), 'boden': (12, 2.4), 'grf': (14, 2.), 'gras': (14, 2.), 'rasen': (14, 2.), 'rasen2': (14, 2.), 'cu': (15, 2.4), 'kb': (15, 2.4), 'blei': (15, 2.4), 'oc': (6, 3.2), 'sg': (1, 3.), 'dq': (2, 3.), 'dh': (2, 3.), 'rk': (2, 3.), 'be': (7, 2.7), 'sf': (9, 3.), 'apron': (7, 5.)}
+SCHICHT = {'st': (1, 3.), 'rs': (2, 3.), 'bk': (3, 3.), 'gb': (4, 2.), 'kl': (5, 1.9), 'pl': (6, 3.2), 'kc': (7, 2.7), 'tl': (8, 2.6), 'gr': (8, 2.6), 'sl': (9, 1.5), 'hb': (10, 3.), 'pave': (11, 2.), 'court': (12, 2.), 'rf': (13, 3.), 'gt': (13, 3.), 'ter': (13, 3.), 'boden': (12, 2.4), 'grf': (14, 2.), 'gras': (14, 2.), 'rasen': (14, 2.), 'rasen2': (14, 2.), 'cu': (15, 2.4), 'kb': (15, 2.4), 'blei': (15, 2.4), 'oc': (6, 3.2), 'sg': (1, 3.), 'dq': (2, 3.), 'dh': (2, 3.), 'rk': (2, 3.), 'be': (7, 2.7), 'sf': (9, 1.5), 'apron': (7, 5.)}
 def farbe(n):
     if n in SOLID: c, ro = SOLID[n][:2]; return c, ro, (.3 if n in ('kb', 'blei') else .75) if n in ('iron', 'gold', 'tm', 'schiene', 'brz', 'kb', 'blei') else 0., 0.
     if n.startswith('hex:'): return tuple((int(n[4 + i * 2:6 + i * 2], 16) / 255) ** 2.2 for i in range(3)), .6, 0., 0.
@@ -18,9 +18,9 @@ def boden(net, d, V):       # runde Platte: Pflaster unter dem Gebäude, läuft 
     return c.x, c.y, R
 def koerper(name, spp=96):
     t0 = time.time(); s = szene(); bau.FEIN = 2.6; c = s.collection; d, net = wahrzeichen(name, c); V = np.array(net.v); mx, my = d['cx'], d['cy']
-    g = Netz('platte'); gx, gy, gr = boden(g, d, V); g.build(c); anstrahlen(c, d, .45)
+    g = Netz('platte'); gx, gy, gr = boden(g, d, V); g.build(c); anstrahlen(c, d, .75)
     hh = float(V[:, 2].max()); rr = gr * 1.25; k_ = 7      # gleichmäßiges Grundlicht: große weiche Leuchten im Kreis
-    for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), 3.1 * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
+    for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), 1.7 * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
     # ---- Eckpunkte: Lage, Normale, Muster-Koordinaten, Material ----
     P, Nn, UV, M, Lt, Z, IX, W, CE = [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
     for N_ in (net, g):
@@ -77,6 +77,11 @@ def koerper(name, spp=96):
             for b in range(3):
                 if a != b: v = gut[IX[:, b]]; np.add.at(S, IX[v, a], np.concatenate([L1[IX[v, b]], L0[IX[v, b]], np.ones((v.sum(), 1))], 1))
         f_ = ~gut & (S[:, 6] > 0); L1[f_] = S[f_, :3] / S[f_, 6:]; L0[f_] = S[f_, 3:6] / S[f_, 6:]
+    S = np.zeros((n, 7))              # einzelne Ecken im Eigenschatten eines anstoßenden Bauteils nicht ganz absaufen lassen
+    for a in range(3):
+        for b in range(3):
+            if a != b: np.add.at(S, IX[:, a], np.concatenate([L1[IX[:, b]], L0[IX[:, b]], np.ones((len(IX), 1))], 1))
+    k_ = np.maximum(S[:, 6:], 1); L1 = np.maximum(L1, S[:, :3] / k_ * .42); L0 = np.maximum(L0, S[:, 3:6] / k_ * .5)
     return ablegen(locals())
 def ablegen(x):
     P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split())
