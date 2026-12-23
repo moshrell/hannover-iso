@@ -1,6 +1,6 @@
 # Markuskirche (Hehl, 1902–06): Sandstein, neuromanisch-gotisch, Turm mit Kupferhelm; Grundriss/Höhen LGLN, Gliederung nach Luftaufnahmen
 from modell import *
-KIRCHE = 1; BLICK = -.6
+KIRCHE = 1; BLICK = -2.05
 def bau(B):
     B.system(0, 0, -pi / 4); D, H, S, K = 'hs', 'sg', 'sf', 'cu'; u0, u1, vS, vN, zf = -14.8, 12.8, 8.2, -13.6, 27.4
     gross = lambda m, z, w, h: [*mass(m, z, w, h, 3, H, 'hi', .16, 'b'), *bogen(m, z, w, h, .35), *bogen(m, z, w, h, .75)]

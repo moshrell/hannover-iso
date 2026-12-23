@@ -65,7 +65,7 @@
   const licht = a => { abend = a; $('licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); if (d3) d3.licht(a ? 1 : 0); };
   let abend = true, d3 = null, beruehrt = false; const auspacken = async s => new Response(new Blob([roh(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   async function oeffne(n) {
-    akt = n; const m = D.lm[n], c = $('d3'); $('dt').textContent = m.title; $('dj').textContent = (D.ru && D.ru[n]) || m.fact || ''; $('dj').lang = D.ru && D.ru[n] ? 'ru' : 'de'; c.classList.remove('da'); $('lad').classList.add('an'); $('iA').style.opacity = 0; $('hinw').style.opacity = beruehrt ? 0 : 1; if (!dlg.open) dlg.showModal();
+    akt = n; const m = D.lm[n], c = $('d3'); $('hinw').textContent = matchMedia('(pointer:fine)').matches ? 'Тяните мышью, колесо приближает' : 'Крутите пальцем, приближайте двумя'; $('dt').textContent = m.title; $('dj').textContent = (D.ru && D.ru[n]) || m.fact || ''; $('dj').lang = D.ru && D.ru[n] ? 'ru' : 'de'; c.classList.remove('da'); $('lad').classList.add('an'); $('iA').style.opacity = 0; $('hinw').style.opacity = beruehrt ? 0 : 1; if (!dlg.open) dlg.showModal();
     Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n));
     try {
       if (!d3) { d3 = new Drei(c, { tex: ['tex_d.webp', 'tex_n.webp'] }); c.addEventListener('pointerdown', () => { beruehrt = true; $('hinw').style.opacity = 0; }); }

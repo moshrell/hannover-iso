@@ -61,13 +61,13 @@ def bau(B):
         m = L / 2; t = (fugen((1.8, 2.7, 3.6, 4.4), L, [(m - 6.4, 2.6), (m, 4.8), (m + 6.4, 2.6)]) if i == 0 else []) + [ges(.9), ges(5.5), ges(6.1), ges(zm - .4)]
         if i == 0:
             for k in (-6.2, 0, 6.2): t += [*(fen(m + k, .9, 2.6, 2.4, 'r', 3, 2, R) + fen(m + k, 3.9, 2.8, 2.7, 'r', 3, 3, R) + fen(m + k, 6.65, 2.8, 1.4, 'b', 3, 1, R) if k else tuer(m, .3, 3., 4.2, 'r', 'dark') + fen(m, 4.8, 3., 2.6, 'r', 4, 3, R, 'hi')), *(bogen(m + k, .9, 2.8, 7.2, .35) + bogen(m + k, .9, 2.8, 7.2, .8)), *fen(m + k, 11., 3., 5.6, 'r', 4, 5, R, 'hi'), *fen(m + k, 16.65, 3., 1.5, 'b', 4, 1, R, 'hi'), *bogen(m + k, 11., 3., 7.2, .35), *bogen(m + k, 11., 3., 7.2, .65), *auf(m + k, 18.2, .6, 1.2, H)]
-            t += [ges(9.7), ges(10.4), ges(20.6), ges(21.4)] + feld(m, 21.9, L - 3.4, 1.4, 'sg', H)
+            t += [ges(9.7), ges(10.4), ges(20.6), ges(21.4)] + feld(m, 22.1, 15.4, 1.1, 'sg', H)
         else: t += front(3 if L < 21 else 4, 1.4)(L) + [q for k in range(int(L / 2.6)) for q in fen(1.3 + (L - 2.6) * (k + .5) / int(L / 2.6), 21.4, 1.2, 1.9, 'r', 2, 2, R)] if i != 2 else []
         return t
     B.zug(E, 0, zm, D, mit)
     for u in (1.2, 7.4, 13.6, 19.8): B.saeule(x0 + u, y1 + .7, 10.4, 20.6, .62, H); B.kasten(x0 + u - .9, y1, 0, 1.8, 1.5, 10.4, D)
     for u in (4.3, 10.5, 16.7): B.balustrade([(x0 + u - 2., y1 + 1.2), (x0 + u + 2., y1 + 1.2)], 9.8, 1.1, H, .5, False); B.kasten(x0 + u - 2.2, y1, 9.4, 4.4, 1.4, .4, H)
-    B.kasten(x0 - .2, y1, 20.6, x1 - x0 + .4, 1.6, .8, H); B.schrift((cx, y1 + .08, 22.15), (0, 1), .72, 'MUSEUM DER PROVINZ HANNOVER', 'gold', 0., 'serif', .1)
+    B.kasten(x0 - .2, y1, 20.6, x1 - x0 + .4, 1.6, .8, H); B.schrift((cx, y1 + .1, 22.38), (0, 1), .54, 'MUSEUM DER PROVINZ HANNOVER', 'gold', 0., 'serif', .1)
     B.prisma([(x0 - .9, y1 + .9), (x1 + .9, y1 + .9), (x1 + .9, y0 - .5), (x0 - .9, y0 - .5)], zm, zm + .5, H); att([(x0, y1 + .3), (x1, y1 + .3), (x1, y0), (x0, y0)], zm + .5, 5., True, False)
     for px, py in E: B.kasten(px - 1.1, py - 1.1, zm + .4, 2.2, 2.2, 2.2, D); B.dreh(px, py, [(zm + 2.6, 1.3), (zm + 2.9, 1.3), (zm + 3., 1.), (zm + 3.5, .9), (zm + 4., .5), (zm + 4.3, .2), (zm + 5.2, .05)], H, 8)
     Q = [(x0 + .8, y1 - .8), (x1 - .8, y1 - .8), (x1 - .8, y0 + .8), (x0 + .8, y0 + .8)]; B.pyramide(Q, zm + .5, (cx, cy, 31.), S, 0); B.dreh(cx, cy, [(30.6, .5), (31.2, .4), (31.6, .1)], K, 8)
