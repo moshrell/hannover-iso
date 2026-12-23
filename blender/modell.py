@@ -11,7 +11,7 @@ def lade(name, coll):
     B = Bau(name, d); m.bau(B); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
 class Bau:
     def __init__(s, name, d):
-        s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.k = 0; s.system()
+        s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.k = 0; s.u0 = 0.; s.system()
     def system(s, ox=0., oy=0., w=0.):    # örtliches System: Ursprung (ox, oy) und Drehung w gegenüber der Gebäudeachse (ohne Werte: zurück)
         d = s.d; c, q = math.cos(d['phi']), math.sin(d['phi']); s.w = w; s.c, s.s = math.cos(d['phi'] + w), math.sin(d['phi'] + w); s.o = np.array([d['cx'] + ox * c - oy * q, d['cy'] + ox * q + oy * c, 0.])
     def T(s, p):
@@ -36,7 +36,14 @@ class Bau:
             else:
                 for x in t: yield from flach(x)
         for q in flach(teile): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
-        flaeche(s.net, it); return L
+        n0, l0 = len(s.net.f), len(s.net.uv); flaeche(s.net, it)
+        if s.u0:           # Muster läuft über aneinanderstoßende Wände weiter
+            wn = s.net.mats.get('wn'); k = l0
+            for i in range(n0, len(s.net.f)):
+                m = len(s.net.f[i])
+                if s.net.m[i] != wn: s.net.uv[k:k + m] = [(p[0] + s.u0, p[1]) for p in s.net.uv[k:k + m]]
+                k += m
+        return L
     def loch(s, a, b, z0, P, H, d, mat, innen=None):      # freistehende Mauer mit echten Öffnungen: Umriss P und Löcher H als [(u, z über z0)…], Dicke d nach innen
         a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); u = (b - a) / L; n = np.array([-u[1], u[0]]); G = sg.Polygon(P).buffer(0)
         for h in H: G = G.difference(sg.Polygon(h).buffer(0))

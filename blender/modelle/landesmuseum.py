@@ -1,6 +1,6 @@
 # Landesmuseum (Stier, 1897–1902): Neurenaissance, vier Flügel um einen Hof; Grundriss/Höhen LGLN, Gliederung nach Luftaufnahmen
 from modell import *
-BLICK = -1.0
+BLICK = -2.35
 def bau(B):
     D, H, S, K, R = 'sg', 'st', 'sl', 'cu', 'gru'
     zt = 17.8
@@ -17,10 +17,19 @@ def bau(B):
                 if stuck: t += pil(u - e / 2, 6.1, 12.6, .55, H) + auf(u - e / 2, 13., .6, 3.2, H) + (pil(u + e / 2, 6.1, 12.6, .55, H) + auf(u + e / 2, 13., .6, 3.2, H) if i == n - 1 else [])
             return t
         return f
+    def schau(n, rand=.9, z1=17.6):         # Front: Rechteckfenster, Rundbogenfenster, Relieftafeln (Zementguss), Säulen über beide Zonen
+        def f(L):
+            e = (L - 2 * rand) / n; t = [ges(.9), *fugen((1.8, 2.7, 3.6, 4.4), L, [(rand + e * (i + .5), 2.6) for i in range(n)]), ges(5.1), ges(5.7), ges(16.), ges(16.5), ges(z1 - .3)]
+            for i in range(n): u = rand + e * (i + .5); t += [*fen(u, 1.5, 2.1, 2.3, 'r', 3, 2, R), *fen(u, 6.6, 2., 3., 'r', 3, 3, R), *fen(u, 9.65, 2., 1., 'b', 3, 1, R), *bogen(u, 6.6, 2., 4.05, .3), *bogen(u, 6.6, 2., 4.05, .55), *auf(u, 10.6, .5, .9, H), *feld(u, 12.3, e * .56, 2.7, 'dh', H), *relf(u, 12.3, e * .56, 2.7)]
+            return t
+        return f
+    def relf(u, z, w, h): k = max(3, int(w / .5)); return [q for i in range(k) for q in auf(u - w / 2 + w * (i + .5) / k, z + .15, w / k * .55, h * (.62 + .22 * ((i * 7) % 3) / 2), H, 'b') + auf(u - w / 2 + w * (i + .5) / k, z + h * (.68 + .22 * ((i * 7) % 3) / 2), w / k * .34, h * .13, H, 'o')]
     X0, X1, Y0, Y1 = -41.6, 40.6, -30.8, 31.4; hx0, hx1, hy0, hy1 = -23.4, 22., -13.4, 13.4
     # Außenwände der Flügel (zurückliegend zwischen den Pavillons)
     d = 1.2; F = [((-32., Y1 - d), (-11.2, Y1 - d), 5), ((9.8, Y1 - d), (31.6, Y1 - d), 5), ((X1 - d, 13.), (X1 - d, -13.4), 6), ((31.6, Y0 + d), (8.6, Y0 + d), 5), ((-8.8, Y0 + d), (-32., Y0 + d), 5), ((X0 + d, -13.4), (X0 + d, 13.), 6)]
-    for a, b, n in F: B.wand(a, b, 0, zt, D, [front(n)]); att([a, b], zt)
+    for j, (a, b, n) in enumerate(F):
+        B.wand(a, b, 0, zt, D, [schau(n) if j < 2 else front(n)]); att([a, b], zt); L = math.dist(a, b)
+        if j < 2: e = (L - 1.8) / n; [(B.saeule(a[0] + .9 + e * i, a[1] + .45, 5.8, 16., .5, H), B.kasten(a[0] + .9 + e * i - .7, a[1], 0, 1.4, 1.15, 5.8, D)) for i in range(n + 1)]; B.kasten(a[0], a[1], 16., L, 1.05, .9, H)
     # Hofwände
     hof = [((hx0, hy1), (hx0, hy0), 6), ((hx0, hy0), (hx1, hy0), 8), ((hx1, hy0), (hx1, hy1), 6), ((hx1, hy1), (hx0, hy1), 8)]
     for a, b, n in hof: B.wand(a, b, 0, zt, 'pls', [front(n, stuck=False)]); B.leiste([(*a, zt), (*b, zt)], .5, .3, H)
@@ -37,7 +46,7 @@ def bau(B):
     zp = 20.6
     for x0, x1 in ((X0, -31.8), (31.4, X1)):
         for y0, y1 in ((12.8, Y1), (Y0, -13.2)):
-            E = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; B.zug(E, 0, zp, D, lambda i, L: [*front(2 if L < 12 else 4, 1.3, True, 17.6)(L), ges(zp - .3), *[auf(v, 0, .9, zp - .4, H) for v in (.45, L - .45)], *fen(L / 2, 17.4, 1.3, 1.9, 'o', 3, 2, R)])
+            E = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; B.zug(E, 0, zp, D, lambda i, L, y1=y1: [*(schau(1, 2.6)(L) if i == 0 and y1 > 0 else front(2 if L < 12 else 4, 1.3, True, 17.6)(L)), ges(zp - .3), *[auf(v, 0, .9, zp - .4, H) for v in (.45, L - .45)], *fen(L / 2, 18., 1.9, 1.9, 'r', 3, 2, R), *bogen(L / 2, 18., 1.9, 1.9, .2, 'r')])
             B.zug([(x0 - .3, y1 + .3), (x1 + .3, y1 + .3), (x1 + .3, y0 - .3), (x0 - .3, y0 - .3)], zp - .6, zp, H); B.prisma([(x0 - .7, y1 + .7), (x1 + .7, y1 + .7), (x1 + .7, y0 - .7), (x0 - .7, y0 - .7)], zp, zp + .4, H)
             zz = zp + .4; r = [(cx, y1 - 3.6, 24.6), (cx, y0 + 3.6, 24.6)]; Q = [(*p, zz) for p in E]; B.f([Q[0], Q[1], r[0]], S); B.f([Q[1], Q[2], r[1], r[0]], S); B.f([Q[2], Q[3], r[1]], S); B.f([Q[3], Q[0], r[0], r[1]], S); B.leiste(r, .5, .2, K); [B.leiste([Q[i], r[0] if i < 2 else r[1]], .3, .12, K, (Q[i][0] - cx, Q[i][1] - cy, 6)) for i in range(4)]
             for (nx, ny), (px, py) in (((1, 0), (x1, cy)), ((-1, 0), (x0, cy)), ((0, 1), (cx, y1)), ((0, -1), (cx, y0))):       # Segmentgiebel mit Kupferkalotte
@@ -49,15 +58,17 @@ def bau(B):
     # ---- Mittelpavillon Süd (Eingang) ----
     x0, x1, y0, y1 = -11.2, 9.8, 13., 33.6; zm = 25.4; E = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     def mit(i, L):
-        m = L / 2; t = (fugen((1.8, 2.7, 3.6, 4.4), L, [(m - 6.4, 2.6), (m, 4.8), (m + 6.4, 2.6)]) if i == 0 else []) + [ges(.9), ges(5.5), ges(6.1), ges(17.), ges(20.4), ges(zm - .4)]
+        m = L / 2; t = (fugen((1.8, 2.7, 3.6, 4.4), L, [(m - 6.4, 2.6), (m, 4.8), (m + 6.4, 2.6)]) if i == 0 else []) + [ges(.9), ges(5.5), ges(6.1), ges(zm - .4)]
         if i == 0:
-            for k in (-6.4, 0, 6.4): t += [*(fen(m + k, 1.4, 2., 3., 's', 3, 3, R) if k else tuer(m, .3, 3., 4.6, 'b', 'holz') + bogen(m, .3, 3., 4.6, .3) + bogen(m, .3, 3., 4.6, .7)), *fen(m + k, 7., 2.9, 6., 'r', 4, 5, R, 'hi'), *fen(m + k, 13.2, 2.9, 1.45, 'b', 4, 1, R, 'hi'), *bogen(m + k, 7., 2.9, 7.7, .35), *auf(m + k, 14.6, .55, 1.1, H)]
-            t += [q for u in (.9, 2.3, m - 3.9, m - 2.6, m + 2.6, m + 3.9, L - 2.3, L - .9) for q in auf(u, 6.2, .8, 10.7, H)] + auf(m, 17.6, L - 1.6, 2.5, 'dh') + [q for k in range(18) for q in auf(1.4 + (L - 2.8) * (k + .5) / 18, 17.8, .5, 1.9, H)]
-        else: t += front(3 if L < 21 else 4, 1.4)(L) if i != 2 else []
-        return t + [q for k in range(int(L / 2.6)) for q in fen(1.3 + (L - 2.6) * (k + .5) / int(L / 2.6), 21.4, 1.2, 1.9, 'r', 2, 2, R)]
+            for k in (-6.2, 0, 6.2): t += [*(fen(m + k, .9, 2.6, 2.4, 'r', 3, 2, R) + fen(m + k, 3.9, 2.8, 2.7, 'r', 3, 3, R) + fen(m + k, 6.65, 2.8, 1.4, 'b', 3, 1, R) if k else tuer(m, .3, 3., 4.2, 'r', 'dark') + fen(m, 4.8, 3., 2.6, 'r', 4, 3, R, 'hi')), *(bogen(m + k, .9, 2.8, 7.2, .35) + bogen(m + k, .9, 2.8, 7.2, .8)), *fen(m + k, 11., 3., 5.6, 'r', 4, 5, R, 'hi'), *fen(m + k, 16.65, 3., 1.5, 'b', 4, 1, R, 'hi'), *bogen(m + k, 11., 3., 7.2, .35), *bogen(m + k, 11., 3., 7.2, .65), *auf(m + k, 18.2, .6, 1.2, H)]
+            t += [ges(9.7), ges(10.4), ges(20.6), ges(21.4)] + feld(m, 21.9, L - 3.4, 1.4, 'sg', H)
+        else: t += front(3 if L < 21 else 4, 1.4)(L) + [q for k in range(int(L / 2.6)) for q in fen(1.3 + (L - 2.6) * (k + .5) / int(L / 2.6), 21.4, 1.2, 1.9, 'r', 2, 2, R)] if i != 2 else []
+        return t
     B.zug(E, 0, zm, D, mit)
-    for u in (.9, 2.3, 10.5 - 3.9, 10.5 - 2.6, 10.5 + 2.6, 10.5 + 3.9, 21 - 2.3, 21 - .9): B.saeule(x0 + u, y1 + .5, 6.1, 17., .5, H); B.kasten(x0 + u - .7, y1, 0, 1.4, 1.2, 6.1, D)
-    B.kasten(x0 - .2, y1, 17., x1 - x0 + .4, 1.4, .7, H); B.prisma([(x0 - .9, y1 + .9), (x1 + .9, y1 + .9), (x1 + .9, y0 - .5), (x0 - .9, y0 - .5)], zm, zm + .5, H); att([(x0, y1 + .3), (x1, y1 + .3), (x1, y0), (x0, y0)], zm + .5, 5., True, False)
+    for u in (1.2, 7.4, 13.6, 19.8): B.saeule(x0 + u, y1 + .7, 10.4, 20.6, .62, H); B.kasten(x0 + u - .9, y1, 0, 1.8, 1.5, 10.4, D)
+    for u in (4.3, 10.5, 16.7): B.balustrade([(x0 + u - 2., y1 + 1.2), (x0 + u + 2., y1 + 1.2)], 9.8, 1.1, H, .5, False); B.kasten(x0 + u - 2.2, y1, 9.4, 4.4, 1.4, .4, H)
+    B.kasten(x0 - .2, y1, 20.6, x1 - x0 + .4, 1.6, .8, H); B.schrift((cx, y1 + .08, 22.2), (0, 1), .75, 'MVSEVM · FÜR · KVNST · VND · WISSENSCHAFT')
+    B.prisma([(x0 - .9, y1 + .9), (x1 + .9, y1 + .9), (x1 + .9, y0 - .5), (x0 - .9, y0 - .5)], zm, zm + .5, H); att([(x0, y1 + .3), (x1, y1 + .3), (x1, y0), (x0, y0)], zm + .5, 5., True, False)
     for px, py in E: B.kasten(px - 1.1, py - 1.1, zm + .4, 2.2, 2.2, 2.2, D); B.dreh(px, py, [(zm + 2.6, 1.3), (zm + 2.9, 1.3), (zm + 3., 1.), (zm + 3.5, .9), (zm + 4., .5), (zm + 4.3, .2), (zm + 5.2, .05)], H, 8)
     Q = [(x0 + .8, y1 - .8), (x1 - .8, y1 - .8), (x1 - .8, y0 + .8), (x0 + .8, y0 + .8)]; B.pyramide(Q, zm + .5, (cx, cy, 31.), S, 0); B.dreh(cx, cy, [(30.6, .5), (31.2, .4), (31.6, .1)], K, 8)
     B.prisma([(cx - 6, y1), (cx + 6, y1), (cx + 6, y1 + 3.6), (cx - 6, y1 + 3.6)], 0, .3, 'st'); [B.kasten(cx - 5 + .3 * i, y1, .0 + .15 * i, 10 - .6 * i, 3.4 - .5 * i, .3, 'st') for i in range(4)]
