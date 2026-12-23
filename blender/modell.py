@@ -27,8 +27,12 @@ class Bau:
     def wand(s, a, b, z0, z1, mat, teile=(), form=None):      # von a nach b, Außenseite rechts in Laufrichtung (Umriss gegen den Uhrzeigersinn im Luftbild mit y nach unten: Westen → Süden → Osten → Norden)
         a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); u = (b - a) / L; H = z1 - z0; it = {'t': 'plane', 'o': s.T((*a, z1)), 'u': s.V((*u, 0)), 'v': np.array([0, 0, -1.]), '_wand': 1}
         P = form or [(0, 0), (L, 0), (L, H), (0, H)]; it['s'] = [{'c': mat, 's': [{'z': True, 'p': [(x, y) for x, y in P]}]}]
-        for t in teile:
-            for q in (t(L) if callable(t) else [t] if isinstance(t, dict) else t): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
+        def flach(t):
+            if callable(t): yield from flach(t(L))
+            elif isinstance(t, dict): yield t
+            else:
+                for x in t: yield from flach(x)
+        for q in flach(teile): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
         flaeche(s.net, it); return L
     def giebel(s, a, b, z0, zt, zf, mat, teile=(), mitte=.5):  # Wand mit dreieckigem Giebel: Traufe zt, First zf
         L = math.dist(a, b); s.wand(a, b, z0, zf, mat, teile, [(0, zf - zt), (L * mitte, 0), (L, zf - zt), (L, zf - z0), (0, zf - z0)])
@@ -158,3 +162,12 @@ def bogen(u, z, w, h, k=.3, art='b'):       # Bogenrahmen als erhabene Linie
 def bogenfries(z, u0, u1, w=1.1): n = max(1, round((u1 - u0) / w)); w = (u1 - u0) / n; return [q for i in range(n) for q in lin([(u0 + w * (i + .5) + w / 2 * math.cos(t), z + w / 2 * math.sin(t)) for t in np.linspace(pi, 0, 6)])]
 def fiale(B, x, y, z, b, h, mat): B.kasten(x - b / 2, y - b / 2, z, b, b, h * .45, mat); B.pyramide([(x - b / 2, y + b / 2), (x + b / 2, y + b / 2), (x + b / 2, y - b / 2), (x - b / 2, y - b / 2)], z + h * .45, (x, y, z + h), mat, .08)
 def ortgang(B, a, m, b, w, h, mat, n): B.leiste([a, m, b], w, h, mat, n)
+def pil(u, z0, z1, w, mat='st'):       # Pilaster mit Basis und Kapitell
+    return auf(u, z0, w * 1.25, .5, mat) + auf(u, z0 + .5, w, z1 - z0 - 1.4, mat) + auf(u, z1 - .9, w * 1.12, .2, mat) + auf(u, z1 - .7, w * 1.35, .7, mat)
+def feld(u, z, w, h, mat, rand='st', art='r'):      # gerahmtes Putzfeld
+    return auf(u, z - .18, w + .36, h + .36, rand, art) + auf(u, z, w, h, mat, art)
+def figur(B, x, y, z, h, mat='st'):    # Standfigur auf Sockel, vereinfacht
+    B.kasten(x - h * .17, y - h * .17, z, h * .34, h * .34, h * .14, mat); B.dreh(x, y, [(z + h * .14, h * .15), (z + h * .3, h * .13), (z + h * .55, h * .115), (z + h * .7, h * .15), (z + h * .78, h * .12), (z + h * .82, h * .05), (z + h * .86, h * .07), (z + h * .93, h * .075), (z + h, .02)], mat, 7)
+def kuppel(B, x, y, z, r, hoehe, mat, rippen=24, n=0, unten=0.):
+    P = [(z + unten, r)] + [(z + unten + hoehe * math.sin(t), r * math.cos(t)) for t in np.linspace(0, pi / 2 * .97, 14)][1:]; B.dreh(x, y, P, mat, n)
+    for i in range(rippen): a = 2 * pi * i / rippen; Q = [(x + q * math.cos(a), y + q * math.sin(a), zz) for zz, q in P[:-1]]; [B.leiste([p, s_], .16, .09, mat, (math.cos(a) * .7, math.sin(a) * .7, .7)) for p, s_ in zip(Q, Q[1:])]

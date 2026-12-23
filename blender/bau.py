@@ -69,7 +69,7 @@ SOLID = {   # Grundfarbe, Rauheit, Fleckigkeit, Relief: Quaderbreite, -höhe, St
     'baum': ((.032, .050, .022), .95, .5, 0, 0, 0), 'stamm': ((.06, .045, .03), .95, .3, 0, 0, 0), 'apron': ((.085, .088, .088), .7, .35, 6, 6, .05),
     'oc': ((.60, .415, .20), .85, .3, 0, 0, 0), 'sg': ((.56, .44, .27), .85, .45, 1.15, .46, .25), 'dq': ((.205, .155, .105), .9, .6, .8, .36, .5), 'dh': ((.36, .285, .19), .9, .5, .8, .36, .4), 'kb': ((.155, .075, .050), .5, .4, 0, 0, 0),
     'ws': ((.72, .70, .64), .5, .05, 0, 0, 0), 'be': ((.55, .55, .53), .8, .35, 2.6, 2.6, .06), 'sf': ((.060, .064, .074), .55, .3, .5, .3, .12), 'gelb': ((.62, .36, .04), .6, .1, 0, 0, 0), 'rot': ((.42, .045, .045), .6, .1, 0, 0, 0), 'blau': ((.16, .28, .50), .6, .1, 0, 0, 0), 'rosa': ((.55, .36, .40), .6, .1, 0, 0, 0), 'holz': ((.10, .050, .026), .6, .3, 0, 0, 0), 'blei': ((.16, .17, .18), .5, .3, 0, 0, 0),
-    'rk': ((.30, .125, .085), .85, .45, 0, 0, 0), 'uhrg': ((.06, .15, .12), .5, .2, 0, 0, 0), 'uhrd': ((.022, .020, .020), .4, 0, 0, 0, 0),
+    'rk': ((.30, .125, .085), .85, .45, 0, 0, 0), 'uhrg': ((.06, .15, .12), .5, .2, 0, 0, 0), 'or': ((.64, .40, .215), .85, .25, 0, 0, 0), 'rz': ((.50, .20, .11), .85, .25, 0, 0, 0), 'glh': ((.05, .085, .10), .12, .1, 0, 0, 0), 'sb': ((.47, .375, .275), .88, .3, 0, 0, 0), 'sd': ((.36, .27, .19), .9, .3, 0, 0, 0), 'uhrd': ((.022, .020, .020), .4, 0, 0, 0, 0),
     'fin-a': ((.05, .16, .36), .35, 0, 0, 0, 0), 'fin-b': ((.04, .08, .25), .35, 0, 0, 0, 0), 'fin-c': ((.08, .42, .72), .35, 0, 0, 0, 0), 'fin-d': ((.05, .32, .2), .35, 0, 0, 0, 0), 'fin-r': ((.6, .06, .04), .35, 0, 0, 0, 0)}
 EMIT = {'clock': ((1, .84, .58), 1.1), 'ltr': ((1, .62, .18), 3.), 'neon': ((.35, .92, 1), 7.), 'spot': ((1, .84, .55), 22.), 'lampe': ((1, .74, .38), 26.), 'nav-r': ((1, .08, .05), 25.), 'nav-g': ((.1, 1, .35), 18.), 'lant': ((1, .74, .38), 2.3), 'scheinw': ((1, .95, .85), 14.), 'rueckl': ((1, .04, .02), 9.), 'blau': ((.12, .3, 1), 25.), 'rwb': ((1, .92, .75), 22.)}
 def material(n):
@@ -197,7 +197,7 @@ def relief(net, at, uvw, P, h0, h1, m, s=1., innen=True, teil=5.):       # Fläc
 # Bauteile, die in der Zeichnung nur Linien waren: Gewände, Sohlbänke, profilierte Gesimse, Firste und Traufen (je Gebäude abschaltbar)
 BAUTEILE = True
 OHNE = {'ihmezentrum', 'nordlb', 'telemax', 'vwtower', 'heinzvonheidenarena', 'heizkraftwerklinden', 'flughafen', 'kroepcke', 'anzeiger', 'nikolaikapelle', 'waterloo', 'beginenturm', 'hcc'}
-GEWAENDE = {'st': 'st', 'rs': 'st', 'pl': 'st', 'gb': 'st', 'bk': 'bk', 'sg': 'st', 'oc': 'sg', 'dq': 'dh', 'dh': 'dh', 'kl': 'kl'}
+GEWAENDE = {'st': 'st', 'rs': 'st', 'pl': 'st', 'gb': 'st', 'bk': 'bk', 'sg': 'st', 'oc': 'sg', 'or': 'st', 'sb': 'st', 'rz': 'st', 'dq': 'dh', 'dh': 'dh', 'kl': 'kl'}
 AKT = ''
 def valid(p):
     try: p = sg.Polygon(p)
@@ -281,7 +281,7 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
     else:
         lay = []
         for j, (i, m, P) in enumerate(sol):
-            h = 0. if j == 0 else .05 + .05 * sum(1 for (_, m2, P2, h2) in lay[1:] if P2.intersects(P) and P2.intersection(P).area > .02)
+            h = 0. if j == 0 else .05 + max([h2 for (_, m2, P2, h2) in lay[1:] if P2.intersects(P) and P2.intersection(P).area > .02], default=0.)
             lay.append((i, m, P, h))
         allw = [(i, P) for i, _, _, P in win]
         tree = shapely.STRtree([P for _, P in allw]) if allw else None
@@ -334,7 +334,7 @@ def flaeche(net, it):       # Wand-/Deckfläche mit Zeichnung in Wandkoordinaten
             hor = len(P) == 2 and abs(P[0][1] - P[1][1]) < .02 and (L > 5 or q.get('ges')) and not up
             if m == base: m = next((b2 for i2, b2, _ in reversed(sol) if i2 < i), 'st' if sol else base)
             if m in EMIT or m in ('dark', 'glb', 'gl'): m = 'kc'
-            if hor and BAUTEILE and AKT not in OHNE and m in ('st', 'pl', 'rs', 'bk', 'gb', 'sg', 'oc', 'dq', 'dh', 'kl') and (L > 5 or q.get('ges')):     # Gesims mit Profil: Wulst, Platte, Kehle
+            if hor and BAUTEILE and AKT not in OHNE and m in ('st', 'pl', 'rs', 'bk', 'gb', 'sg', 'oc', 'or', 'sb', 'dq', 'dh', 'kl') and (L > 5 or q.get('ges')):     # Gesims mit Profil: Wulst, Platte, Kehle
                 y = P[0][1]; xa, xb = sorted((P[0][0], P[1][0])); gross = 1.5 if y * s < 1.3 else 1.
                 for y0, y1, hh in ((-.10, .02, .24), (.02, .11, .17), (.11, .21, .09)): relief(net, at, uvw, sg.box(xa, y + y0 * gross / s, xb, y + y1 * gross / s), 0, hh * gross, m, s, False)
                 continue
