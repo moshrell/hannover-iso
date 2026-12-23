@@ -2,7 +2,7 @@
 Aufruf: python3 blender/karte.py <kern|nah|stadt|karten> [höchstens n Stücke]     (Raster = wie karte.js: Ursprung aus data/bbox.json → frame)
 Stufen (CSS-Pixel je Einheit, Bilder doppelt so fein): 0 .09375 · 1 .1875 ganze Stadt · 2 .375 · 3 .75 · 4 1.5 Kern + Zusatzzonen · 5 3 rund um die Wahrzeichen; 0, 2, 3 werden in pyramide.py verkleinert."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bau import *
+from bau import *; import bau
 import cv2
 S = [.09375, .1875, .375, .75, 1.5, 3]; T = 512; ROH = os.path.join(ROOT, 'blender/roh'); BB = json.load(open(os.path.join(ROOT, 'data/bbox.json'))); X0, X1, Y0, Y1 = BB['frame']
 ec = [((x - y) * C30, (x + y) / 2) for x in (X0, X1) for y in (Y0, Y1)]; BX, BY = min(p[0] for p in ec), min(p[1] for p in ec) - 120
@@ -43,8 +43,9 @@ def plan(li):          # Kacheln einer Stufe
     a, b, c, d = G.bounds; return [(x, y) for x in range(int(a // U), int(c // U) + 1) for y in range(int(b // U), int(d // U) + 1) if G.intersects(sg.box(x * U, y * U, (x + 1) * U, (y + 1) * U))]
 def lauf(li, spp, n):
     U = T / S[li]; P = plan(li); fehlt = [p for p in P if not os.path.exists(f'{ROH}/{li}/{p[0]}_{p[1]}.webp')]; G = {}
-    for x, y in fehlt: G.setdefault((x // 2, y // 2), []).append((x, y))
-    b = LB['neuesRathaus']; c = ((b[0] + b[2]) / 2 / U / 2, (b[1] + b[3]) / 2 / U / 2); K = sorted(G, key=lambda k: math.hypot(k[0] + .5 - c[0], (k[1] + .5 - c[1]) * 1.6)); print(f'Stufe {li}: {len(P)} Kacheln, offen {len(fehlt)} in {len(K)} Stücken', flush=True)
+    q_ = 1 if li == 1 else 2; bau.KLEIN = li == 1
+    for x, y in fehlt: G.setdefault((x // q_, y // q_), []).append((x, y))
+    b = LB['neuesRathaus']; c = ((b[0] + b[2]) / 2 / U / q_, (b[1] + b[3]) / 2 / U / q_); K = sorted(G, key=lambda k: math.hypot(k[0] + .5 - c[0], (k[1] + .5 - c[1]) * 1.6)); print(f'Stufe {li}: {len(P)} Kacheln, offen {len(fehlt)} in {len(K)} Stücken', flush=True)
     for k in K[:n]:
         t = time.time(); L = G[k]; x0, y0, x1, y1 = min(x for x, _ in L), min(y for _, y in L), max(x for x, _ in L) + 1, max(y for _, y in L) + 1
         nah = any(sg.box(x0 * U, y0 * U, x1 * U, y1 * U).intersects(sg.box(*b)) for b in LB.values())      # ohne Wahrzeichen reichen weniger Strahlen

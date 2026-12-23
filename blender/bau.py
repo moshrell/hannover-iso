@@ -386,6 +386,7 @@ def mitte():
     global _mi
     if _mi is None: _mi = json.loads(open(os.path.join(ROOT, 'data/mitte.js'), encoding='utf8').read().split('window.MITTE=')[1].rstrip().rstrip(';'))
     return _mi
+KLEIN = False      # ganze Stadt aus der Ferne: ohne Dachaufbauten, Autos, Masten, Stämme, Schienen (alles unter einem Bildpunkt), spart Speicher
 def umgebung(coll, box, frei=()):
     #     # box = (x0, y0, x1, y1) Kartenmeter
     D = mitte(); x0, y0, x1, y1 = box; ins = lambda x, y, r=0: x0 - r < x < x1 + r and y0 - r < y < y1 + r; rnd = random.Random(5)
@@ -403,14 +404,14 @@ def umgebung(coll, box, frei=()):
         if not rf:
             for v, T, _ in tri(valid(P)):
                 for t in T: net.face([(v[a][0], v[a][1], h) for a in t], 'gt', None, ton)
-            if ok and ar * .5 * (1 if ar > 0 else -1) > 160 and rnd.random() < .7:       # Dachaufbau
+            if not KLEIN and ok and ar * .5 * (1 if ar > 0 else -1) > 160 and rnd.random() < .7:       # Dachaufbau
                 c = P.mean(0)
                 if valid(P).contains(sg.Point(c).buffer(3)): kiste(net, c[0] - 2, c[1] - 1.5, h, 4, 3, 2.2, 'gt')
                 if ar * .5 * (1 if ar > 0 else -1) > 500:
                     for _ in range(rnd.randrange(2, 6)):
                         q = P.mean(0) + np.array([rnd.uniform(-14, 14), rnd.uniform(-14, 14)])
                         if valid(P).contains(sg.Point(q).buffer(2.5)): kiste(net, q[0], q[1], h, rnd.uniform(1, 2.6), rnd.uniform(1, 2.6), rnd.uniform(.6, 1.5), 'gt')
-            for a in range(k): q = P[(a + 1) % k]; ribbon(net, [(*P[a], h), (*q, h)], np.array([0, 0, 1.]), .5, .35, 'gt') if h > 6 else None
+            for a in range(k): q = P[(a + 1) % k]; ribbon(net, [(*P[a], h), (*q, h)], np.array([0, 0, 1.]), .5, .35, 'gt') if h > 6 and not KLEIN else None
         else:
             kd, he, rh, cx, cy, th, w, d = rf; co, si = math.cos(th), math.sin(th); pt = lambda u, v, z: (cx + u * co - v * si, cy + u * si + v * co, z); ov = .35; a, c, top = w / 2 + (ov if kd == 2 else 0), d / 2 + ov, he + rh; r = max(0, w / 2 - d / 2) if kd == 2 else w / 2; sl = math.hypot(d / 2, rh)
             g = [pt(-a, -c, he - .1), pt(a, -c, he - .1), pt(a, c, he - .1), pt(-a, c, he - .1)]; r0, r1 = pt(-r, 0, top), pt(r, 0, top)
@@ -453,9 +454,9 @@ def umgebung(coll, box, frei=()):
     for x, y, a, b in lam:
         cx, cy = (x + a) / 2, (y + b) / 2; z = .16 + .02 * ((int(cx * 7) * 31 + int(cy * 7) * 17) % 97) / 97; R = 13.
         net.face([(cx + R * math.cos(q), cy + R * math.sin(q), z) for q in np.linspace(0, 2 * math.pi, 13)[:-1]], 'schein', [(.5 + .5 * math.cos(q), .5 + .5 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 13)[:-1]])
-    if LATERNEN:
+    if LATERNEN and not KLEIN:
         for x, y, a, b in lam: lampe(coll, 'POINT', ((x + a) / 2, (y + b) / 2, 6.8), None, 210, (1, .60, .28), .3, abend_=False)
-    for k, ab in (('a', 75), ('b', 130)):         # Autos (Rechtsverkehr), Scheinwerfer und Rücklichter
+    for k, ab in (() if KLEIN else (('a', 75), ('b', 130))):         # Autos (Rechtsverkehr), Scheinwerfer und Rücklichter
         for li, l in enumerate(D['rd'].get(k, [])):
             p = np.array(l).reshape(-1, 2)
             if p[:, 0].max() < x0 or p[:, 0].min() > x1 or p[:, 1].max() < y0 or p[:, 1].min() > y1: continue
@@ -474,7 +475,7 @@ def umgebung(coll, box, frei=()):
                     for b in (-.6, .6): net.face([e(2.17, b - .22, .55), e(2.17, b + .22, .55), e(2.17, b + .22, .85), e(2.17, b - .22, .85)], 'scheinw'); net.face([e(-2.17, b - .24, .6), e(-2.17, b + .24, .6), e(-2.17, b + .24, .85), e(-2.17, b - .24, .85)], 'rueckl')
                     net.face([e(2.4, -1.1, .13), e(2.4, 1.1, .13), e(13, 2.5, .13), e(13, -2.5, .13)], 'kegel', [(0, 0), (0, 1), (1, 1), (1, 0)])
                 u -= L[i]
-    for x, y, _, _ in lam:          # Mast und Leuchte
+    for x, y, _, _ in ([] if KLEIN else lam):          # Mast und Leuchte
         kiste(net, x - .06, y - .06, 0, .12, .12, 6.2, 'iron'); kiste(net, x - .22, y - .22, 6.2, .44, .44, .35, 'lampe')
     gleise(net, ins, B)
     for l in D.get('tw', []):
@@ -486,13 +487,14 @@ def umgebung(coll, box, frei=()):
     # Bäume: wenige Formen, viele Instanzen
     T = np.array(D['tr']).reshape(-1, 2); T = [t for t in T if ins(*t)]; forms = []
     for f in range(4):
-        r = random.Random(f); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); o = bpy.context.object; me = o.data; bpy.data.objects.remove(o)
+        r = random.Random(f); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1 if KLEIN else 3, radius=1); o = bpy.context.object; me = o.data; bpy.data.objects.remove(o)
         for v in me.vertices: k = 1 + .16 * math.sin(v.co.x * 5 + f) * math.sin(v.co.y * 5 + 2 * f) + .13 * math.sin(v.co.z * 7 + f) + r.uniform(-.10, .10); v.co = (v.co.x * 3.3 * k, v.co.y * 3.3 * k, v.co.z * 3.9 * k + 6.4)
         me.materials.append(material('baum')); me.materials.append(material('stamm')); bm = Netz('st'); forms.append(me)
         for p in me.polygons: p.use_smooth = False
     st = Netz('staemme')
     for x, y in T:
-        rnd = random.Random(int(x * 10) * 73856093 ^ int(y * 10) * 19349663); s = rnd.uniform(.75, 1.25); o = bpy.data.objects.new('b', forms[rnd.randrange(4)]); o.location = (x, -y, 0); o.scale = (s, s, s * rnd.uniform(.9, 1.15)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.28)); coll.objects.link(o); kiste(st, x - .16, y - .16, 0, .32, .32, 4.2 * s, 'stamm')
+        rnd = random.Random(int(x * 10) * 73856093 ^ int(y * 10) * 19349663); s = rnd.uniform(.75, 1.25); o = bpy.data.objects.new('b', forms[rnd.randrange(4)]); o.location = (x, -y, 0); o.scale = (s, s, s * rnd.uniform(.9, 1.15)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.28)); coll.objects.link(o)
+        if not KLEIN: kiste(st, x - .16, y - .16, 0, .32, .32, 4.2 * s, 'stamm')
     st.build(coll); print('Umgebung: Häuser', nb, 'Bäume', len(T), 'Laternen', len(lam)); return lam
 _gl = None
 def gleise(net, ins, B):        # Schotterbett, Schienen, einige Züge mit hellen Fenstern (data/gleise.json)
@@ -507,7 +509,7 @@ def gleise(net, ins, B):        # Schotterbett, Schienen, einige Züge mit helle
         if len(p) < 2: continue
         t = t / L[:, None]; nm = np.stack([-t[:, 1], t[:, 0]], 1); nv = np.concatenate([nm[:1], (nm[1:] + nm[:-1]), nm[-1:]]); nv /= np.maximum(np.linalg.norm(nv, axis=1), .4)[:, None]
         if voll: bett.append(sg.LineString(p).buffer(1.9, quad_segs=2, cap_style='flat'))
-        for o in (-.75, .75): band(net, p + nv * o, .24, .24, 'schiene')
+        for o in (() if KLEIN else (-.75, .75)): band(net, p + nv * o, .24, .24, 'schiene')
         rr = random.Random(i); tot = L.sum(); s = np.concatenate([[0], np.cumsum(L)])
         if voll and tot > 150 and rr.random() < .16:
             n = min(rr.randrange(3, 8), int((tot - 20) // 26)); u = rr.uniform(8, max(9, tot - n * 26 - 6)); rot = rr.random() < .6

@@ -64,7 +64,7 @@
   const dlg = $('dlg'); let akt = null;
   const licht = a => { $('iA').style.opacity = a ? 1 : 0; $('licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); };
   async function oeffne(n) {
-    akt = n; const m = D.lm[n]; $('dt').textContent = m.title; $('dj').textContent = m.year || ''; $('da').textContent = m.arch || ''; $('iA').removeAttribute('src'); $('iN').removeAttribute('src'); $('licht').hidden = !D.karten[n]; licht(true); if (!dlg.open) dlg.showModal();
+    akt = n; const m = D.lm[n]; $('dt').textContent = m.title; $('dj').textContent = m.fact || ''; $('iA').removeAttribute('src'); $('iN').removeAttribute('src'); $('licht').hidden = !D.karten[n]; licht(true); if (!dlg.open) dlg.showModal();
     Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n)); const k0 = await lade('klein'); if (k0 && akt === n) $('iA').src = url(k0[n]);
     const p = await lade('karte_' + n); if (!p || akt !== n) return; $('iA').src = url(p.a); if (p.n) $('iN').src = url(p.n);
   }

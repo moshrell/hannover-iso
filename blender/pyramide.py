@@ -12,7 +12,7 @@ for l in (1, 4, 5):
     have[l] = liste(l)
     for x, y in have[l]:
         f = f'{WEB}/tiles/{l}/{x}_{y}.webp'; s = f'{R}/{l}/{x}_{y}.webp'
-        if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(s): put(ton(cv2.imread(s), l), f, 82)
+        if l != 1 and (not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(s)): put(ton(cv2.imread(s), l), f, 82)
 def halb(src, dst, hol):       # vier Kacheln → eine; fehlende Viertel bleiben durchsichtig
     out = {}
     for x, y in {(a // 2, b // 2) for a, b in src}:
@@ -22,7 +22,14 @@ def halb(src, dst, hol):       # vier Kacheln → eine; fehlende Viertel bleiben
                 if (2 * x + i, 2 * y + j) in src: q[j * 1024:(j + 1) * 1024, i * 1024:(i + 1) * 1024] = hol(2 * x + i, 2 * y + j)
         im = cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA); out[(x, y)] = im; im = ton(im, dst); put(im if im[..., 3].min() < 255 else im[..., :3], f'{WEB}/tiles/{dst}/{x}_{y}.webp', 84)
     return out
-a = halb(have[4], 3, lambda x, y: lies(4, x, y)); have[3] = set(a); b = halb(have[3], 2, lambda x, y: a[(x, y)]); have[2] = set(b); c = halb(have[1], 0, lambda x, y: lies(1, x, y)) if have[1] else {}; have[0] = set(c)
+a = halb(have[4], 3, lambda x, y: lies(4, x, y)); have[3] = set(a); b = halb(have[3], 2, lambda x, y: a[(x, y)]); have[2] = set(b); 
+eins = {}                      # Stufe 1: ferne Stadt, darüber der fein gerenderte Kern (verkleinert), damit beim Zoomen nichts umspringt
+fein = halb(have[2], 1, lambda x, y: b[(x, y)]) if have[2] else {}
+for p in have[1]:
+    im = lies(1, *p)
+    if p in fein: o = fein[p]; m = o[..., 3] == 255; im[m] = o[m]
+    eins[p] = im; put(ton(im, 1)[..., :3], f'{WEB}/tiles/1/{p[0]}_{p[1]}.webp', 84)
+c = halb(have[1], 0, lambda x, y: eins[(x, y)]) if have[1] else {}; have[0] = set(c)
 def schnitt(b, px):            # Ausschnitt [x0,y0,x1,y1] im Weltbild aus der feinsten vorhandenen Stufe
     w = b[2] - b[0]; im = None
     for l in (4, 5):
