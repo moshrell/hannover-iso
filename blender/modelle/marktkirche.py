@@ -16,7 +16,8 @@ def bau(B):
     B.wand((xW, yq), (xE, yq), 0, zt + .2, D, seite(1)); B.wand((xE, -yq), (xW, -yq), 0, zt + .2, D, seite(-1))
     for x in PF:
         for s in (1, -1): B.strebe(x, s * yq, (0, s), 1.15, [(0, 4.4, 2.1), (4.4, 12.4, 1.65), (12.4, 17., 1.1)], D, 'cu')
-    B.sattel(xW + .2, xE, -yq, yq, zt, zf, S, .5)
+    B.sattel(xW - .3, xE, -yq, yq, zt, zf, S, .5)
+    for s in (1, -1): B.f([(xW, s * y, z) for y, z in ((yq, 0), (8., 0), (8., zf - 8. * st), (yq, zt))], D)      # Westwand neben dem Turm
     # Chor: drei Apsiden, gemeinsamer Walm
     CH = [(xE, yq), (25.6, 10.4), (26.6, 6.8), (29.6, 4.), (31.2, 0.), (29.6, -4.), (26.6, -6.8), (25.6, -10.4), (xE, -yq)]
     def ch(i, L):

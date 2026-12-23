@@ -139,9 +139,9 @@ class Bau:
     def strebe(s, x, y, n, b, stufen, mat, abd='st'):          # Strebepfeiler: Wandpunkt, Richtung n nach außen, Breite b, stufen [(z0, z1, Ausladung)…] von unten
         n = np.array(n, float); n /= np.linalg.norm(n); t = np.array([-n[1], n[0]])
         for i, (z0, z1, a) in enumerate(stufen):
-            nx = stufen[i + 1][2] if i + 1 < len(stufen) else 0; P = lambda k, e: tuple(np.array([x, y]) + t * k * b / 2 + n * e); A, B_, C, D = P(-1, -.1), P(1, -.1), P(1, a), P(-1, a)
+            nx = stufen[i + 1][2] if i + 1 < len(stufen) else 0; P = lambda k, e: tuple(np.array([x, y]) + t * k * b / 2 + n * e); A, B_, C, D = P(-1, -.35), P(1, -.35), P(1, a), P(-1, a); s.f([(*B_, z0), (*A, z0), (*A, z1 + a * 1.1), (*B_, z1 + a * 1.1)], mat)      # Rückseite geschlossen: der Pfeiler darf über die Mauerecke stehen
             for p, q in ((D, C), (C, B_), (A, D)): s.f([(*p, z0), (*q, z0), (*q, z1), (*p, z1)], mat)
-            zz = z1 + (a - nx) * 1.1; e = .07; Q = lambda k, q: tuple(np.array([x, y]) + t * k * (b / 2 + e) + n * q); s.f([(*Q(-1, a + e), z1), (*Q(1, a + e), z1), (*Q(1, nx), zz), (*Q(-1, nx), zz)], abd); s.f([(*Q(1, a + e), z1), (*Q(1, nx), zz), (*Q(1, nx), z1)], mat); s.f([(*Q(-1, a + e), z1), (*Q(-1, nx), zz), (*Q(-1, nx), z1)], mat)
+            zz = z1 + (a - nx) * 1.1; e = .07; Q = lambda k, q: tuple(np.array([x, y]) + t * k * (b / 2 + e) + n * q); s.f([(*Q(-1, a + e), z1), (*Q(1, a + e), z1), (*Q(1, nx), zz), (*Q(-1, nx), zz)], abd); nb = nx if nx else -.35; [s.f([(*Q(k, a + e), z1), (*Q(k, nx), zz), *([(*Q(k, nb), zz)] if nb != nx else []), (*Q(k, nb), z1)], mat) for k in (1, -1)]
     def uhr(s, p, n, r, blatt='clock', gold=True, ring='gold'):       # Zifferblatt mit Rand, 12 Marken, laufenden Zeigern
         n = np.array(n, float); n /= np.linalg.norm(n); w = np.array([0, 0, 1.]); w = w - n * n[2]; w /= np.linalg.norm(w); u = np.cross(n, w);       # u = nach rechts, von vorn gesehen (y zeigt im Bild nach unten)
         p = np.array(p, float); K = lambda a, q, h=0: tuple(p + n * h + (u * math.sin(a) + w * math.cos(a)) * q); k = 40
@@ -216,6 +216,8 @@ def fugen(zs, L, lo):        # Quaderfugen zwischen den Öffnungen; lo = [(Mitte
     t = []; g = [0.] + [v for u, w in sorted(lo) for v in (u - w / 2, u + w / 2)] + [L]
     return [q for z in zs for a, b in zip(g[::2], g[1::2]) if b - a > .3 for q in lin([(a, z), (b, z)])]
 def fiale(B, x, y, z, b, h, mat): B.kasten(x - b / 2, y - b / 2, z, b, b, h * .45, mat); B.pyramide([(x - b / 2, y + b / 2), (x + b / 2, y + b / 2), (x + b / 2, y - b / 2), (x - b / 2, y - b / 2)], z + h * .45, (x, y, z + h), mat, .08)
+def konsole(B, pts, z, spitze, mat):       # Kragstein unter einem auskragenden Türmchen (sonst sieht man von unten hinein)
+    for i in range(len(pts)): B.f([(*pts[i], z), spitze, (*pts[(i + 1) % len(pts)], z)], mat)
 def ortgang(B, a, m, b, w, h, mat, n): B.leiste([a, m, b], w, h, mat, n)
 def pil(u, z0, z1, w, mat='st'):       # Pilaster mit Basis und Kapitell
     return auf(u, z0, w * 1.25, .5, mat) + auf(u, z0 + .5, w, z1 - z0 - 1.4, mat) + auf(u, z1 - .9, w * 1.12, .2, mat) + auf(u, z1 - .7, w * 1.35, .7, mat)

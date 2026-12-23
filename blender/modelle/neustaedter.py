@@ -18,7 +18,7 @@ def bau(B):
         x = xa + .3 + ax * i
         for y, n in ((y1, (0, 1)), (y0, (0, -1))):
             if i: B.strebe(*q(x, y), n, 1.25, [(0, 4.7, .85), (4.7, 9.6, .5)], 'oc', 'blei')
-    B.wand(q(xb, y1), q(xb, 22.3), 0, zt + 2, 'sg', fuss); B.wand(q(xb, 7.5), q(xb, y0), 0, zt + 2, 'sg', fuss)
+    zo = zf - 7 * (zf - zt) / 10.4; B.wand(q(xb, y1), q(xb, 22.3), 0, zo, 'sg', fuss, [(0, zo - 12.3), (1.6, zo - 13.45), (3.4, 0), (3.4, zo), (0, zo)]); zo = zf - 7.8 * (zf - zt) / 10.4; B.wand(q(xb, 7.5), q(xb, y0), 0, zo, 'sg', fuss, [(0, 0), (1., zo - 13.45), (2.6, zo - 12.3), (2.6, zo), (0, zo)])
     e = lambda x, y, z: (*q(x, y), z); ym = 15.3; st = (zf - zt) / (y1 - ym); u = .5
     for y, s in ((y1, 1), (y0, -1)):          # Dach: Saal breit, Chor schmaler, gleicher First; Aufschiebling an der Traufe
         yk = y - s * 1.6; zk = zf - abs(yk - ym) * st; yr = y + s * u; zr = zk - 1.6 * .72 - .3

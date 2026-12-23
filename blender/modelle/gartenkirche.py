@@ -12,7 +12,7 @@ def bau(B):
     B.wand((xW, yS), (xE, yS), 0, zt + .3, D, seite(True)); B.wand((xE, yN), (xW, yN), 0, zt + .3, D, seite(False))
     for x in (-14.6, -9.9, -5.3, -.7, 13.):
         for y, n in ((yS, (0, 1)), (yN, (0, -1))): B.strebe(x, y, n, .95, [(0, 5., 1.5), (5., 10.2, 1.)], D, H); fiale(B, x, y + n[1] * .45, 10.9, .75, 3., H)
-    P = B.sattel(xW, xE - .1, yN, yS, zt, zf, S, .5)
+    P = B.sattel(xW, xE - .1, yN, yS, zt, zf, S, .5); B.giebel((xW, yN), (xW, yS), 0, zt, zf, D); B.giebel((xE, yS), (xE, yN), 0, zt, zf, D)
     # Chor: fünf Seiten
     ch = [(xE, yS - .6), (18.6, 8.2), (21.5, 4.4), (21.5, -1.), (18.6, -4.8), (xE, yN + .6)]
     B.zug(ch, 0, zt + .3, D, lambda i, L: [ges(1.2), ges(5.), ges(zt - .35), bogenfries(zt - 1.3, .2, L - .2), mass(L / 2, 5.6, 1.8, 6.6, 2, H, 'hi')], False)

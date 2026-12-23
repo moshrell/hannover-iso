@@ -9,7 +9,7 @@ def bau(B):
         f = (lambda x: x - xW) if s > 0 else (lambda x: xE - x); t = [ges(1.1), ges(zt - .3)]
         for i, x in enumerate(FE): t += [mass(f(x), 3.2, 1.9, 6., 3, H), bogen(f(x), 3.1, 1.9, 6.1, .3, 'g')] if not (i == 0 and s > 0) else [mass(f(x), 5.6, 1.9, 3.8, 3, H), tuer(f(x), .3, 1.7, 3.6, 'g', 'holz'), bogen(f(x), .3, 1.7, 3.6, .3, 'g'), bogen(f(x), .3, 1.7, 3.6, .6, 'g')]
         return t
-    B.wand((xW, yS), (xE, yS), 0, zt, D, seite(1)); B.wand((xE, yN), (xW, yN), 0, zt, D, seite(-1)); B.sattel(xW, xE, yN, yS, zt, zf, S, .4); B.giebel((xE, yS), (xE, yN), 0, zt, zf, D, [])
+    B.wand((xW, yS), (xE, yS), 0, zt, D, seite(1)); B.wand((xE, yN), (xW, yN), 0, zt, D, seite(-1)); B.sattel(xW, xE, yN, yS, zt, zf, S, .4); B.giebel((xE, yS), (xE, yN), 0, zt, zf, D, []); B.giebel((xW + .02, yN), (xW + .02, yS), 0, zt, zf, D, [])
     for x in PF:
         for y, s in ((yS, 1), (yN, -1)):
             if x < 3 or s > 0: B.strebe(x, y, (0, s), .95, [(0, 4.2, 1.35), (4.2, 8.6, .9)], D, H)
@@ -21,6 +21,7 @@ def bau(B):
     for p in ch[1:-1]: B.strebe(*p, np.array(p) - c, .85, [(0, 4.2, 1.2), (4.2, 8.4, .8)], D, H)
     # Sakristei Nord, Duve-Kapelle Süd (Barock)
     B.zug([(19.6, yN + .2), (19.6, -10.2), (5.2, -10.2), (5.2, yN + .2)], 0, 5.4, D, lambda i, L: [ges(.8), ges(5.2), reihe(max(1, int(L / 3.2)), 1.8, 1.2, 2.2, 's', .8, nx=2, nz=3, r='ws')], False); B.f([(4.9, -10.6, 5.3), (4.9, yN, 9.2), (19.9, yN, 9.2), (19.9, -10.6, 5.3)][::-1], S); B.f([(5.2, -10.2, 5.4), (5.2, yN, 5.4), (5.2, yN, 9.1)], D); B.f([(19.6, yN, 5.4), (19.6, -10.2, 5.4), (19.6, yN, 9.1)], D)
+    B.f([(19.6, yN + .25, 0), (19.6, yN - .1, 0), (19.6, yN - .1, 9.1), (19.6, yN + .25, 9.2)], D); B.f([(19.6, b + .2, 0), (19.6, yN, 0), (19.6, yN, 9.1), (19.6, b + .2, 10.1)], D); B.f([(xE - .1, yN, 9.2), (19.9, yN, 9.2), (19.9, b + .35, 10.2), (xE - .1, b + .35, 10.2)], S)          # Anschluss an den schmaleren Chor
     k = [(12.6, a), (12.6, 10.6), (18.4, 10.6), (18.4, a)]; B.zug(k, 0, 6.2, 'st', lambda i, L: [ges(.8), ges(4.9), ges(6.)] + [x for u in ([L * .27, L * .73] if L > 5 else [L / 2]) for x in fen(u, 1.6, 1.3, 2.9, 'b', 3, 4, 'dark') + bogen(u, 1.5, 1.3, 3., .2)] + [pil(u, .8, 4.9, .4) for u in (.4, L / 2, L - .4)], False); B.f([(*p, 6.2) for p in k], 'rf'); B.balustrade(k, 6.2, 1., 'st', .45, False)
     for x in (12.6, 18.4): B.dreh(x, 10.6, [(7.3, .2), (7.5, .3), (7.9, .32), (8.2, .1), (8.7, .03)], 'st', 8)
     # ---- Turm ----
@@ -42,7 +43,7 @@ def bau(B):
         t += [*lam(u, 22.6, 1.7, 5.4, 'g'), *bogen(u, 22.5, 1.7, 5.5, .28, 'g')] if q else [*lam(u, 24.8, .8, 3.2, 'g'), *bogen(u, 24.7, .8, 3.3, .22, 'g')]
         return t + ([*lam(u, 32., .95, 3.2, 'b'), *bogen(u, 31.9, .95, 3.3, .22), *auf(u, 31.6, 1.6, .25, 'st')] if not q else [])
     P8 = O[::-1]; ACHS = 0 if abs(abs((P8[0][0] + P8[1][0]) / 2 - cx) * abs((P8[0][1] + P8[1][1]) / 2 - cy)) < .5 else 1
-    B.zug(P8, zq, zo, D, achteck)
+    B.zug(P8, zq, zo, D, achteck); B.prisma([(x0 - .12, y0 - .12), (x1 + .12, y0 - .12), (x1 + .12, y1 + .12), (x0 - .12, y1 + .12)], zq - .3, zq + .06, H, K)
     for px, py in E:
         sx, sy = np.sign(px - cx), np.sign(py - cy); a_ = (cx + sx * ro * math.cos(pi / 8), cy + sy * ro * math.sin(pi / 8)); b_ = (cx + sx * ro * math.sin(pi / 8), cy + sy * ro * math.cos(pi / 8)); sp_ = (*((np.array(a_) + b_) / 2), 27.4); p = (px + sx * .15, py + sy * .15, zq)
         for F in ([p, (a_[0], a_[1], zq + .1), sp_], [p, (b_[0], b_[1], zq + .1), sp_]): B.f(F, K); B.f(F[::-1], K)
