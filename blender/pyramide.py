@@ -86,7 +86,7 @@ for n, b in k.LB.items():
 M = json.load(open(os.path.join(k.ROOT, 'tiles/meta.json'))); core = [round(v, 1) for v in k.quad(k.BB['core']).bounds]
 LM = {n: {q: m.get(q) for q in ('title', 'fact', 'kat', 'year', 'arch', 'addr', 'rank')} for n, m in ((n, json.load(open(os.path.join(k.ROOT, 'landmarks/meta', n + '.json')))) for n in k.LB)}
 UB = json.load(open(os.path.join(k.ROOT, 'blender/box.json')))['uhren']; UHR = [{**u, 'm': [*u['m'][:4], round(u['m'][4] - k.BX, 2), round(u['m'][5] - k.BY, 2)]} for u in UB]
-D = {'S': S, 'T': k.T, 'box': M['box'] if have[1] else core, 'zonen': [[round(v, 1) for v in z.bounds] for z in k.zonen()], 'tiles': [sorted(f'{x}_{y}' for x, y in have[l]) for l in range(6)], 'labels': M['labels'], 'clocks': UHR, 'uhrz': M['clocks'], 'lm': LM, 'karten': dict(karten), 'schn': schn}
+D = {'S': S, 'T': k.T, 'box': M['box'] if have[1] else core, 'zonen': [[round(v, 1) for v in z.bounds] for z in k.zonen()], 'tiles': [sorted(f'{x}_{y}' for x, y in have[l]) for l in range(6)], 'labels': M['labels'], 'clocks': UHR, 'uhrz': M['clocks'], 'lm': LM, 'karten': dict(karten), 'schn': schn, 'ru': json.load(open(os.path.join(k.ROOT, 'blender/ru.json')))}
 open(f'{WEB}/data.js', 'w').write('window.D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print({l: len(v) for l, v in have.items()}, 'Karten', len(karten), 'MB %.1f' % (sum(os.path.getsize(f) for f in glob.glob(WEB + '/**/*.*', recursive=True)) / 1e6))
 # ---- Pakete: viele Kacheln je Datei (base64), damit das Artefakt aus wenigen Dateien besteht ----

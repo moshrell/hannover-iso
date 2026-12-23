@@ -36,7 +36,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .map>.wahl{position:absolute;left:12px;bottom:28px}
 .map::after{content:'';position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(#0b1420cc,#0b142000);pointer-events:none}
 .kopf,.zoom{z-index:1}
-.osm{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);text-shadow:0 0 6px #0b1420;text-decoration:none}
+.osm{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);text-shadow:0 0 6px #0b1420;margin:0}.osm a{color:inherit;text-decoration:none}
 .laedt{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--li);transform-origin:0 0;transform:scaleX(0);transition:transform .25s,opacity .4s}
 </style>
 <div class="app">
@@ -48,7 +48,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
       <button id="zm" type="button" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     </div>
     <div class="wahl" id="stil"><button type="button" data-s="b" aria-pressed="true">Blender</button><button type="button" data-s="z" aria-pressed="false">Как сейчас на сайте</button></div>
-    <a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende (ODbL)</a>
+    <p class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende (ODbL)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">Höhen: LGLN, CC BY 4.0</a></p>
     <div class="laedt" id="laedt"></div>
   </div>
 <style>
