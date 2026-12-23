@@ -479,9 +479,10 @@ def umgebung(coll, box, frei=()):
     for x, y, _, _ in ([] if KLEIN else lam):          # Mast und Leuchte
         kiste(net, x - .06, y - .06, 0, .12, .12, 6.2, 'iron'); kiste(net, x - .22, y - .22, 6.2, .44, .44, .35, 'lampe')
     gleise(net, ins, B)
-    for l in D.get('tw', []):
-        p = np.array(l).reshape(-1, 2)
-        if ins(*p.mean(0), 200): band(net, p, 24, .055, 'rdd')
+    tw = [np.array(l).reshape(-1, 2) for l in D.get('tw', [])]; tw = [sg.LineString(p).buffer(12, quad_segs=4) for p in tw if len(p) > 1 and p[:, 0].max() > x0 - 40 and p[:, 0].min() < x1 + 40 and p[:, 1].max() > y0 - 40 and p[:, 1].min() < y1 + 40]
+    if tw:                     # Rollwege als eine Fläche (Kreuzungen wären sonst doppelt = schwarz)
+        for v, T, _ in tri(so.unary_union(tw).intersection(B)):
+            for t in T: net.face([(v[a][0], v[a][1], .057) for a in t], 'rdd')
     for xa, ya, xb, yb, w in D.get('rw', []):
         if ins((xa + xb) / 2, (ya + yb) / 2, 3000): band(net, np.array([[xa, ya], [xb, yb]]), w, .06, 'rdd')
     net.build(coll)
