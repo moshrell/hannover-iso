@@ -30,7 +30,7 @@
   let min = -1;
   function zeiger() {
     const d = new Date(), m = d.getMinutes(); min = m; if (stil !== 'b' && stil !== 'z') return;
-    D.clocks.forEach(c => { if (c.l * v.z < 1.8) return; const [a, b, q, e, tx, ty] = c.m, X = v.x + (a * c.x + q * c.y + tx) * v.z, Y = v.y + (b * c.x + e * c.y + ty) * v.z; if (X < -40 || Y < -40 || X > W + 40 || Y > H + 40) return; const k = R * v.z; cx.setTransform(k * a, k * b, k * q, k * e, R * X, R * Y); cx.strokeStyle = c.c; cx.lineCap = 'round';
+    (stil === 'z' ? D.uhrz || D.clocks : D.clocks).forEach(c => { if (c.l * v.z < 1.8) return; const [a, b, q, e, tx, ty] = c.m, X = v.x + (a * c.x + q * c.y + tx) * v.z, Y = v.y + (b * c.x + e * c.y + ty) * v.z; if (X < -40 || Y < -40 || X > W + 40 || Y > H + 40) return; const k = R * v.z; cx.setTransform(k * a, k * b, k * q, k * e, R * X, R * Y); cx.strokeStyle = c.c; cx.lineCap = 'round';
       [[(d.getHours() % 12 + m / 60) / 6 * Math.PI, c.h, c.w], [m / 30 * Math.PI, c.l, c.w * .7]].forEach(([t, l, w]) => { cx.lineWidth = w; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(l * Math.sin(t), -l * Math.cos(t)); cx.stroke(); }); });
     cx.setTransform(1, 0, 0, 1, 0, 0);
   }

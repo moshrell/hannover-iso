@@ -75,6 +75,9 @@ karten = []; schn = {}
 for n, b in k.LB.items():
     w = max(b[2] - b[0], b[3] - b[1]) * 1.16 + 8; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; im = schnitt((cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2), 1080)
     if os.path.exists(f'{R}/karten/{n}-abend.webp'): im = cv2.cvtColor(cv2.imread(f'{R}/karten/{n}-abend.webp'), cv2.COLOR_BGR2BGRA)
+    b3 = f'{k.ROOT}/blender/bilder/{n}'       # Bilder aus dem 3D-Betrachter (Ersatz ohne WebGL2 und Vorschau in der Liste)
+    if os.path.exists(b3 + '-abend.webp'):
+        i3 = cv2.imread(b3 + '-abend.webp'); put(i3, f'{WEB}/karten/{n}-abend.webp', 84); put(cv2.resize(i3, (260, 260), interpolation=cv2.INTER_AREA), f'{WEB}/klein/{n}.webp', 80); put(cv2.imread(b3 + '-nacht.webp'), f'{WEB}/karten/{n}-nacht.webp', 82); karten.append([n, 1]); schn[n] = [round(cx - w / 2, 2), round(cy - w / 2, 2), round(w, 2)]; continue
     if im[..., 3].min() < 255: print('noch nicht vollständig', n); continue
     im = ton(im, 5); put(im[..., :3], f'{WEB}/karten/{n}-abend.webp', 84); put(cv2.resize(im[..., :3], (260, 260), interpolation=cv2.INTER_AREA), f'{WEB}/klein/{n}.webp', 80); nn = f'{R}/karten/{n}-nacht.webp'
     if os.path.exists(nn): put(ton(cv2.imread(nn), 5), f'{WEB}/karten/{n}-nacht.webp', 82)
@@ -82,7 +85,8 @@ for n, b in k.LB.items():
     schn[n] = [round(cx - w / 2, 2), round(cy - w / 2, 2), round(w, 2)]
 M = json.load(open(os.path.join(k.ROOT, 'tiles/meta.json'))); core = [round(v, 1) for v in k.quad(k.BB['core']).bounds]
 LM = {n: {q: m.get(q) for q in ('title', 'fact', 'kat', 'year', 'arch', 'addr', 'rank')} for n, m in ((n, json.load(open(os.path.join(k.ROOT, 'landmarks/meta', n + '.json')))) for n in k.LB)}
-D = {'S': S, 'T': k.T, 'box': M['box'] if have[1] else core, 'zonen': [[round(v, 1) for v in z.bounds] for z in k.zonen()], 'tiles': [sorted(f'{x}_{y}' for x, y in have[l]) for l in range(6)], 'labels': M['labels'], 'clocks': M['clocks'], 'lm': LM, 'karten': dict(karten), 'schn': schn}
+UB = json.load(open(os.path.join(k.ROOT, 'blender/box.json')))['uhren']; UHR = [{**u, 'm': [*u['m'][:4], round(u['m'][4] - k.BX, 2), round(u['m'][5] - k.BY, 2)]} for u in UB]
+D = {'S': S, 'T': k.T, 'box': M['box'] if have[1] else core, 'zonen': [[round(v, 1) for v in z.bounds] for z in k.zonen()], 'tiles': [sorted(f'{x}_{y}' for x, y in have[l]) for l in range(6)], 'labels': M['labels'], 'clocks': UHR, 'uhrz': M['clocks'], 'lm': LM, 'karten': dict(karten), 'schn': schn}
 open(f'{WEB}/data.js', 'w').write('window.D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print({l: len(v) for l, v in have.items()}, 'Karten', len(karten), 'MB %.1f' % (sum(os.path.getsize(f) for f in glob.glob(WEB + '/**/*.*', recursive=True)) / 1e6))
 # ---- Pakete: viele Kacheln je Datei (base64), damit das Artefakt aus wenigen Dateien besteht ----

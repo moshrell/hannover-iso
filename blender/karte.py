@@ -32,7 +32,9 @@ def stueck(rect, ppu, spp, ziel, rand=48, abend_=1, pad=60, klein=False):       
     for md, f in ([(abend_, ziel)] if not isinstance(ziel, list) else [(1, ziel[0]), (0, ziel[1])]):
         modus(s, md); tmp = f'/tmp/kb_{os.getpid()}.png'; bild(s, tmp, spp); im = glanz(cv2.imread(tmp), ppu); out.append(im[rand:-rand, rand:-rand])
     return out
-LB = {n[:-5]: lmbox(n[:-5]) for n in sorted(os.listdir(os.path.join(ROOT, 'blender/out')))}
+try: BOX = json.load(open(os.path.join(ROOT, 'blender/box.json')))['box']
+except Exception: BOX = {}
+LB = {n[:-5]: tuple(np.array(BOX[n[:-5]]) - [BX, BY, BX, BY]) if n[:-5] in BOX else lmbox(n[:-5]) for n in sorted(os.listdir(os.path.join(ROOT, 'blender/out')))}
 def sichern(im, f, q=92): os.makedirs(os.path.dirname(f), exist_ok=True); cv2.imwrite(f + '.tmp.webp', im, [cv2.IMWRITE_WEBP_QUALITY, q]); os.replace(f + '.tmp.webp', f)
 def zonen(): return [quad(BB['core'])] + [quad(b) for b in BB['extra']]
 def plan(li):          # Kacheln einer Stufe

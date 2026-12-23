@@ -8,7 +8,11 @@ pi = math.pi
 def lade(name, coll):
     d = json.load(open(os.path.join(bau.ROOT, 'blender/out', name + '.json'))); bau.AKT = name; bau.LW = 1.
     sp = importlib.util.spec_from_file_location('m_' + name, os.path.join(bau.ROOT, 'blender/modelle', name + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    B = Bau(name, d); m.bau(B); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
+    B = Bau(name, d); B.karte = not bau.FEIN; m.bau(B); B.karte and vorfeld(name, d, B.net); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
+def vorfeld(name, d, net):         # nur Karte: Bodenflächen und Linien der Zeichnung weiterverwenden (Rollfeld)
+    if name != 'flughafen': return
+    for i, it in enumerate(d['items']):
+        if it['t'] == 'poly' and klass(it['c'])[0] in ('apron',): bau.poly3(net, it, i)
 class Bau:
     def __init__(s, name, d):
         s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.k = 0; s.u0 = 0.; s.system()
@@ -139,7 +143,8 @@ class Bau:
             for p, q in ((D, C), (C, B_), (A, D)): s.f([(*p, z0), (*q, z0), (*q, z1), (*p, z1)], mat)
             zz = z1 + (a - nx) * 1.1; e = .07; Q = lambda k, q: tuple(np.array([x, y]) + t * k * (b / 2 + e) + n * q); s.f([(*Q(-1, a + e), z1), (*Q(1, a + e), z1), (*Q(1, nx), zz), (*Q(-1, nx), zz)], abd); s.f([(*Q(1, a + e), z1), (*Q(1, nx), zz), (*Q(1, nx), z1)], mat); s.f([(*Q(-1, a + e), z1), (*Q(-1, nx), zz), (*Q(-1, nx), z1)], mat)
     def uhr(s, p, n, r, blatt='clock', gold=True, ring='gold'):       # Zifferblatt mit Rand, 12 Marken, laufenden Zeigern
-        n = np.array(n, float); n /= np.linalg.norm(n); u = np.array([-n[1], n[0], 0]); u /= np.linalg.norm(u); w = np.cross(n, u); w = w if w[2] > 0 else -w; u = np.cross(w, n); p = np.array(p, float); K = lambda a, q, h=0: tuple(p + n * h + (u * math.sin(a) + w * math.cos(a)) * q); k = 40
+        n = np.array(n, float); n /= np.linalg.norm(n); w = np.array([0, 0, 1.]); w = w - n * n[2]; w /= np.linalg.norm(w); u = np.cross(n, w);       # u = nach rechts, von vorn gesehen (y zeigt im Bild nach unten)
+        p = np.array(p, float); K = lambda a, q, h=0: tuple(p + n * h + (u * math.sin(a) + w * math.cos(a)) * q); k = 40
         s.net.face([s.T(K(2 * pi * i / k, r, .05)) for i in range(k)], blatt, None, 1.)
         for i in range(k): a, b = 2 * pi * i / k, 2 * pi * (i + 1) / k; s.net.face([s.T(q) for q in (K(a, r, .1), K(b, r, .1), K(b, r * 1.1, .1), K(a, r * 1.1, .1))], ring); s.net.face([s.T(q) for q in (K(a, r * 1.1, .1), K(b, r * 1.1, .1), K(b, r * 1.1, -.05), K(a, r * 1.1, -.05))], ring)
         m = 'gold' if gold and blatt != 'clock' else 'dark'

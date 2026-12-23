@@ -11,7 +11,7 @@ def farbe(n):
     if n in EMIT: c, k = EMIT[n]; return c, .6, 0., {'neon': 2., 'ltr': 1.7, 'lgr': .5, 'dbt': .4, 'glk': .25, 'dbr': .3, 'lbl': .9, 'lcy': .6, 'lge': .55, 'lpi': .6}.get(n, k)
     return {'wn': (.020, .024, .030), 'glb': (.030, .044, .058), 'gl': (.03, .085, .065), 'pv': (.012, .028, .085), 'wasser': (.006, .016, .024)}.get(n, (.2, .2, .2)), .1, 0., 0.
 def boden(net, d, V):       # runde Platte: Pflaster unter dem Gebäude, läuft im Betrachter weich aus
-    H = sg.MultiPoint(V[V[:, 2] < 6][:, :2] if (V[:, 2] < 6).sum() > 3 else V[:, :2]).convex_hull; c = H.centroid; R = max(math.dist((c.x, c.y), p) for p in H.exterior.coords) if hasattr(H, 'exterior') else 5; R = R * 1.22 + 3; n = max(6, int(R / 3.)); k = 48
+    H = sg.MultiPoint(V[V[:, 2] < 6][:, :2] if (V[:, 2] < 6).sum() > 3 else V[:, :2]).convex_hull; c = H.centroid; R = max(math.dist((c.x, c.y), p) for p in H.exterior.coords) if hasattr(H, 'exterior') else 5; R = R * 1.22 + 3; n = min(60, max(6, int(R / 3.))); k = int(min(160, max(48, 6.28 * R / 8)))
     P = lambda i, a: (c.x + R * (i / n) ** .9 * math.cos(a / k * 2 * math.pi), c.y + R * (i / n) ** .9 * math.sin(a / k * 2 * math.pi), -.03)
     for i in range(n):
         for a in range(k): net.face([P(i, a), P(i, a + 1), P(i + 1, a + 1), P(i + 1, a)] if i else [P(0, 0), P(1, a + 1), P(1, a)], 'boden')
@@ -55,9 +55,11 @@ def koerper(name, spp=96):
     P, Nn, UV, M, Lt, Z, IX, W, CE = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE)); n = len(P)
     if spp == 0: L1 = np.clip(.42 + .20 * (Nn @ [.5, .62, .3]), .05, 1)[:, None] * [1, .9, .75] * .8; L0 = L1 * .1 * [.6, .8, 1.5]; return ablegen(locals())
     # ---- Fühler: je Eckpunkt ein winziges Dreieck knapp über der Fläche; darauf wird gebacken. Zwei Seiten: Flächen dürfen verkehrt herum liegen ----
+    rz = np.random.default_rng(3).random((n, 3))
     def fuehler(CE):
         T1 = np.cross(CE, np.where(np.abs(CE[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]])); T1 /= np.linalg.norm(T1, axis=1, keepdims=True); T2 = np.cross(CE, T1)
-        O = W + CE * .012; e = .004; Q = np.stack([O - T1 * e - T2 * e, O + T1 * e - T2 * e, O + T2 * e], 1)
+        O = W + CE * (.012 + .006 * rz[:, 2:]) + T1 * (rz[:, :1] - .5) * .07 + T2 * (rz[:, 1:2] - .5) * .07; e = .004;       # leicht versetzt, damit sich Fühler deckungsgleicher Flächen nicht gegenseitig beschatten
+        Q = np.stack([O - T1 * e - T2 * e, O + T1 * e - T2 * e, O + T2 * e], 1)
         Q = Q.reshape(-1, 3).astype(np.float32); Q[:, 1] *= -1; Q = Q.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3).copy()     # Spiegelung y dreht den Umlauf
         me = bpy.data.meshes.new('f'); me.vertices.add(3 * n); me.vertices.foreach_set('co', Q.ravel()); me.loops.add(3 * n); me.loops.foreach_set('vertex_index', np.arange(3 * n, dtype=np.int32)); me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(n, dtype=np.int32) * 3); me.polygons.foreach_set('loop_total', np.full(n, 3, np.int32)); me.update(calc_edges=True)
         ca = me.color_attributes.new('licht', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = ca; m_, nt, b = nodes('fuehl'); b.inputs['Base Color'].default_value = (.5, .5, .5, 1); b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m_); o = bpy.data.objects.new('f', me); c.objects.link(o); return o
@@ -82,6 +84,13 @@ def koerper(name, spp=96):
         for b in range(3):
             if a != b: np.add.at(S, IX[:, a], np.concatenate([L1[IX[:, b]], L0[IX[:, b]], np.ones((len(IX), 1))], 1))
     k_ = np.maximum(S[:, 6:], 1); L1 = np.maximum(L1, S[:, :3] / k_ * .42); L0 = np.maximum(L0, S[:, 3:6] / k_ * .5)
+    bo = M == mats.index('boden'); I2 = IX[bo[IX[:, 0]]]              # Bodenplatte: Rauschen glätten
+    for _ in range(4):
+        S = np.zeros((n, 7))
+        for a in range(3):
+            for b in range(3):
+                if a != b: np.add.at(S, I2[:, a], np.concatenate([L1[I2[:, b]], L0[I2[:, b]], np.ones((len(I2), 1))], 1))
+        k_ = np.maximum(S[:, 6:], 1); g_ = bo & (S[:, 6] > 0); L1[g_] = .4 * L1[g_] + .6 * (S[:, :3] / k_)[g_]; L0[g_] = .4 * L0[g_] + .6 * (S[:, 3:6] / k_)[g_]
     return ablegen(locals())
 def ablegen(x):
     P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split())

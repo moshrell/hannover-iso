@@ -465,7 +465,10 @@ def umgebung(coll, box, frei=()):
     #     # box = (x0, y0, x1, y1) Kartenmeter
     D = mitte(); x0, y0, x1, y1 = box; ins = lambda x, y, r=0: x0 - r < x < x1 + r and y0 - r < y < y1 + r; rnd = random.Random(5)
     net = Netz('haeuser'); nb = 0
+    try: WEG = set(json.load(open(os.path.join(ROOT, 'blender/box.json')))['weg'])       # Häuser, die im eigenen Modell stecken
+    except Exception: WEG = set()
     for i, b in enumerate(D['b']):
+        if i in WEG: continue
         p = np.array(b[0]).reshape(-1, 2)
         if not ins(*p.mean(0), 30): continue
         rnd = random.Random(i * 7919 + 3); net.zz = rnd.random(); nb += 1; h = b[1]; rf = b[3] if len(b) > 3 else None; he = rf[1] if rf else h; ar = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); P = p if ar > 0 else p[::-1]; mat = 'gwb' if b[2] == 'b' else 'gw'; k = len(P)

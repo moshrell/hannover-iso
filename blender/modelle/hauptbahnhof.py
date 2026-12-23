@@ -78,3 +78,8 @@ def bau(B):
     q = [(-5.4, 56.), (3.2, 56.), (3.2, 40.), (-5.4, 40.)]
     for i in range(4): a, b = q[i], q[(i + 1) % 4]; B.prisma([a, b, tuple(np.array(b) * .96 + np.array([-1.1, 48.]) * .04), tuple(np.array(a) * .96 + np.array([-1.1, 48.]) * .04)], 0, 1.1, 'be')
     B.f([(*p, .12) for p in q], 'dark'); [B.kasten(-4.9, 41. + k * 1.2, .13, 7.6, .5, .1 + 0 * k, 'lant' if k % 4 == 0 else 'court') for k in range(12)]
+    # ---- Bahnsteigdächer: nur auf der Karte (dort liegen die Gleise auf Straßenhöhe) ----
+    if not B.karte: return
+    for y0, y1 in ((-34., -23.), (-56., -43.), (-83.4, -67.), (-109., -95.)):
+        m = (y0 + y1) / 2; B.kasten(-118., m - 4., 0, 200., 8., .9, 'be', 'pave'); B.kasten(-119., y0, 5.6, 200., y1 - y0, .5, 'zugs', 'rf', 'pl'); [B.kasten(x, m - .3, .9, .5, .6, 4.7, 'zugd') for x in np.arange(-114., 82., 9.)]; [B.kasten(x, m - .25, 5.35, 3., .5, .2, 'lampe') for x in np.arange(-112., 80., 9.)]
+        a, b = -28., 27.5; B.zug([(a, y1 - 2), (b, y1 - 2), (b, y0 + 2), (a, y0 + 2)], 6.1, 7.4, 'zugs'); [B.f([(x, y1 - 2, 7.4), (x + 4.4, y1 - 2, 7.4), (x + 4.4, m, 8.4), (x, m, 8.4)], 'glh', .5) for x in np.arange(a, b - 1, 4.62)]; [B.f([(x, m, 8.4), (x + 4.4, m, 8.4), (x + 4.4, y0 + 2, 7.4), (x, y0 + 2, 7.4)], 'glh', .5) for x in np.arange(a, b - 1, 4.62)]; [B.leiste([(x, y1 - 2, 7.45), (x, m, 8.45), (x, y0 + 2, 7.45)], .22, .12, 'ws') for x in np.arange(a, b + 1, 4.62)]

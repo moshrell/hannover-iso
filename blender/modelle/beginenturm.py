@@ -27,6 +27,7 @@ def bau(B):
     # Kegeldach mit Ziegeln, Kupferknauf
     a = ring(.62); b = ring(.35); [B.f([(*b[i], 22.5), (*b[(i + 1) % n], 22.5), (*a[(i + 1) % n], 22.55), (*a[i], 22.55)][::-1], 'holz') for i in range(n)]; [B.f([(*a[i], 22.55), (*a[(i + 1) % n], 22.55), (0, -.2, 26.6)], S) for i in range(n)]; B.leiste([(*p, 22.55) for p in a], .16, .14, 'kb', None, True); [B.leiste([(*a[i], 22.6), (0, -.2, 26.65)], .16, .1, S, (*a[i], 8.)) for i in range(0, n, 2)]
     B.dreh(0, -.2, [(26.3, .5), (26.7, .3), (27., .12), (27.4, .1), (27.6, .3), (27.9, .3), (28.1, .06), (29.2, .03)], 'cu')
+    if B.karte: return        # auf der Karte steht das Museum schon als OSM-Haus
     # ---- Museumsflügel mit Resten der Stadtmauer ----
     B.system(0, 0, -.27); y0, y1 = -2.4, 8.8; x0, x1 = 4.4, 32.; L = x1 - x0
     B.wand((x1, y0 - .4), (x0, y0 - .4), 0, 4.2, D, [q for k in range(3) for q in lam(5 + k * 8.4, 1.6, .5, 1.4, 'r')]); B.f([(x0, y0 - .4, 4.2), (x1, y0 - .4, 4.2), (x1, y0 + .2, 4.2), (x0, y0 + .2, 4.2)], H)
