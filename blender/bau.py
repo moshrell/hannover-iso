@@ -624,6 +624,9 @@ def lampe(coll, typ, pos, ziel=None, watt=100, farbe=(1, .72, .42), groesse=1., 
     coll.objects.link(o); o['abend'] = abend_; o['watt'] = watt; return o
 def anstrahlen(coll, d, kraft=1.):
     if d['name'] == 'nikolaikapelle': lampe(coll, 'POINT', (d['cx'] + 3, d['cy'] - .6, 1.6), None, 260, groesse=.4)
+    if d['name'] == 'nazarethkirche':           # Turm steht vor hohen Häusern: eigenes Licht, damit er sich abhebt
+        c_, s_ = math.cos(d['phi']), math.sin(d['phi']); X, Y = d['cx'] - 19.5 * c_ + 9 * s_, d['cy'] - 19.5 * s_ - 9 * c_
+        for a, b in ((26, 10), (8, 27)): lampe(coll, 'SPOT', (X + a, Y + b, 20), (X, Y, 38), 9000, (1, .80, .52), kegel=42, groesse=1.)
     if d['name'] == 'heinzvonheidenarena':      # Flutlicht unter dem Dachrand
         q = [np.array(p) for it in d['items'] if it['t'] == 'poly' and it['c'] == 'gl tp' or it.get('c') == 'rasen' for p in it['s'][0]['p']] or [np.array([d['cx'] + 1.5 * math.cos(d['phi']) - 11.5 * math.sin(d['phi']), d['cy'] + 1.5 * math.sin(d['phi']) + 11.5 * math.cos(d['phi']), 0.])]; c = np.mean(q, 0)
         for a in range(8): w = a * math.pi / 4; lampe(coll, 'SPOT', (c[0] + 46 * math.cos(w), c[1] + 46 * math.sin(w), 21), (c[0] + 8 * math.cos(w), c[1] + 8 * math.sin(w), 0), 9000, (1, .95, .86), kegel=110, groesse=1.)
