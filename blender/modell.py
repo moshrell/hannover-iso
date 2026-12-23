@@ -11,7 +11,9 @@ def lade(name, coll):
     B = Bau(name, d); m.bau(B); d['items'] = []; d['uhren'] = B.uhren; d['punkte'] = [np.array(p) for p in {tuple(np.round(np.array(p) / 1.5) * 1.5) for p in (B.licht or B.net.v)}]; d['h'] = max(p[2] for p in B.net.v); d['kirche'] = getattr(m, 'KIRCHE', 0); d['blick'] = getattr(m, 'BLICK', None); B.net.build(coll); return d, B.net
 class Bau:
     def __init__(s, name, d):
-        s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.c, s.s = math.cos(d['phi']), math.sin(d['phi']); s.o = np.array([d['cx'], d['cy'], 0.]); s.k = 0
+        s.net = Netz(name); s.d = d; s.uhren = []; s.licht = None; s.k = 0; s.system()
+    def system(s, ox=0., oy=0., w=0.):    # örtliches System: Ursprung (ox, oy) und Drehung w gegenüber der Gebäudeachse (ohne Werte: zurück)
+        d = s.d; c, q = math.cos(d['phi']), math.sin(d['phi']); s.w = w; s.c, s.s = math.cos(d['phi'] + w), math.sin(d['phi'] + w); s.o = np.array([d['cx'] + ox * c - oy * q, d['cy'] + ox * q + oy * c, 0.])
     def T(s, p): x, y, z = p; return s.o + [x * s.c - y * s.s, x * s.s + y * s.c, z]
     def V(s, p): x, y, z = p; return np.array([x * s.c - y * s.s, x * s.s + y * s.c, z])
     # ---- Flächen ----
@@ -34,6 +36,20 @@ class Bau:
                 for x in t: yield from flach(x)
         for q in flach(teile): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
         flaeche(s.net, it); return L
+    def loch(s, a, b, z0, P, H, d, mat, innen=None):      # freistehende Mauer mit echten Öffnungen: Umriss P und Löcher H als [(u, z über z0)…], Dicke d nach innen
+        a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); u = (b - a) / L; n = np.array([-u[1], u[0]]); G = sg.Polygon(P).buffer(0)
+        for h in H: G = G.difference(sg.Polygon(h).buffer(0))
+        Q = lambda x, z, e: (*(a + u * x - n * e), z0 + z); M = innen or mat
+        for g in (G.geoms if hasattr(G, 'geoms') else [G]):
+            for V, T, _ in felder(g):
+                for t in T:
+                    k = [V[i] for i in t]; cr = (k[1][0] - k[0][0]) * (k[2][1] - k[0][1]) - (k[1][1] - k[0][1]) * (k[2][0] - k[0][0]); k = k[::-1] if cr > 0 else k
+                    s.net.face([s.T(Q(*p, 0)) for p in k], mat, [tuple(p) for p in k]); s.net.face([s.T(Q(*p, d)) for p in k[::-1]], M, [tuple(p) for p in k[::-1]])
+            g = sg.polygon.orient(g, 1.)
+            for R in [g.exterior, *g.interiors]:
+                C = list(R.coords)
+                for p, q in zip(C, C[1:]): s.f([Q(*q, 0), Q(*p, 0), Q(*p, d), Q(*q, d)], mat)
+        return L
     def giebel(s, a, b, z0, zt, zf, mat, teile=(), mitte=.5):  # Wand mit dreieckigem Giebel: Traufe zt, First zf
         L = math.dist(a, b); s.wand(a, b, z0, zf, mat, teile, [(0, zf - zt), (L * mitte, 0), (L, zf - zt), (L, zf - z0), (0, zf - z0)])
     def zug(s, pts, z0, z1, mat, teile=None, zu=True):         # Mauerzug; teile(i, L) → Teileliste
@@ -52,7 +68,7 @@ class Bau:
         V = [tuple(A + d * L * j / k + (e * math.cos(t) + g * math.sin(t)) * r) for j in range(k + 1) for t in np.linspace(0, 2 * pi, n + 1)]
         s.net.grid(V, [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(k) for i in range(n)], mat, [(i / n * 2 * pi * r, j * L / k) for j in range(k + 1) for i in range(n + 1)], 0, True)
     def dreh(s, x, y, prof, mat, n=0, dreh=None, lit=0.):      # Drehkörper; n = Eckenzahl (8 = Achteck mit Kanten), prof [(z, r)…]; r = Flächenmitte
-        c = s.T((x, y, 0)); a0 = s.d['phi'] + (dreh if dreh is not None else (pi / n if n else 0))
+        c = s.T((x, y, 0)); a0 = s.d['phi'] + s.w + (dreh if dreh is not None else (pi / n if n else 0))
         if not n: bau.dreh(s.net, {'cls': mat, 'c': [c[0], c[1]], 'prof': prof}); return
         f = 1 / math.cos(pi / n); R = lambda i, q: (c[0] + q[1] * f * math.cos(a0 + 2 * pi * i / n), c[1] + q[1] * f * math.sin(a0 + 2 * pi * i / n), q[0])
         for p, q in zip(prof, prof[1:]):
@@ -160,6 +176,7 @@ def rose(u, z, w, n=8, r='dh', lit='hi'):       # Rosenfenster, Mitte bei z
 def bogen(u, z, w, h, k=.3, art='b'):       # Bogenrahmen als erhabene Linie
     o = _bo(w + 2 * k, h + k, art); return lin([(u + x, z + y) for x, y in o[1:] + o[:1]])
 def bogenfries(z, u0, u1, w=1.1): n = max(1, round((u1 - u0) / w)); w = (u1 - u0) / n; return [q for i in range(n) for q in lin([(u0 + w * (i + .5) + w / 2 * math.cos(t), z + w / 2 * math.sin(t)) for t in np.linspace(pi, 0, 6)])]
+def oeff(u, z, w, h, art='g'): return [(u + x, z + y) for x, y in _bo(w, h, art)]     # Umriss einer Öffnung für loch()
 def fiale(B, x, y, z, b, h, mat): B.kasten(x - b / 2, y - b / 2, z, b, b, h * .45, mat); B.pyramide([(x - b / 2, y + b / 2), (x + b / 2, y + b / 2), (x + b / 2, y - b / 2), (x - b / 2, y - b / 2)], z + h * .45, (x, y, z + h), mat, .08)
 def ortgang(B, a, m, b, w, h, mat, n): B.leiste([a, m, b], w, h, mat, n)
 def pil(u, z0, z1, w, mat='st'):       # Pilaster mit Basis und Kapitell
