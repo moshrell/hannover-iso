@@ -74,6 +74,7 @@ dialog::backdrop{background:rgba(5,10,17,.8)}
 .k{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .bild{position:relative;overflow:hidden;background:#0b1420}
 .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
+.bild svg#uhr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bild .wahl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
 .zu{position:absolute;right:12px;top:12px}
 .txt{padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--pl)}
@@ -89,7 +90,7 @@ dialog::backdrop{background:rgba(5,10,17,.8)}
 }
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="k">
-  <div class="bild"><img id="iN" alt=""><img id="iA" alt=""><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
+  <div class="bild"><img id="iN" alt=""><img id="iA" alt=""><svg id="uhr" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="wahl" id="licht"><button type="button" data-l="n" aria-pressed="false">Ночь</button><button type="button" data-l="a" aria-pressed="true">Вечерний свет</button></div>
     <button class="zu" id="zu" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="txt"><h2 id="dt"></h2><p id="dj" lang="de"></p>
     <div class="nav"><button class="haupt" id="zeig" type="button">Показать на карте</button><button id="vor" type="button" aria-label="Предыдущее здание"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="nach" type="button" aria-label="Следующее здание"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>

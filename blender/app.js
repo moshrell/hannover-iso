@@ -34,7 +34,12 @@
       [[(d.getHours() % 12 + m / 60) / 6 * Math.PI, c.h, c.w], [m / 30 * Math.PI, c.l, c.w * .7]].forEach(([t, l, w]) => { cx.lineWidth = w; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(l * Math.sin(t), -l * Math.cos(t)); cx.stroke(); }); });
     cx.setTransform(1, 0, 0, 1, 0, 0);
   }
-  setInterval(() => { if (!document.hidden && new Date().getMinutes() !== min) male(); }, 3000);
+  function uhrKarte(n) {      // те же стрелки поверх крупного снимка
+    const g = $('uhr'), q = D.schn && D.schn[n]; g.replaceChildren(); if (!q) return; g.setAttribute('viewBox', `${q[0]} ${q[1]} ${q[2]} ${q[2]}`); const d = new Date(), m = d.getMinutes();
+    D.clocks.forEach(c => { if (c.n !== n) return; [[(d.getHours() % 12 + m / 60) * 30, c.h, c.w], [m * 6, c.l, c.w * .7]].forEach(([t, l, w]) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      Object.entries({ d: `M0 0V${-l}`, transform: `matrix(${c.m}) translate(${c.x} ${c.y}) rotate(${t})`, stroke: c.c, 'stroke-width': w, 'stroke-linecap': 'round' }).forEach(([k, v]) => e.setAttribute(k, v)); g.append(e); }); });
+  }
+  setInterval(() => { if (document.hidden || new Date().getMinutes() === min) return; male(); if ($('dlg').open) uhrKarte(akt); }, 3000);
   /* ---- Вид ---- */
   const grenze = () => { v.z = Math.min(zMax, Math.max(zMin, v.z)); const [a, b, c, d] = D.box; v.x = Math.min(W * .6 - a * v.z, Math.max(W * .4 - c * v.z, v.x)); v.y = Math.min(H * .6 - b * v.z, Math.max(H * .4 - d * v.z, v.y)); };
   const zoom = (f, px, py) => { const z = v.z; v.z = Math.min(zMax, Math.max(zMin, z * f)); const k = v.z / z; v.x = px - (px - v.x) * k; v.y = py - (py - v.y) * k; grenze(); male(); };
@@ -64,7 +69,7 @@
   const dlg = $('dlg'); let akt = null;
   const licht = a => { $('iA').style.opacity = a ? 1 : 0; $('licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); };
   async function oeffne(n) {
-    akt = n; const m = D.lm[n]; $('dt').textContent = m.title; $('dj').textContent = m.fact || ''; $('iA').removeAttribute('src'); $('iN').removeAttribute('src'); $('licht').hidden = !D.karten[n]; licht(true); if (!dlg.open) dlg.showModal();
+    akt = n; const m = D.lm[n]; $('dt').textContent = m.title; $('dj').textContent = m.fact || ''; $('iA').removeAttribute('src'); $('iN').removeAttribute('src'); $('licht').hidden = !D.karten[n]; licht(true); uhrKarte(n); if (!dlg.open) dlg.showModal();
     Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n)); const k0 = await lade('klein'); if (k0 && akt === n) $('iA').src = url(k0[n]);
     const p = await lade('karte_' + n); if (!p || akt !== n) return; $('iA').src = url(p.a); if (p.n) $('iN').src = url(p.n);
   }

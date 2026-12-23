@@ -332,8 +332,9 @@ def poly3(net, it, k0):     # freie 3D-Flächen und -Linien
         e1 = np.cross([0, 0, 1.], n); l = np.linalg.norm(e1); e1 = e1 / l if l > 1e-3 else np.array([1., 0, 0]); e2 = np.cross(n, e1); O = P[0]
         q = np.stack([(P - O) @ e1, (P - O) @ e2], 1); w = k in ('wn', 'gwin'); m = 'wn' if w else ALIAS.get(k, k); G = valid(q)
         gr = m in ('pave', 'apron', 'court', 'gras', 'boden') and abs(n[2]) > .99
+        if gr: net.bo = getattr(net, 'bo', 0) + 1; hoehe = .102 + .003 * min(net.bo, 14)       # jede Bodenfläche auf eigener Höhe: gleich hohe Flächen verschatten sich gegenseitig (schwarz)
         for V, T, _ in tri(G):
-            lo, hi = V.min(0), V.max(0); d = np.maximum(hi - lo, 1e-6); z = np.array([0, 0, .05 + .01 * (k0 % 5)]) if gr else off + (CAM * .05 if w else 0)
+            lo, hi = V.min(0), V.max(0); d = np.maximum(hi - lo, 1e-6); z = np.array([0, 0, hoehe]) if gr else off + (CAM * .05 if w else 0)
             for t in T: net.face([O + e1 * V[a][0] + e2 * V[a][1] + z for a in t], m, [tuple((V[a] - lo) / d) if w else (V[a][0], V[a][1]) for a in t], lit_of(rest) if w else 0)
 
 def dreh(net, it):          # Drehkörper
@@ -431,7 +432,7 @@ def umgebung(coll, box, frei=()):
         U = so.unary_union(G) if G else sg.Polygon()
         for V, T, _ in tri(U):
             for t in T: net.face([(V[a][0], V[a][1], z) for a in t], m, [tuple(V[a]) for a in t])
-    fl(D['pk'], 'gras', .03); fl(D['wa'], 'wasser', .045); fl(D['rd'].get('area', []), 'pave', .05); fl(D.get('ap', []), 'apron', .05)
+    fl(D['pk'], 'gras', .03); fl(D['wa'], 'wasser', .045); fl(D['rd'].get('area', []), 'pave', .05); fl(D.get('ap', []), 'apron', .054)
     lam = []; W = {'a': 12, 'b': 9, 'c': 6.5, 'd': 4, 'p': 6, 'f': 1.8}
     for zi, k in enumerate('fdpcba'):
         U = []
