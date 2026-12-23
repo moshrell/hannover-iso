@@ -65,7 +65,7 @@ SOLID = {   # Grundfarbe, Rauheit, Fleckigkeit, Relief: Quaderbreite, -höhe, St
     'tl': ((.40, .092, .040), .72, .42, .30, .36, .45), 'grf': ((.055, .10, .035), .95, .6, 0, 0, 0), 'tm': ((.045, .05, .056), .35, .2, 0, 0, 0),
     'rf': ((.075, .083, .092), .75, .3, 0, 0, 0), 'pln': ((.80, .79, .75), .3, .08, 0, 0, 0), 'ter': ((.12, .13, .115), .9, .3, 0, 0, 0), 'pave': ((.115, .112, .105), .55, .3, .9, .9, .1),
     'auto1': ((.30, .30, .31), .25, 0, 0, 0, 0), 'auto2': ((.03, .035, .045), .25, 0, 0, 0, 0), 'auto3': ((.16, .02, .02), .25, 0, 0, 0, 0), 'dark': ((.012, .012, .014), .5, 0, 0, 0, 0), 'court': ((.03, .03, .03), .8, 0, 0, 0, 0), 'gold': ((.80, .52, .12), .3, .1, 0, 0, 0), 'ink': ((.05, .02, .015), .7, 0, 0, 0, 0),
-    'gt': ((.060, .064, .068), .9, .35, 0, 0, 0), 'gr': ((.20, .062, .036), .8, .4, .30, .36, .3), 'rasen': ((.035, .11, .025), .95, .15, 0, 0, 0), 'rasen2': ((.055, .15, .035), .95, .15, 0, 0, 0), 'gras': ((.030, .052, .022), .95, .6, 0, 0, 0), 'boden': ((.050, .052, .050), .75, .45, 0, 0, 0),
+    'gt': ((.060, .064, .068), .9, .35, 0, 0, 0), 'gr': ((.20, .062, .036), .8, .4, .30, .36, .3), 'schotter': ((.105, .085, .070), .95, .35, 0, 0, 0), 'schiene': ((.34, .33, .33), .3, .1, 0, 0, 0), 'zug1': ((.45, .03, .025), .35, .1, 0, 0, 0), 'zug2': ((.62, .62, .60), .35, .1, 0, 0, 0), 'zugd': ((.17, .175, .18), .6, .2, 0, 0, 0), 'rasen': ((.035, .11, .025), .95, .15, 0, 0, 0), 'rasen2': ((.055, .15, .035), .95, .15, 0, 0, 0), 'gras': ((.030, .052, .022), .95, .6, 0, 0, 0), 'boden': ((.050, .052, .050), .75, .45, 0, 0, 0),
     'baum': ((.032, .050, .022), .95, .5, 0, 0, 0), 'stamm': ((.06, .045, .03), .95, .3, 0, 0, 0), 'apron': ((.085, .088, .088), .7, .35, 6, 6, .05),
     'fin-a': ((.05, .16, .36), .35, 0, 0, 0, 0), 'fin-b': ((.04, .08, .25), .35, 0, 0, 0, 0), 'fin-c': ((.08, .42, .72), .35, 0, 0, 0, 0), 'fin-d': ((.05, .32, .2), .35, 0, 0, 0, 0), 'fin-r': ((.6, .06, .04), .35, 0, 0, 0, 0)}
 EMIT = {'clock': ((1, .84, .58), 1.1), 'ltr': ((1, .62, .18), 3.), 'neon': ((.35, .92, 1), 7.), 'spot': ((1, .84, .55), 22.), 'lampe': ((1, .74, .38), 26.), 'nav-r': ((1, .08, .05), 25.), 'nav-g': ((.1, 1, .35), 18.), 'lant': ((1, .74, .38), 2.3), 'scheinw': ((1, .95, .85), 14.), 'rueckl': ((1, .04, .02), 9.), 'blau': ((.12, .3, 1), 25.), 'rwb': ((1, .92, .75), 22.)}
@@ -90,7 +90,7 @@ def material(n):
             mu = nt.nodes.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = min(.85, .35 + st); L.new(c, mu.inputs[6]); L.new(br.outputs[0], mu.inputs[7]); c = mu.outputs[2]
             bp = N(nt, 'ShaderNodeBump', _Strength=st, _Distance=.08); L.new(br.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], I['Normal'])
         L.new(c, I['Base Color']); I['Roughness'].default_value = ro
-        if n in ('iron', 'gold', 'tm'): I['Metallic'].default_value = .75
+        if n in ('iron', 'gold', 'tm', 'schiene'): I['Metallic'].default_value = .75
         if n in ('pave', 'boden', 'apron'):   # leicht feuchter Boden: Pfützenflecken spiegeln
             L.new(math_(nt, 'MULTIPLY_ADD', n1.outputs[0], 1.9, -.45, True), I['Roughness'])
     elif n in EMIT:
@@ -476,6 +476,7 @@ def umgebung(coll, box, frei=()):
                 u -= L[i]
     for x, y, _, _ in lam:          # Mast und Leuchte
         kiste(net, x - .06, y - .06, 0, .12, .12, 6.2, 'iron'); kiste(net, x - .22, y - .22, 6.2, .44, .44, .35, 'lampe')
+    gleise(net, ins, B)
     for l in D.get('tw', []):
         p = np.array(l).reshape(-1, 2)
         if ins(*p.mean(0), 200): band(net, p, 24, .055, 'rdd')
@@ -493,6 +494,35 @@ def umgebung(coll, box, frei=()):
     for x, y in T:
         rnd = random.Random(int(x * 10) * 73856093 ^ int(y * 10) * 19349663); s = rnd.uniform(.75, 1.25); o = bpy.data.objects.new('b', forms[rnd.randrange(4)]); o.location = (x, -y, 0); o.scale = (s, s, s * rnd.uniform(.9, 1.15)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.28)); coll.objects.link(o); kiste(st, x - .16, y - .16, 0, .32, .32, 4.2 * s, 'stamm')
     st.build(coll); print('Umgebung: Häuser', nb, 'Bäume', len(T), 'Laternen', len(lam)); return lam
+_gl = None
+def gleise(net, ins, B):        # Schotterbett, Schienen, einige Züge mit hellen Fenstern (data/gleise.json)
+    global _gl
+    if _gl is None: _gl = json.load(open(os.path.join(ROOT, 'data/gleise.json')))
+    bett = []; x0, y0, x1, y1 = B.bounds
+    for i, voll, l in _gl:
+        p = np.array(l).reshape(-1, 2)
+        if p[:, 0].max() < x0 or p[:, 0].min() > x1 or p[:, 1].max() < y0 or p[:, 1].min() > y1: continue
+        t = np.diff(p, axis=0); L = np.linalg.norm(t, axis=1); ok = L > .05
+        if not ok.all(): p = np.concatenate([p[:1], p[1:][ok]]); t = np.diff(p, axis=0); L = np.linalg.norm(t, axis=1)
+        if len(p) < 2: continue
+        t = t / L[:, None]; nm = np.stack([-t[:, 1], t[:, 0]], 1); nv = np.concatenate([nm[:1], (nm[1:] + nm[:-1]), nm[-1:]]); nv /= np.maximum(np.linalg.norm(nv, axis=1), .4)[:, None]
+        if voll: bett.append(sg.LineString(p).buffer(1.9, quad_segs=2, cap_style='flat'))
+        for o in (-.75, .75): band(net, p + nv * o, .24, .24, 'schiene')
+        rr = random.Random(i); tot = L.sum(); s = np.concatenate([[0], np.cumsum(L)])
+        if voll and tot > 150 and rr.random() < .16:
+            n = min(rr.randrange(3, 8), int((tot - 20) // 26)); u = rr.uniform(8, max(9, tot - n * 26 - 6)); rot = rr.random() < .6
+            at = lambda q: (lambda j: (p[j] + t[j] * (q - s[j]), t[j]))(min(len(L) - 1, max(0, int(np.searchsorted(s, q)) - 1)))
+            for w in range(n):
+                a, _ = at(u + w * 26); b, _ = at(u + w * 26 + 25.2); d = b - a; q = np.linalg.norm(d)
+                if q < 5 or not ins(*a, 40): continue
+                d /= q; m = np.array([-d[1], d[0]]) * 1.45; K = [a - m, b - m, b + m, a + m]; net.zz = .3
+                for e in range(4):
+                    c, f = K[e], K[(e + 1) % 4]; lang = e in (0, 2)
+                    for z0, z1, mt in ((.5, 2.0, 'zug1' if rot else 'zug2'), (2.0, 2.95, 'wn' if lang else 'dark'), (2.95, 3.9, 'zug1' if rot else 'zug2')): net.face([(*c, z0), (*f, z0), (*f, z1), (*c, z1)], mt, [(.5, .5)] * 4, .75)
+                net.face([(*k, 3.9) for k in K], 'zugd')
+    if bett:
+        for v, T, _ in tri(so.unary_union(bett).intersection(B)):
+            for t in T: net.face([(v[a][0], v[a][1], .15) for a in t], 'schotter')
 def band(net, p, w, z, m):
     t = np.diff(p, axis=0); L = np.linalg.norm(t, axis=1); t = t / np.maximum(L, 1e-6)[:, None]; nm = np.stack([-t[:, 1], t[:, 0]], 1); nv = np.concatenate([nm[:1], (nm[1:] + nm[:-1]), nm[-1:]]); nv /= np.maximum(np.linalg.norm(nv, axis=1), .4)[:, None]
     net.grid([(*(p[i] + nv[i] * w / 2 * q), z) for i in range(len(p)) for q in (-1, 1)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(len(p) - 1)], m, [(0, 0)] * (2 * len(p)))
