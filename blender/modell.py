@@ -35,7 +35,14 @@ class Bau:
             elif isinstance(t, dict): yield t
             else:
                 for x in t: yield from flach(x)
-        for q in flach(teile): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
+        def passend(q):       # Gesimse enden am Umriss (Giebel)
+            if not (form and q.get('ges')): return [q]
+            G = sg.Polygon(form).buffer(-.05); r = []
+            for g in q['s']:
+                c = G.intersection(sg.LineString([(x, z1 - z) for x, z in g['p']]))
+                r += [{**q, 's': [{**g, 'p': [(x, z1 - y) for x, y in l.coords]}]} for l in (c.geoms if hasattr(c, 'geoms') else [c]) if l.geom_type == 'LineString' and l.length > .3]
+            return r
+        for q in (p for t in flach(teile) for p in passend(t)): it['s'].append({**q, 's': [{'z': g.get('z', True), 'p': [(x, z1 - z) for x, z in g['p']]} for g in q['s']]})
         n0, l0 = len(s.net.f), len(s.net.uv); flaeche(s.net, it)
         if s.u0:           # Muster läuft über aneinanderstoßende Wände weiter
             wn = s.net.mats.get('wn'); k = l0
