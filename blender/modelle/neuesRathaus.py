@@ -108,7 +108,7 @@ def bau(B):
     plastik(B, 'figur', 0, yg + .3, 42.9, 1.9, (0, -1), H)
     # ---- Altan: drei Bögen auf fünf Stufen, Balkon, Baldachin mit Kupferhaube ----
     XA, yb = 10.4, -40.2; za = 8.3; tief = yg - yb; o = lambda u, w, h: [(u + x, z) for x, z in _o(w, h)]; BG = ((-6.9, 3.5, 5.3), (0, 4.7, 5.6), (6.9, 3.5, 5.3))
-    for i in range(6): e = .36 * i; B.prisma([(-XA - 1. - e, yg + .2), (XA + 1. + e, yg + .2), (XA + 1. + e, yb - 1.1 - e), (-XA - 1. - e, yb - 1.1 - e)], 0, T0 - .15 * i, 'dh', 'pave' if i == 0 else 'dh')
+    for i in range(6): e = .36 * i; B.prisma([(-XA - 1. - e, yg + .2), (XA + 1. + e, yg + .2), (XA + 1. + e, yb - 1.1 - e), (-XA - 1. - e, yb - 1.1 - e)], 0, T0 - .15 * i, H, 'pave' if i == 0 else H)
     B.loch((XA, yb), (-XA, yb), T0, [(0, 0), (2 * XA, 0), (2 * XA, za - T0), (0, za - T0)], [o(XA - k, w, h) for k, w, h in BG], 1.3, D)
     for p, q in (((XA, yg), (XA, yb)), ((-XA, yb), (-XA, yg))): B.loch(p, q, T0, [(0, 0), (tief, 0), (tief, za - T0), (0, za - T0)], [o(tief / 2, 2.9, 5.)], 1.2, D)
     for k, w, h in BG:
@@ -120,7 +120,7 @@ def bau(B):
     [B.balustrade(q, za, 1., H, .34, False) for q in ([(XA + .1, yg), (XA + .1, yb - .3), (4.9, yb - .3)], [(-4.9, yb - .3), (-XA - .1, yb - .3), (-XA - .1, yg)], [(3.7, yb - .55), (-3.7, yb - .55)])]; B.prisma([(-3.9, yb), (3.9, yb), (3.9, yb - .8), (-3.9, yb - .8)], za - .5, za, H)
     [B.f([(x0, yb - .5, z0), (x1, yb - .5, z0), (x1, yb - .8, z1), (x0, yb - .8, z1)][::-1], H) for x0, x1, z0, z1 in ((-3.4, 3.4, 7.1, 7.85),)]; [B.dreh(x, yb - .55, [(6.9, .1), (7.2, .3), (7.6, .34), (7.8, .2)], H, 8) for x in np.linspace(-2.8, 2.8, 7)]
     for k in (-1, 1):         # Standfiguren auf Säulen, Löwen auf den Treppenwangen
-        x = k * (XA + .5); B.kasten(x - .8, yb - .9, T0, 1.6, 1.6, 3.1, H); B.saeule(x, yb - .1, T0 + 3.1, 11.4, .5, H); plastik(B, 'figur', x, yb - .1, 11.4, 3.4, (k * .25, -1), 'dh'); x = k * (XA + .3); B.kasten(x - 1.05, yb - 3.2, .1, 2.1, 2.3, 1.15, H); B.kasten(x - 1.15, yb - 3.3, 1.2, 2.3, 2.5, .15, H); plastik(B, 'loewe', x, yb - 1.8, 1.35, 2.35, (k * .15, -1), 'st')
+        x = k * (XA + .5); B.kasten(x - .8, yb - .9, T0, 1.6, 1.6, 3.1, H); B.saeule(x, yb - .1, T0 + 3.1, 11.4, .5, H); plastik(B, 'figur', x, yb - .1, 11.4, 3.4, (k * .25, -1), H); x = k * (XA + .3); B.kasten(x - 1.05, yb - 3.2, .1, 2.1, 2.3, 1.15, H); B.kasten(x - 1.15, yb - 3.3, 1.2, 2.3, 2.5, .15, H); plastik(B, 'loewe', x, yb - 1.8, 1.35, 2.35, (k * .15, -1), 'st')
     yf, yh = yb + .15, yg; ze = 14.; bw = 4.15
     for x in (-bw, bw): B.kasten(x - .5, yf - .5, za, 1., 1., ze - za, D); B.kasten(x - .65, yf - .65, za, 1.3, 1.3, 1.1, H); B.kasten(x - .62, yf - .62, ze - .7, 1.24, 1.24, .7, H); B.kasten(x - .4, yh - .5, za, .8, .6, ze - za, D)
     for x in (-2.15, 2.15): B.kasten(x - .5, yf - .5, za, 1., 1., 1., H); B.saeule(x, yf, za + 1., ze, .36, H)
@@ -159,13 +159,13 @@ def bau(B):
         return t + [q for v in (.9, L / 2 - 5.3, L / 2 + 5.3, L - .9) for q in auf(v, 0, 1.7, 7.2, H) + auf(v, 18.9, 1.3, 3.6, H)]
     B.wand((-XM + cX, yM), (XM + cX, yM), 0, zm, D, [mitte]); [B.wand(p, q, 0, zm, D, [lambda L: [ges(.8), ges(7.3), ges(8.2), ges(18.5), ges(zm - .8), ges(zm - .1)]]) for p, q in (((-XM + cX, ys - 6.), (-XM + cX, yM)), ((XM + cX, yM), (XM + cX, ys - 6.)))]
     for i, x in enumerate((-XM + .9, -5.3, 5.3, XM - .9)):         # Wandsäulen mit Standbildern unter Baldachinen
-        x += cX; B.kasten(x - .9, yM, 0, 1.8, 1., 7.6, H); B.kasten(x - .75, yM, 7.6, 1.5, 1., 1.1, H); B.saeule(x, yM + .5, 8.7, 13.9, .46, H); plastik(B, 'figur', x, yM + .5, 13.9, 2.9, (0, 1), 'dh'); B.dreh(x, yM + .45, [(17., .3), (17.2, .65), (17.7, .62), (17.8, .4), (18.4, .1)], H, 8); krone(x, yM - .3, 25.2, .42); B.kasten(x - .75, yM - .7, zm, 1.5, .8, 2.4, H)
+        x += cX; B.kasten(x - .9, yM, 0, 1.8, 1., 7.6, H); B.kasten(x - .75, yM, 7.6, 1.5, 1., 1.1, H); B.saeule(x, yM + .5, 8.7, 13.9, .46, H); plastik(B, 'figur', x, yM + .5, 13.9, 2.9, (0, 1), H); B.dreh(x, yM + .45, [(17., .3), (17.2, .65), (17.7, .62), (17.8, .4), (18.4, .1)], H, 8); krone(x, yM - .3, 25.2, .42); B.kasten(x - .75, yM - .7, zm, 1.5, .8, 2.4, H)
     for k in (-1, 0, 1):        # Balkone vor den großen Fenstern, Giebel mit Figurennische
         u = cX + k * 10.6; B.prisma([(u - 4., yM), (u + 4., yM), (u + 4., yM + 1.), (u - 4., yM + 1.)], 7.55, 7.9, H); B.balustrade([(u - 4., yM + .85), (u - 1.9, yM + .85)], 7.9, .85, H, .9, False); B.balustrade([(u - 1.9, yM + .85), (u + 1.9, yM + .85)], 7.9, .85, H, .32, False); B.balustrade([(u + 1.9, yM + .85), (u + 4., yM + .85)], 7.9, .85, H, .9, False)
         for q in (-3.6, -1.5, 1.5, 3.6): B.f([(u + q - .22, yM + .85, 7.55), (u + q + .22, yM + .85, 7.55), (u + q + .22, yM + .05, 6.2), (u + q - .22, yM + .05, 6.2)][::-1], H); [B.f([(u + q + v * .22, yM, 7.55), (u + q + v * .22, yM + .85, 7.55), (u + q + v * .22, yM + .05, 6.2)][::w], H) for v in (-1, 1) for w in (-1, 1)]
         P = [(5.25, zm), (5.25, 25.), (4.6, 25.3), (3.95, 26.4), (3.35, 27.8), (2.9, 29.4), (2.6, 30.6), (2.3, 30.7), (2.3, 31.5), (2.6, 31.6), (2.6, 31.95), (1.8, 32.), (1.75, 33.), (1.1, 33.5), (.45, 34.), (0, 34.7)]; g = 5.25
         frei((u, yM - .05), (0, 1), P, zm - .1, D, [*auf(g, 23.3, 3.6, 4.9, H, 'b'), *auf(g, 23.7, 1.5, 3.4, 'dh', 'b'), *[q for i in range(9) for a in [pi * (i + .5) / 9] for q in auf(g + 1.35 * math.cos(a), 26.35 + 1.35 * math.sin(a) - .25, .42, .5, H, 'o')], *[q for v in (-1.35, 1.35) for q in auf(g + v, 23.9, .5, 2.2, H, 'o')], *auf(g, 29., 2.8, 1.6, H), *auf(g, 29.2, 2.3, 1.2, 'dh'), ges(30.9), *bogen(g, 32., 2., 1.3, .1, 'b'), *[q for v in (-3.3, 3.3) for q in fen(g + v, 24.6, .22, 1.1, 'r', 1, 1, H, 'off')]], H, .8, True)
-        plastik(B, 'figur', u, yM + .25, 23.7, 2.7, (0, 1), 'dh') if k < 1 else None; B.kasten(u - .7, yM - .05, 23.2, 1.4, .7, .5, H); dach2((u, yM), (0, 1), 5.1, zm + .2, 33., 10.)
+        plastik(B, 'figur', u, yM + .25, 23.7, 2.7, (0, 1), H) if k < 1 else None; B.kasten(u - .7, yM - .05, 23.2, 1.4, .7, .5, H); dach2((u, yM), (0, 1), 5.1, zm + .2, 33., 10.)
         for v in (-1, 1): B.dreh(u + v * 2.75, yM - .4, [(31.9, .02), (30.75, .02), (30.8, .3), (31.2, .34), (31.5, .1)], H, 7); B.dreh(u + v * 4.9, yM - .4, [(25., .4), (25.4, .34), (25.8, .44), (26.1, .1)], H, 7)
     yF = 31.5; zF = 34.6
     for q in ([(-XM + cX, yM + .4, zm - .4), (XM + cX, yM + .4, zm - .4), (XM + cX, yF, zF), (-XM + cX, yF, zF)], [(XM + cX, 17.6, 21.), (-XM + cX, 17.6, 21.), (-XM + cX, yF, zF), (XM + cX, yF, zF)]): B.f(q, S)

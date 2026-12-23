@@ -229,11 +229,12 @@ _pl = {}
 def plastik(B, art, x, y, z, h, n, mat='st'):        # Bildhauerarbeit aus blender/plastik.py: art 'figur' | 'loewe', Höhe h, Blickrichtung n
     if not _pl: _pl.update(np.load(os.path.join(bau.ROOT, 'blender/modelle/plastik.npz')))
     k = 'l' if art == 'loewe' else '0' if B.karte else '1'; V, F = _pl['v' + k], _pl['f' + k]; n = np.array(n, float)[:2]; n /= np.linalg.norm(n); B.net.grid([tuple(B.T((x + (p[0] * n[0] - p[1] * n[1]) * h, y + (p[0] * n[1] + p[1] * n[0]) * h, z + p[2] * h))) for p in V], [tuple(int(i) for i in t) for t in F], mat, [(float(p[1] * h), float(p[2] * h)) for p in V], 0, True)
-def relief_(u, z, w, h, mat='dh', fig='st', saat=1):      # figürliches Friesfeld: gerahmte Vertiefung mit Reihen kleiner Körper
-    rn = np.random.default_rng(int(abs(u) * 97 + z * 13) + saat); t = auf(u, z, w, h, mat) + lin([(u - w / 2, z), (u + w / 2, z), (u + w / 2, z + h), (u - w / 2, z + h)], True); n = max(2, int(w / (h * .5))); e = w * .92 / n
+def relief_(u, z, w, h, mat='st', fig='st', saat=1):      # figürliches Friesfeld: gerahmtes Feld mit einer dichten Reihe flacher Gewandfiguren, gleicher Stein (wirkt nur über Licht und Schatten)
+    rn = np.random.default_rng(int(abs(u) * 97 + z * 13) + saat); t = auf(u, z, w, h, 'st') + lin([(u - w / 2, z), (u + w / 2, z), (u + w / 2, z + h), (u - w / 2, z + h)], True); n = max(3, int(w / (h * .36))); e = w * .94 / n
     for i in range(n):
-        c = u - w * .46 + e * (i + .5) + rn.uniform(-.12, .12) * e; b = e * rn.uniform(.55, .8); k = h * rn.uniform(.62, .8); t += auf(c, z + h * .08, b, k * .72, fig, 'o') + auf(c + rn.uniform(-.1, .1) * e, z + h * .08 + k * .66, h * .24, h * .24, fig, 'o')
-        if rn.random() < .6: t += lin([(c + b * .2, z + h * .5), (c + e * .5, z + h * rn.uniform(.35, .8)), (c + e * .75, z + h * rn.uniform(.4, .7))])
+        c = u - w * .47 + e * (i + .5) + rn.uniform(-.1, .1) * e; k = h * rn.uniform(.6, .72); b = e * rn.uniform(.7, .95); s_ = rn.uniform(-.18, .18) * e; f = z + h * .06
+        t += [{'c': 'st', 's': [{'p': [(c - b * .5, f), (c + b * .5, f), (c + b * .30 + s_, f + k * .55), (c + b * .36 + s_, f + k * .86), (c + s_, f + k), (c - b * .36 + s_, f + k * .86), (c - b * .28 + s_, f + k * .55)]}]}] + auf(c + s_ * 1.2, f + k * .98, h * .15, h * .19, 'st', 'o')
+        if rn.random() < .55: q = rn.choice((-1, 1)); t += lin([(c + s_ + q * b * .3, f + k * .78), (c + q * e * .62, f + k * rn.uniform(.45, .7)), (c + q * e * .8, f + k * rn.uniform(.7, 1.05))])
     return t
 def kuppel(B, x, y, z, r, hoehe, mat, rippen=24, n=0, unten=0.):
     P = [(z + unten, r)] + [(z + unten + hoehe * math.sin(t), r * math.cos(t)) for t in np.linspace(0, pi / 2 * .97, 14)][1:]; B.dreh(x, y, P, mat, n)
