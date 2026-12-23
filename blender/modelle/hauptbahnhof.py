@@ -75,9 +75,9 @@ def bau(B):
             A, C = [[(x - hx - e, y + hy + e, z), (x + hx + e, y + hy + e, z), (x + hx + e, y - hy - e, z), (x - hx - e, y - hy - e, z)] for z, e in ((z0, e0), (z1, e1))]
             for i in range(4): B.f([A[i], A[(i + 1) % 4], C[(i + 1) % 4], C[i]], G)
         z, e = prof[-1]; B.f([(x - hx - e, y + hy + e, z), (x + hx + e, y + hy + e, z), (x + hx + e, y - hy - e, z), (x - hx - e, y - hy - e, z)], G)
-    block([(0, .95), (.12, .82), (.3, .66), (.5, .6), (.95, .6), (.96, .42), (1.7, .42), (1.72, .5), (1.82, .5), (1.95, .22), (2.02, .2), (2.1, 0.), (3.55, 0.), (3.62, .1), (3.72, .14), (3.86, .34), (3.98, .4), (4.1, .4), (4.12, .22), (4.2, .2)]); B.prisma([(x - 1.35, y - 2.35), (x + 1.35, y - 2.35), (x + 1.35, y + 2.35), (x - 1.35, y + 2.35)], 4.2, 4.42, 'brd')
+    block([(0, .95), (.12, .82), (.3, .66), (.5, .6), (.95, .6), (.96, .42), (1.7, .42), (1.72, .5), (1.82, .5), (1.95, .22), (2.02, .2), (2.1, 0.), (3.55, 0.), (3.62, .1), (3.72, .14), (3.86, .34), (3.98, .4), (4.1, .4), (4.12, .22), (4.2, .2)]); B.prisma([(x - 1.35, y - 2.35), (x + 1.35, y - 2.35), (x + 1.35, y + 2.35), (x - 1.35, y + 2.35)], 4.2, 4.42, 'brr')
     [B.schrift((x + sx * hx, y, z), (sx, 0), h, t, 'dh', 0., 'serif', .025) for sx in (1, -1) for z, h, t in ((3.2, .16, 'DEM'), (2.84, .27, 'LANDESVATER'), (2.6, .16, 'SEIN'), (2.24, .27, 'TREUES VOLK'))]; B.schrift((x, y + hy, 2.75), (0, 1), .2, 'ERNST AUGUST', 'dh', 0., 'serif', .025)
-    r = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reiter.npz')); V = r['v']; B.net.grid([tuple(B.T((x + p[1], y + p[0] + .3, 4.42 + p[2]))) for p in V], [tuple(int(i) for i in t) for t in r['f']], 'brd', [(float(p[0]), float(p[2])) for p in V], 0, True)
+    r = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reiter.npz')); V = r['v']; B.net.grid([tuple(B.T((x + p[1], y + p[0] + .3, 4.42 + p[2]))) for p in V], [tuple(int(i) for i in t) for t in r['f']], 'brr', [(float(p[0]), float(p[2])) for p in V], 0, True)
     # ---- Bahnsteigdächer: nur auf der Karte (dort liegen die Gleise auf Straßenhöhe) ----
     if not B.karte: return
     for y0, y1 in ((-34., -23.), (-56., -43.), (-83.4, -67.), (-109., -95.)):

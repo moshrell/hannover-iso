@@ -93,8 +93,8 @@ def koerper(name, spp=96):
         for b in range(3):
             if a != b: np.add.at(S, IX[:, a], np.concatenate([L1[IX[:, b]], L0[IX[:, b]], np.ones((len(IX), 1))], 1))
     k_ = np.maximum(S[:, 6:], 1); L1 = np.maximum(L1, S[:, :3] / k_ * .42); L0 = np.maximum(L0, S[:, 3:6] / k_ * .5)
-    bo = M == mats.index('boden'); I2 = IX[bo[IX[:, 0]]]              # Bodenplatte: Rauschen glätten
-    for _ in range(4):
+    bo = np.isin(M, [i for i, m_ in enumerate(mats) if m_ in ('boden', 'rasen', 'rasen2', 'glm', 'mem', 'court', 'pave')]); I2 = IX[bo[IX[:, 0]]]              # Bodenplatte, Rasen, Membrandach: Rauschen glätten
+    for _ in range(9 if name == 'heinzvonheidenarena' else 4):
         S = np.zeros((n, 7))
         for a in range(3):
             for b in range(3):

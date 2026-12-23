@@ -23,7 +23,7 @@ def bau(B):
     def kab(i, L):
         n = 6; t = [q for k in range(1, n) for q in lin([(L * k / n, 106.), (L * k / n, 127.)])] + [q for z in (111.4, 116.8, 122.2) for q in lin([(0, z), (L, z)])]
         return t + [q for k in range(n) for z in (107.6, 113., 118.4, 123.6) if (k + int(z)) % 2 == 0 for q in fen(L * (k + .5) / n, z, 1.1, 1.1, 'r', 1, 1, 'zugd', 'hi')]
-    B.zug(K, 106., 127.4, 'sf', kab); B.f([(*p, 106.) for p in K][::-1], G); B.zug([(p[0] + (.3 if p[0] > 9 else 0), p[1] + (.3 if p[1] > 0 else -.3)) for p in K], 105.4, 106.3, D)
+    B.zug(K, 106., 127.4, 'sf', kab); B.f([(*p, 106.) for p in K][::-1], G); B.f([(*p, 127.4) for p in K], 'zugs'); B.zug([(p[0] + (.3 if p[0] > 9 else 0), p[1] + (.3 if p[1] > 0 else -.3)) for p in K], 105.4, 106.3, D)
     # Konsole mit rundem Loch gegenüber
     for y in (y1 - 1., y0 + 1.): Kx = sg.Polygon([(x0, 109.), (x0, 128.), (-15., 128.), (-15., 125.)]).difference(sg.Point(-8., 122.).buffer(2.1)); B.platte((0, y + .35, 0), (1, 0, 0), (0, 0, 1), Kx, D, 0, (0, 1, 0)); B.platte((0, y - .35, 0), (1, 0, 0), (0, 0, 1), Kx, D, 0, (0, -1, 0)); B.leiste([(x0, y, 109.), (-15., y, 125.)], .8, .1, D, (-1, 0, -.6)); C = [(-8 + 2.1 * math.cos(w), 122 + 2.1 * math.sin(w)) for w in np.linspace(0, 2 * pi, 21)]; [B.f([(p[0], y - .35, p[1]), (p[0], y + .35, p[1]), (q[0], y + .35, q[1]), (q[0], y - .35, q[1])][::s], D) for p, q in zip(C, C[1:]) for s in (1, -1)]
     # ---- Plattformen: Gitterroste auf schrägen Trägern ----
