@@ -78,10 +78,10 @@ def bau(B):
             for i in range(-2, 3): B.leiste([F(a + ab * i - .52 * math.cos(t), 0, sp + .52 * math.sin(t)) for t in np.linspace(0, pi, 9)], .13, .06, H, n3)
             B.leiste([F(a - W, 0, 17.05), F(a + W, 0, 17.05)], .14, .08, H, n3); [B.leiste([F(a - W, 0, z), F(a + W, 0, z)], .11, .05, R, n3) for z in (12.45, 13.02)]; [B.leiste([F(a + (i - 6.5) * .54, 0, 12.55), F(a + (i - 6.5) * .54, 0, 12.93)], .22, .05, 'gbh', n3) for i in range(14)]
         for x in (-16.62, -12.93, -5.21, -3.86, 3.86, 5.21, 12.93, 16.62): B.stab(F(x, V + .02, 14.0), F(x, V + .02, 16.9), .09, H, 6)       # Eckstäbe der Pfeiler
-        for x in (-14.77, 14.77): B.uhr(F(x, V + .12, 15.62), (0, s, 0), .62, 'clock', True, 'dh') if s > 0 else None
+        for x in (-14.77, 14.77): B.uhr(F(x, V + .17, 15.62), (0, s, 0), .62, 'clock', True, 'dh') if s > 0 else None
     for s in (1, -1):       # Seitenwände: Uhr im Eckfeld, Blendbögen, glatt über den Dächern der Flügel
         a, b = ((X, Y1 + V), (X, Y0 - V)) if s > 0 else ((-X, Y0 - V), (-X, Y1 + V)); m = lambda L, y: (Y1 + V - y) if s > 0 else L - (Y1 + V - y)
-        B.wand(a, b, 0, 18.4, D, [lambda L: [*lagen(L, 5., 12.2), *zahnfries(L, 12.35), *lagen(L, 14.7, 17.4), *auf(m(L, 13.6), 14.35, 2.1, 2.75, D), *feld(m(L, 13.6), 14.5, 1.75, 2.35, 'gbh', 'gb'), *[q for y in (11.6, 10.6) for q in auf(m(L, y), 14.2, .74, 2.6, 'gbh', 'b') + bogen(m(L, y), 14.2, .74, 2.6, .08)]]]); B.uhr((s * (X + .14), 13.6, 15.65), (s, 0, 0), .62, 'clock', True, 'dh')
+        B.wand(a, b, 0, 18.4, D, [lambda L: [*lagen(L, 5., 12.2), *zahnfries(L, 12.35), *lagen(L, 14.7, 17.4), *auf(m(L, 13.6), 14.35, 2.1, 2.75, D), *feld(m(L, 13.6), 14.5, 1.75, 2.35, 'gbh', 'gb'), *[q for y in (11.6, 10.6) for q in auf(m(L, y), 14.2, .74, 2.6, 'gbh', 'b') + bogen(m(L, y), 14.2, .74, 2.6, .08)]]]); B.uhr((s * (X + .24), 13.6, 15.65), (s, 0, 0), .62, 'clock', True, 'dh')
     kranz(B, um, [(0, zk - .18), (.16, zk - .12), (.16, zk + .02), (0, zk + .12)], H); kranz(B, um, [(0, z2), (.1, z2 + .06), (.2, z2 + .2), (.2, z2 + .34), (0, z2 + .42)], H); kranz(B, um, [(0, z3), (.12, z3 + .05), (.12, z3 + .17), (0, z3 + .24)], H)
     fries(B, um, 17.45, D); kranz(B, um, [(.34, 18.38), (.44, 18.42), (.44, 18.56), (.56, 18.66), (.56, 18.8), (.84, 19.), (.84, 19.22), (.78, 19.3), (-.6, zt)], H)
     at = [(-X - .4, Y1 + .85), (X + .4, Y1 + .85), (X + .4, Y0 - .85), (-X - .4, Y0 - .85)]; teil = [0, .122, .335, .39, .61, .665, .878, 1]

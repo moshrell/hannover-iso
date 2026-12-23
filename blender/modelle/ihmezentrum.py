@@ -110,9 +110,9 @@ def bau(B):
                     if St and St[-1][2] == o: St[-1][1] = d1
                     else: St.append([d0, d1, o])
                 for d0, d1, o in St: sockelwand(np.array(Z.interpolate(d0).coords[0]), np.array(Z.interpolate(d1).coords[0]), H1 if o else H0)
-        kante = hoch.buffer(1.6, join_style=2); band(S, 3.7, 1.2, 1.5, 'be'); band(S, 7.4, 1.15, 1.1, 'be', kante); band(S, H0 - .35, 1.25, .8, 'be', kante)
+        kante = hoch.boundary.intersection(S.boundary.buffer(.06)).buffer(.02).union(hoch.boundary.intersection(S.boundary.buffer(.06)).buffer(1.7, cap_style=2, join_style=2)); band(S, 3.7, 1.2, 1.5, 'be'); band(S, 7.4, 1.15, 1.1, 'be', kante); band(S, H0 - .35, 1.25, .8, 'be', kante)
         frei = S.difference(W.buffer(-.1)); p = [(frei.difference(hoch), H0), (frei.intersection(hoch), H1)]
-        lang = sg.Polygon([(-94, 0), (104, 52), (96, 84), (60, 76), (-60, 42), (-98, 22)])
+        lang = sg.Polygon([(-94, 0), (104, 52), (96, 84), (60, 76), (-60, 42), (-98, 22)]).intersection(sg.Polygon([(x * .966 - y * .259, x * .259 + y * .966) for x, y in ((-74, -200), (300, -200), (300, 200), (-74, 200))]))
         for G, z in p:
             for T_, m in ((G.intersection(lang), 'be'), (G.difference(lang), 'rf')):
                 for V, T, _ in felder(T_):
@@ -152,6 +152,9 @@ def bau(B):
         for _ in range(int(P.area / 70)):
             x, y = rn.uniform(x0, x1), rn.uniform(y0, y1)
             if P.buffer(-2.6).contains(sg.Point(x, y)): w = rn.uniform(.8, 2.6); B.kasten(x - w / 2, y - .8, z1, w, 1.6, rn.uniform(.5, 1.6), rn.choice(('be', 'blei')))
+    for g in teile_(zu(W, 1.1).difference(W)):         # Schlitze unter zwei Metern zwischen zwei Häusern ausfüllen
+        an_ = sorted(f[2] for f in gross if f[3].distance(g) < .05)
+        if g.area > .3 and len(an_) > 1: B.prisma(list(g.buffer(.04, join_style=2).simplify(.02).exterior.coords)[:-1], H0 - .3, an_[0] - .05, 'be', 'rf')
     for id_, a0, z1, P in klein:
         zu = max([f[2] for f in gross if f[3].contains(P.centroid)] + [H0]);
         if z1 - zu > .8: B.prisma(list(P.exterior.coords)[:-1], zu, z1 + (0 if z1 > 80 else 0), 'sf' if z1 < 60 else 'kbr' if z1 > 80 else 'be', 'rf')

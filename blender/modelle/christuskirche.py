@@ -88,6 +88,8 @@ def scheibe(B, m, n, z, r, e, blatt=8):        # Blendrose: heller Putz, Maßwer
     for i in range(blatt * 2 if r > 1 else blatt): t = 2 * pi * i / (blatt * 2 if r > 1 else blatt); B.leiste([Q(t, r * .2, e + .02), Q(t, r * .66, e + .02)], .085, .1, D, N)
     if r > 1:
         for i in range(blatt): t = 2 * pi * (i + .5) / blatt; c = Q(t, r * .83, e + .02); B.leiste([tuple(np.array(c) + [u[0] * .13 * r * math.cos(a), u[1] * .13 * r * math.cos(a), .13 * r * math.sin(a)]) for a in np.linspace(0, 2 * pi, 9)[:-1]], .07, .1, D, N, True)
+_rose = rose
+def rose(u, z, w, *a, **k): e = .1 if w < 2 else .2; return auf(u, z - w / 2 - e, w + 2 * e, w + 2 * e, 'bkd', 'o') + _rose(u, z, w, *a, **k)         # Rosenfenster in dunklem Formsteinring (ohne Sohlbank darunter)
 def bau(B):
     ym = -.5; h = 10.1; yS, yN = ym + h, ym - h; zf = 29.5; st = 1.2; zt = zf - h * st; xW, xE = -23., 16.6; zw = zt + .35; mx = np.array([18.2, ym]); Bl = lambda i: 'blei'
     # ---- Schiff: Wand und Wimperge aus einem Stück ----

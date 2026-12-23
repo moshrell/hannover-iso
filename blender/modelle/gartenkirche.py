@@ -71,6 +71,8 @@ def versatz(P, e, zu=False):        # Grundrisszug P um e nach außen (rechts de
     P = [np.array(p, float) for p in P]; k = len(P); T = [_e(P[(i + 1) % k] - P[i]) for i in range(k if zu else k - 1)]; N = [np.array([-t[1], t[0]]) for t in T]; R = []
     for i in range(k): a, b = (N[i - 1], N[i]) if zu or 0 < i < k - 1 else ((N[0],) * 2 if i == 0 else (N[-1],) * 2); R.append(tuple(P[i] + (a + b) / max(.3, 1 + a @ b) * e))
     return R
+_rose = rose
+def rose(u, z, w, *a, **k): return auf(u, z - w / 2 - .28, w + .56, w + .56, 'sd', 'o') + _rose(u, z, w, *a, **k)         # Rosenfenster in erhabenem Steinring (ohne Sohlbank darunter)
 def rinne(B, P): B.leiste(P, .17, .15, 'blei', (0, 0, 1)); [B.leiste([p, q], .15, .12, 'blei', (-(q[1] - p[1]), q[0] - p[0], 0)) for p, q in zip(P, P[1:])]
 def giebelportal(B, m, n, w, h, b, fuss, first, e, stufen, ht, seiten=True):       # vorgezogenes Portal: gestufte Laibung, Steingiebel, Kreuzblume, seitliche Fialen
     n = _e(n); u = np.array([n[1], -n[0]]); m = np.array(m, float); P = lambda x, d, z: (*(m + u * x + n * d), z); z0 = .35
@@ -122,7 +124,7 @@ def bau(B):
         giebelportal(B, (-20.3, Y(8., s)), (-1, 0), 1.5, 2.9, .95, 3., 4.75, .55, 1, 2.05, False)
         # ---- Querhaus ----
         xm = (x0 + x1) / 2; m = (x1 - x0) / 2; L = 2 * m; ze = 13.6; zq = 22.3 if s > 0 else 21.6; dy = (zq - ze) / m; a, b = ((x0, y1), (x1, y1)) if s > 0 else ((x1, y1), (x0, y1))
-        T = [rose(m, 10.35, 5.1, 8, H), *[lin([(m + r * math.cos(t), 10.35 + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 41)[:-1]], True) for r in (2.8, 3.05)], ges(14.5), *[fen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), 'g', 1, 3, H) + bogen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), .17, 'g') for k in (-1.25, 0, 1.25)]] + ([fen(m + k * 3.75, 2., .75, 2., 'g', 1, 2, H) for k in (-1, 1)])
+        T = [rose(m, 10.35, 5.1, 8, H), *[lin([(m + r * math.cos(t), 10.35 + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 41)[:-1]], True) for r in (3.05,)], ges(14.5), *[fen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), 'g', 1, 3, H) + bogen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), .17, 'g') for k in (-1.25, 0, 1.25)]] + ([fen(m + k * 3.75, 2., .75, 2., 'g', 1, 2, H) for k in (-1, 1)])
         B.giebel(a, b, 0, ze, zq, D, T)
         for i in (0, 2): B.wand(QH[i], QH[i + 1], 0, ze, D, [])
         for k, x in ((-1, x0), (1, x1)): p, q = ((x, y1), (x, Y(9., s))); sims(B, dreh_([q, p], s) if k < 0 else dreh_([p, q], s), ze - .42, H, .42, .5, False)
@@ -180,5 +182,5 @@ def bau(B):
         for h in (.45, .95): B.leiste([(*a, zo + .8 + h), (*b, zo + .8 + h)], .05, .05, 'iron')
         for t in np.linspace(0, 1, 6)[:-1]: p = np.array(a) + (np.array(b) - a) * t; B.stab((*p, zo + .75), (*p, zo + 1.78), .03, 'iron', 4)
     # ---- Sakristei im Norden, Schornsteintürmchen ----
-    SA = [(12.6, -4.4), (21., -4.4), (21., -12.6), (12.6, -12.6), (12.6, -8.6)]; B.zug(SA, 0, 4.7, D, lambda i, L: reihe(max(1, int(L / 2.8)), 1.7, 1., 2., 's', .6)(L) if i in (1, 2) else [], False); sims(B, [(16.5, -4.4)] + SA[1:], 1.1, H, .18, .36, False); sims(B, [(16.5, -4.4)] + SA[1:], 4.4, H, .3, .4, False)
-    B.sattel(12.6, 21., -12.6, -4.4, 4.75, 8.4, S, .35, True, (2.6, 2.6)); O = B.ecke(17.6, -6.9, .6)[::-1]; B.zug(O, 5., 12.6, D, None); sims(B, O, 12.3, H, .22, .5); sims(B, O, 9., H, .14, .3); [B.f([(*O[i], 12.6), (*O[(i + 1) % 8], 12.6), (17.6, -6.9, 14.6)], H) for i in range(8)]
+    SA = [(12.6, -4.4), (21., -4.4), (21., -12.6), (12.05, -12.6), (12.05, -8.6)]; B.zug(SA, 0, 4.7, D, lambda i, L: reihe(max(1, int(L / 2.8)), 1.7, 1., 2., 's', .6)(L) if i in (1, 2) else [], False); sims(B, [(16.5, -4.4)] + SA[1:], 1.1, H, .18, .36, False); sims(B, [(16.5, -4.4)] + SA[1:], 4.4, H, .3, .4, False)
+    B.sattel(12.05, 21., -12.6, -4.4, 4.75, 8.4, S, .35, True, (2.6, 2.6)); O = B.ecke(17.6, -6.9, .6)[::-1]; B.zug(O, 5., 12.6, D, None); sims(B, O, 12.3, H, .22, .5); sims(B, O, 9., H, .14, .3); [B.f([(*O[i], 12.6), (*O[(i + 1) % 8], 12.6), (17.6, -6.9, 14.6)], H) for i in range(8)]

@@ -9,7 +9,7 @@ def bau(B):
         for i in range(N): q = [f(T[i]), f(T[i + 1]), g(T[i + 1]), g(T[i])]; B.f(q[::-1] if inv else q, mat, lit)
     K = lambda a, b, z, n=2.25: (lambda t: (*P(a, b, t, n), z(t) if callable(z) else z))
     # ---- Spielfeld ----
-    x0, x1, y0, y1 = -51., 54., -22.5, 45.5; m = lambda x, y, z=.12: (x, y, z); B.f([(*P(66., 46.5, t, 3.2), .03) for t in T[:-1]][::-1], 'court')
+    x0, x1, y0, y1 = -51., 54., -22.5, 45.5; m = lambda x, y, z=.12: (x, y, z); B.f([(*P(66., 46.5, t, 3.2), .03) for t in T[:-1]][::-1], 'pave')
     for i in range(14): a, b = x0 - 3 + 111 / 14 * i, x0 - 3 + 111 / 14 * (i + 1); B.f([m(a, y1 + 3, .08), m(b, y1 + 3, .08), m(b, y0 - 3, .08), m(a, y0 - 3, .08)], 'rasen' if i % 2 else 'rasen2')
     L = lambda pts, zu=False: B.leiste([m(*p) for p in pts], .22, .03, 'ws', None, zu); xm, ym = (x0 + x1) / 2, (y0 + y1) / 2; L([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], True); L([(xm, y0), (xm, y1)]); L([(xm + 9.15 * math.cos(t), ym + 9.15 * math.sin(t)) for t in np.linspace(0, 2 * pi, 41)[:-1]], True); B.dreh(xm, ym, [(.12, .4), (.14, .35)], 'ws', 10)
     for s, x in ((1, x0), (-1, x1)):
@@ -19,23 +19,34 @@ def bau(B):
     for x in (x0 - 5.4, x1 + 5.4): [B.kasten(x - .1, y0 + 2 + 9.4 * i, .05, .2, 9., 1., ('dark', 'lgr', 'dark', 'ws')[i % 4]) for i in range(7)]
     for x in (-16., 12.): B.kasten(x, y1 + 5.4, .05, 9., 2., .3, 'be'); B.kasten(x, y1 + 6.8, .3, 9., .5, 1.9, 'glh')
     # ---- Ränge: Stufen als Ringe, grüne Schalen, Treppen, Schriftzüge ----
-    def rang(a0, b0, z0, a1, b1, z1, k, mat, hell, gang=16):
+    TX = {}       # Schriftfelder: Rang → (Stufen, halbe Breite), dort keine Treppen und keine Sitzreihen
+    def rang(a0, b0, z0, a1, b1, z1, k, mat, hell, na, nb, gang=16):
+        fl = lambda q, m: B.net.face([B.T(p) for p in q], m); st = N // gang; tj, tb = TX.get(a0, ((), 0.))
         for j in range(k):
-            s, r = j / k, (j + 1) / k; f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); za = z0 + (z1 - z0) * s ** 1.12; zb = z0 + (z1 - z0) * r ** 1.12; (a, b), (c, d) = f(s), f(r); n = 3. - .75 * s
+            s, r = j / k, (j + 1) / k; f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); za = z0 + (z1 - z0) * s ** 1.12; zb = z0 + (z1 - z0) * r ** 1.12; (a, b), (c, d) = f(s), f(r); n, n2 = na + (nb - na) * s, na + (nb - na) * r
             for i in range(N):
-                t0, t1 = T[i], T[i + 1]; tr = i % (N // gang) == 0; q = mat if (i // (N // gang)) % 2 or hell is None else hell; p0, p1, p2, p3 = P(a, b, t0, n), P(a, b, t1, n), P(c, d, t1, n), P(c, d, t0, n)
+                t0, t1 = T[i], T[i + 1]; q = mat if (i // st) % 2 or hell is None else hell; p0, p1, p2, p3 = (np.array(v) for v in (P(a, b, t0, n), P(a, b, t1, n), P(c, d, t1, n2), P(c, d, t0, n2)))
                 B.f([(*p1, za), (*p0, za), (*p0, zb), (*p1, zb)], q); B.f([(*p1, zb), (*p0, zb), (*p3, zb), (*p2, zb)], q)
-                if tr: h0, h1 = [tuple(np.array(P(u, v, t0 + _dt(P, u, v, t0, n), n))) for u, v in ((a, b), (c, d))]; k0, k1 = [tuple(np.array(P(u, v, t0 - _dt(P, u, v, t0, n), n))) for u, v in ((a, b), (c, d))]; B.f([(*h0, zb + .04), (*k0, zb + .04), (*k1, zb + .04), (*h1, zb + .04)], 'be'); B.f([(*h0, za + .04), (*k0, za + .04), (*k0, zb + .04), (*h0, zb + .04)], 'be')
-    B_ = K(64., 45.5, .05, 3.); ring(K(65., 46.5, 1.5, 3.), B_, 'be'); rang(65., 46.5, 1.5, 84., 66., 9.6, 13, 'sgr', 'sg2'); ring(K(86.4, 68.6, 12.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be'); ring(K(86.3, 68.5, 12.3, 2.6), K(86.3, 68.5, 10., 2.6), 'dark'); ring(K(84., 66., 9.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be', 0., True)
+                u = (p1 - p0) / np.linalg.norm(p1 - p0); m = (p0 + p1) / 2; g = np.array([-u[1], u[0]]); g = g if g @ ((p2 + p3) / 2 - m) > 0 else -g; ti = np.linalg.norm((p2 + p3) / 2 - m); Q = lambda x, y, z: (*(m + u * x + g * y), z); L = np.linalg.norm(p1 - p0)
+                schrift = m[1] < cy and abs(m[0] - cx) < tb; gang_ = i % st == st // 2 and not schrift
+                if gang_:          # Treppe: ganze und halbe Stufe als Block, etwas vor dem Rang
+                    for y0, y1, z_ in ((-.05, ti, zb + .05), (-.05 - min(.5, ti * .45), -.05, (za + zb) / 2 + .03)):
+                        fl([Q(-.6, y0, za), Q(.6, y0, za), Q(.6, y0, z_), Q(-.6, y0, z_)], 'be'); fl([Q(-.6, y0, z_), Q(.6, y0, z_), Q(.6, y1, z_), Q(-.6, y1, z_)], 'be'); [fl([Q(e, y0, za), Q(e, y1, za), Q(e, y1, z_), Q(e, y0, z_)], 'be') for e in (-.6, .6)]
+                if not (schrift and j + 1 in tj or schrift and j in tj):      # Sitzreihe: durchgehende Schalen mit Lehne
+                    for x0, x1 in (((-L / 2, -.75), (.75, L / 2)) if gang_ else ((-L / 2, L / 2),)):
+                        y0, y1 = ti * .52, ti * .52 + .42; h0, h1, h2 = zb + .3, zb + .34, zb + .72
+                        fl([Q(x0, y0, h0), Q(x1, y0, h0), Q(x1, y0, h1), Q(x0, y0, h1)], q); fl([Q(x0, y0, h1), Q(x1, y0, h1), Q(x1, y1, h1), Q(x0, y1, h1)], q); fl([Q(x0, y1, zb), Q(x1, y1, zb), Q(x1, y1 + .06, h2), Q(x0, y1 + .06, h2)], q)
+    TX[65.], TX[86.4] = (range(4, 9), 27.), (range(5, 11), 38.)
+    B_ = K(64., 45.5, .05, 3.); ring(K(65., 46.5, 1.5, 3.), B_, 'be'); rang(65., 46.5, 1.5, 84., 66., 9.6, 13, 'sgr', 'sg2', 3., 2.6); ring(K(86.4, 68.6, 12.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be'); ring(K(86.3, 68.5, 12.3, 2.6), K(86.3, 68.5, 10., 2.6), 'dark'); ring(K(84., 66., 9.6, 2.6), K(86.4, 68.6, 9.6, 2.6), 'be', 0., True)
     [B.f([(*P(86.2, 68.4, T[i], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 10.1), (*P(86.2, 68.4, T[i + 1], 2.6), 12.1), (*P(86.2, 68.4, T[i], 2.6), 12.1)][::-1], 'lant') for i in range(N) if 56 < i < 88 and i % 2]
-    rang(86.4, 68.6, 12.6, 107., 90., 21.6, 15, 'scw', 'sgd')
-    def tribtext(t, j0, hs, a0, b0, z0, a1, b1, z1, k):       # weiße Sitze: Buchstaben folgen den Stufen der Nordtribüne (Setz- und Trittstufe), j0 = erste Stufe, hs = Höhe in Stufen
+    rang(86.4, 68.6, 12.6, 107., 90., 21.6, 15, 'scw', 'sgd', 2.6, 2.25)
+    def tribtext(t, j0, hs, a0, b0, z0, a1, b1, z1, k, na, nb):       # weiße Sitze: Buchstaben folgen den Stufen der Nordtribüne (Setz- und Trittstufe), j0 = erste Stufe, hs = Höhe in Stufen
         from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties; import shapely.affinity as sa; G = sg.Polygon(); f = lambda q: (a0 + (a1 - a0) * q, b0 + (b1 - b0) * q); zz = lambda q: z0 + (z1 - z0) * q ** 1.12
         for p in TextPath((0, 0), t, size=100, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons(): G = G.symmetric_difference(sg.Polygon(p).buffer(0))
         e = [(zz((j + 1) / k) - zz(j / k), f((j + 1) / k)[1] - f(j / k)[1]) for j in range(k)]; hoch = sum(math.hypot(*e[j]) for j in range(j0, j0 + hs)); q = hoch / 72.9; m = (G.bounds[0] + G.bounds[2]) / 2; G = sa.affine_transform(G.simplify(.5), [q * .95, 0, 0, hs / 72.9, -m * q * .95, 0])
         tn = np.linspace(pi, 2 * pi, 241); yk = lambda a, b, n: (lambda x, C=np.array([P(a, b, w, n) for w in T if pi - .01 <= w <= 2 * pi + .01]): float(np.interp(x, C[:, 0], C[:, 1])))
         for i in range(hs):
-            j = j0 + i; n = 3. - .75 * j / k; vo, hi_ = yk(*f(j / k), n), yk(*f((j + 1) / k), n); za, zb = zz(j / k), zz((j + 1) / k); w = e[j][0] / sum(e[j])
+            j = j0 + i; vo, hi_ = yk(*f(j / k), na + (nb - na) * j / k), yk(*f((j + 1) / k), na + (nb - na) * (j + 1) / k); za, zb = zz(j / k), zz((j + 1) / k); w = e[j][0] / sum(e[j])
             for u0, u1, art in ((0, w, 0), (w, 1, 1)):
                 C = G.intersection(sg.box(-200, i + u0, 200, i + u1))
                 for g in (C.geoms if hasattr(C, 'geoms') else [C]):
@@ -46,7 +57,7 @@ def bau(B):
                             r = min(1, max(0, (v - i - u0) / (u1 - u0))); X = cx + x; yv = vo(X)
                             A.append((X, yv + .06, za + (zb - za) * r + .02) if not art else (X, yv + (hi_(X) - yv) * r, zb + .06))
                         for d in Tr: B.f([A[c] for c in d], 'ws')
-    tribtext('HANNOVER 96', 5, 6, 86.4, 68.6, 12.6, 107., 90., 21.6, 15); tribtext('HEINZ VON HEIDEN', 4, 5, 65., 46.5, 1.5, 84., 66., 9.6, 13)
+    tribtext('HANNOVER 96', 5, 6, 86.4, 68.6, 12.6, 107., 90., 21.6, 15, 2.6, 2.25); tribtext('HEINZ VON HEIDEN', 4, 5, 65., 46.5, 1.5, 84., 66., 9.6, 13, 3., 2.6)
     # ---- Außenhaut: Betonstützen, Umgang, Glasfronten ----
     za = lambda t: 22.2 + 1.2 * abs(math.sin(t))
     for i in range(N):
