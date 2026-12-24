@@ -69,7 +69,7 @@
     Object.entries(knopf).forEach(([k, b]) => b.setAttribute('aria-current', k === n));
     try {
       if (!d3) { d3 = new Drei(c, { tex: ['tex_d.webp', 'tex_n.webp'], anders: a => $('zh3').classList.toggle('aus', !a) }); c.addEventListener('pointerdown', () => { beruehrt = true; $('hinw').style.opacity = 0; text(false); }); }
-      const p = await lade('k_' + n); if (!p) throw new Error('Paket k_' + n); const b = await auspacken(p.b); if (akt !== n || !dlg.open) return; pk.delete('k_' + n); await d3.lade(p.kopf, b); if (akt !== n) return; d3.abend = d3.ziel = abend ? 1 : 0; d3.start(); c.classList.add('da');
+      const p = await lade('k_' + n); if (!p) throw new Error('Paket k_' + n); const b = await auspacken(p.b); if (akt !== n || !dlg.open) return; pk.delete('k_' + n); await d3.lade(p.kopf, b, p.l && p.l.map(x => new Blob([roh(x)], { type: 'image/webp' }))); if (akt !== n) return; d3.abend = d3.ziel = abend ? 1 : 0; d3.start(); c.classList.add('da');
     } catch (e) { console.error('3D', e); const p = await lade('karte_' + n); if (p && akt === n) { $('iA').src = url(p.a); $('iA').style.opacity = 1; } }
     if (akt === n) $('lad').classList.remove('an');
   }

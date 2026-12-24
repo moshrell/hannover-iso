@@ -81,7 +81,7 @@
     try {
       if (!d3) { d3 = new Drei(c, { tex: [ROOT + 'tex_d.webp' + V, ROOT + 'tex_n.webp' + V], anders: a => $('k3-zh').classList.toggle('aus', !a) }); c.addEventListener('pointerdown', () => { beruehrt = true; $('k3-hin').classList.add('weg'); text(false); }); }
       const b = await hol('m/' + n + '.bin', q => { if (akt === n) lad.firstChild.style.transform = `scaleX(${Math.max(.04, q)})`; }); if (akt !== n || !dlg.open) return; const l = new DataView(b).getUint32(0, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l)));
-      const roh = await new Response(new Blob([new Uint8Array(b, 4 + l)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); if (akt !== n || !dlg.open) return; await d3.lade(kopf, roh); if (akt !== n || !dlg.open) return; d3.abend = d3.ziel = abend ? 1 : 0; d3.start(); c.classList.add('da'); im.classList.remove('da');
+      const roh = await new Response(new Blob([new Uint8Array(b, 4 + l, ...(kopf.teile ? [kopf.teile[0]] : []))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); if (akt !== n || !dlg.open) return; const T = kopf.teile, bild = (a, w) => new Blob([new Uint8Array(b, 4 + l + a, w)], { type: 'image/webp' }); await d3.lade(kopf, roh, T && [bild(T[0], T[1]), bild(T[0] + T[1], T[2])]); if (akt !== n || !dlg.open) return; d3.abend = d3.ziel = abend ? 1 : 0; d3.start(); c.classList.add('da'); im.classList.remove('da');
     } catch (e) { console.error('karte3d: 3D-Ansicht', n, e); if (akt === n) { im.classList.add('fest'); $('k3-hin').classList.add('weg'); } }
     if (akt === n) lad.classList.remove('an');
   }

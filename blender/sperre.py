@@ -3,7 +3,7 @@ Aufruf: python3 blender/sperre.py <name,name|alle>     (koerper.py ruft es am En
 import sys, os, json, gzip, base64, glob; import numpy as np; from scipy import ndimage as nd
 WEB = os.path.join(os.environ.get('WEB_AUS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web'), 'pakete')
 def feld(k, P, J, M):
-    bo = [m[0] for m in k['mats']].index('boden'); T = P[J[M[J[:, 0]] != bo]]; T = T[T[:, :, 2].max(1) > 1.];      # flache Plätze und Stufen sperren nicht
+    bo = ([m[0] for m in k['mats']] + ['boden']).index('boden'); T = P[J[(M[J[:, 0]] & 127) != bo]]; T = T[T[:, :, 2].max(1) > 1.];      # flache Plätze und Stufen sperren nicht
     lo = P[M != bo].min(0); hi = P[M != bo].max(0); lo[2] = 0; c = max(.5, float((hi - lo).max()) / 280); zu = max(1, round(1.5 / c)); r = zu + 3; lo = lo - r * c; n = np.ceil((hi - lo) / c).astype(int) + r + 1; V = np.zeros(n, bool)
     e = np.maximum(np.linalg.norm(T[:, 1] - T[:, 0], axis=1), np.linalg.norm(T[:, 2] - T[:, 0], axis=1)); st = np.maximum(1, np.ceil(e / (c * .5))).astype(int)
     for s in np.unique(st):          # Dreiecke fein abtasten

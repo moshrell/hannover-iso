@@ -2,7 +2,10 @@
 # Bildhauerarbeiten (Löwen, Friese, Wappen …) kommen als Netze aus neuesRathaus.npz, erzeugt von neuesRathaus_plastik.py
 from modell import *
 import bau as BA
-from modell import _lit
+import modell as MO
+_z = [11]
+def _lit():       # am Abend sind die meisten Büros dunkel, nur einzelne Fenster an (wie auf den Nachtfotos)
+    _z[0] = (_z[0] * 16807) % 2147483647; q = _z[0] / 2147483647; return ' off' if q < .76 else ' dim' if q < .86 else '' if q < .96 else ' hi'
 BLICK = -1.1
 D, H, S, K, R = 'sg', 'st', 'tl', 'cu', 'patd'          # Quader, Werkstein, Ziegel, Kupfer, Fensterrahmen
 LICHT = {'': 1., ' off': 0., ' dim': .5, ' hi': 1.9}
@@ -184,6 +187,10 @@ def uhr(B, p, n, r, art):        # Zifferblatt mit römischen Ziffern; art 'nord
     for i in range(48): A, C = [2 * pi * j / 48 for j in (i, i + 1)]; f = r * (1.14 if art != 'sued' else 1.03); B.net.face([B.T(p + n * h + (u * math.cos(t) + np.array([0, 0, 1.]) * math.sin(t)) * f) for t, h in ((A, -.06), (C, -.06), (C, .13), (A, .13))], 'gold')
     c_ = B.T(p + n * .17); B.uhren += [(q, c_, B.V(u * r * l), B.V(np.array([0, 0, 1.]) * r * l), 1) for q, l in (('h', .55), ('m', .86))]
 def bau(B):
+    alt = MO._lit; MO._lit = _lit; _z[0] = 11
+    try: bau__(B)
+    finally: MO._lit = alt
+def bau__(B):
     # ---- Bausteine mit feinerer Fassung austauschen; Plastiken merken sich ihre Stelle und werden nach der Wand gesetzt ----
     B.balustrade = lambda P, z, h, mat, ab=.34, zu=True, fuss=True: bal(B, P, z, h, mat, ab, zu); B.saeule = lambda x, y, z0, z1, r, mat: saeul(B, x, y, z0, z1, r, mat)
     def flach(t, L):
@@ -256,7 +263,7 @@ def bau(B):
         return [{'mk': f}]
     def saal(u):       # großes Festsaalfenster: Mittelbogen, Seitenbahnen, Kranz aus neun Rundöffnungen
         def f(W):
-            P = boeg(u, 8.8, 5.3, 7.3); s_ = 13.45; W.loch(P, .75); W.glas(P, -.7, ' hi'); O = [boeg(u, 8.8, 2.9, s_ - 8.8 + 1.45)] + [rk(u + k * 1.68, z0, u + k * 2.52, z1) for k in (-1, 1) for z0, z1 in ((8.8, 10.4), (10.65, 13.2))] + [kreis(u + 2.08 * math.cos(t), s_ + 2.08 * math.sin(t), .345, 14) for t in np.linspace(.18, pi - .18, 9)]
+            P = boeg(u, 8.8, 5.3, 7.3); s_ = 13.45; W.loch(P, .75); W.glas(P, -.7, ' off'); O = [boeg(u, 8.8, 2.9, s_ - 8.8 + 1.45)] + [rk(u + k * 1.68, z0, u + k * 2.52, z1) for k in (-1, 1) for z0, z1 in ((8.8, 10.4), (10.65, 13.2))] + [kreis(u + 2.08 * math.cos(t), s_ + 2.08 * math.sin(t), .345, 14) for t in np.linspace(.18, pi - .18, 9)]
             W.ext(P.difference(so.unary_union(O)), -.55, -.2, H); W.gitter(O[0], -.6, [u - .48, u + .48], np.arange(9.9, 14.8, 1.05), .06, R, .08); [W.gitter(o, -.6, [], [11.9], .05, R, .06) for o in O[1:5]]; W.bogen(u, 8.8, 2.9, s_ - 8.8 + 1.45, [(0, -.2), (0, -.1), (.13, -.1), (.17, -.2)]); W.bogen(u, 8.8, 5.3, 7.3, [(0, 0), (0, .13), (.24, .2), (.36, .1), (.62, .1), (.75, 0)])
             for k in (-1, 1): q = W.p(u + k * 1.55, 0, -.16); saeul(B, q[0], q[1], 8.85, 13.4, .15)
         return [{'mk': f}]

@@ -6,7 +6,7 @@ shutil.rmtree(Z, ignore_errors=True); [os.makedirs(f'{Z}/{d}') for d in ('t', 'm
 t = open(W + '/data.js').read(); D = json.loads(t[t.index('{'):t.rindex('}') + 1]); H = hashlib.md5()
 for l in range(len(D['S'])): shutil.copytree(f'{W}/tiles/{l}', f'{Z}/t/{l}')
 for f in sorted(glob.glob(W + '/pakete/k_*.json')):
-    j = json.load(open(f)); k = json.dumps(j['kopf'], separators=(',', ':')).encode(); open(f"{Z}/m/{os.path.basename(f)[2:-5]}.bin", 'wb').write(struct.pack('<I', len(k)) + k + base64.b64decode(j['b']))
+    j = json.load(open(f)); z = base64.b64decode(j['b']); L = [base64.b64decode(x) for x in j.get('l', [])]; k = json.dumps({**j['kopf'], **({'teile': [len(z), *map(len, L)]} if L else {})}, separators=(',', ':')).encode(); open(f"{Z}/m/{os.path.basename(f)[2:-5]}.bin", 'wb').write(struct.pack('<I', len(k)) + k + z + b''.join(L))      # hinter dem Netz: Lichtkarten Abend und Nacht (webp), Längen in kopf.teile
 for f in glob.glob(W + '/karten/*.webp'): shutil.copy(f, Z + '/g/')
 for f in ('tex_d.webp', 'tex_n.webp'): shutil.copy(f'{W}/{f}', Z)
 shutil.copy(R + '/blender/dreid.js', Z); [shutil.copy(f'{R}/blender/site/{f}', Z) for f in ('karte3d.js', 'karte3d.css')]
