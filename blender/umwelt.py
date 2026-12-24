@@ -51,10 +51,12 @@ def neuesRathaus(d):
     L = [(cx + x, cy + y) for x, y in ((-39, 66), (39, 66), (-66, 74), (66, 74), (-84, -40), (84, -40), (-48, -56), (48, -56), (-20, -62), (20, -62), (-86, 20), (86, 20))]; L = [p for p in L if not teich.buffer(1).contains(sg.Point(p))]; [laterne(net, *p) for p in L]
     G = [(x - cx, y - cy, 4.35, 1., .72, .38, 2.6) for x, y in L] + [(s * 15, 76, .9, 1., .80, .50, 6.5) for s in (-1, 1)] + [(s * 33.8, 34.2, 39.2, 1., .80, .52, 3.6) for s in (-1, 1)]
     return net, G, [(x + .22, y + .22, 4.0) for x, y in L]
-def umwelt(name, d): f = {'neuesRathaus': neuesRathaus}.get(name); return f(d) if f else None
+def umwelt(name, d, net=None):
+    if name == 'neuesRathaus': return neuesRathaus(d)
+    import stadtbild; return stadtbild.stadt(name, d, net)
 def stadtlichter(name, d, weit=5200.):       # Straßenlaternen entlang der echten Straßen (OSM) und einzelne Fenster ringsum: base64 von int16 [x, y, z in dm, Art]; y wie im Betrachter gespiegelt
     import base64
-    if name != 'neuesRathaus': return None
+    ab0, fe0 = (175, 230) if name == 'neuesRathaus' else (136, 150)
     D = mitte(); cx, cy = d['cx'], d['cy']; r = random.Random(9); Q = []
     for k, schritt, ab in (('a', 34, 11), ('b', 34, 8), ('c', 38, 6), ('d', 46, 4), ('f', 90, 2)):
         for l in D['rd'].get(k, []):
@@ -63,10 +65,10 @@ def stadtlichter(name, d, weit=5200.):       # Straßenlaternen entlang der echt
             L = sg.LineString(p)
             for s in np.arange(r.uniform(0, schritt), L.length, schritt):
                 a, b = np.array(L.interpolate(s).coords[0]), np.array(L.interpolate(min(L.length, s + 1)).coords[0]); t = b - a; t /= np.linalg.norm(t) or 1; q = a + np.array((-t[1], t[0])) * ab * (1 if int(s / schritt) % 2 else -1); w = np.hypot(*q)
-                if 175 < w < (900 if k == 'f' else 1900 if k == 'd' else 2700 if k == 'c' else weit): Q.append((q[0], -q[1], 7 if k in 'ab' else 5, 0 if r.random() < .7 else 1))
+                if ab0 < w < (900 if k == 'f' else 1900 if k == 'd' else 2700 if k == 'c' else weit): Q.append((q[0], -q[1], 7 if k in 'ab' else 5, 0 if r.random() < .7 else 1))
     for b in D['b']:
         try: p = np.array(b[0] if hasattr(b[0], '__len__') else b, float).reshape(-1, 2)
         except Exception: continue
         w = math.hypot(*(p.mean(0) - (cx, cy)))
-        if 230 < w < 1500 and r.random() < .5: i = r.randrange(len(p)); q = p[i] - (cx, cy); Q.append((q[0], -q[1], r.uniform(3, max(5, float(b[1]) - 2)), 2))
+        if fe0 < w < 1500 and r.random() < .5: i = r.randrange(len(p)); q = p[i] - (cx, cy); Q.append((q[0], -q[1], r.uniform(3, max(5, float(b[1]) - 2)), 2))
     A = np.array(Q); print('Stadtlichter', len(A), np.bincount(A[:, 3].astype(int))); A[:, 2] *= 10; return base64.b64encode(np.round(A).astype('<i2').tobytes()).decode()

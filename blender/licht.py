@@ -22,8 +22,62 @@ def rathaus(c, d):
     for s in (-1, 1):
         F('SPOT', (s * 41, 78, 6), (s * 41, 31, 38), 52000, HAL, 1., 32); F('SPOT', (s * 41, -5, 33), (s * 41, 31, 44), 9000, HAL, .6, 40); F('SPOT', (s * 74, 40, 24), (s * 41, 31, 42), 9000, HAL, .6, 40)
         F('SPOT', (s * 34., 33.5, 38.8), (s * 22, 27, 27), 9500, NAT, .3, 125); F('SPOT', (s * 48, 30, 37), (s * 57, 22, 25), 6500, NAT, .3, 125)
-def lichter(name): return {'neuesRathaus': rathaus}.get(name)
-FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}}       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
+def werkzeug(c, d):       # Lampen im Gebäudesystem: F(Art, Ort, Ziel, Watt, Farbe, Größe, Kegel); reihe = Strahler vor einer Wand von a nach b, Abstand ab nach außen (rechts der Laufrichtung a→b im Plan mit y nach Süden)
+    co, si = math.cos(d['phi']), math.sin(d['phi']); W = lambda p: (d['cx'] + p[0] * co - p[1] * si, d['cy'] + p[0] * si + p[1] * co, p[2])
+    F = lambda typ, p, q, w, f, g=1., k=60: lampe(c, typ, W(p), W(q) if q else None, w, f, g, k)
+    def reihe(a, b, n, ab, z0, z1, w, f, schritt=9., k=95, g=.4):
+        a, b, n = np.array(a, float), np.array(b, float), np.array(n, float); L = np.linalg.norm(b - a); m = max(1, round(L / schritt))
+        for i in range(m): p = a + (b - a) * (i + .5) / m; q = p + n * ab; F('SPOT', (*q, z0), (*p, z1), w, f, g, k)
+    return F, reihe
+WWS, MIL = (1, .80, .56), (1, .63, .30)       # warmweiß, mildes Natrium
+def oper(c, d):       # nach Nachtfotos (Commons): Unterbau gelb, Giebel darüber warmweiß, Decken der Vorhallen hell
+    F, reihe = werkzeug(c, d); G = (1, .66, .26)
+    for s in (-1, 1): reihe((s * 17, 27), (s * 44, 27), (0, 1), 15, 1., 9, 6800, G); reihe((s * 17, -31), (s * 44, -31), (0, -1), 15, 1., 9, 5200, G); reihe((s * 44, -31), (s * 44, 27), (s, 0), 15, 1., 9, 5200, G)
+    reihe((-16, 47), (16, 47), (0, 1), 13, 1., 9, 3000, G, 8.); reihe((-15, -45), (15, -45), (0, -1), 13, 1., 10, 4200, G)
+    for x in np.arange(-13, 13.1, 5.2): F('SPOT', (x, 42.4, 1.), (x, 41., 8.5), 420, (1, .74, .36), .2, 130); F('SPOT', (x, 39.6, 9.4), (x, 37.6, 17), 900, (1, .74, .36), .2, 100)       # Vorhalle unten, Altan oben
+    for x in np.arange(-14, 14.1, 5.6): F('SPOT', (x, 34.6, 20.6), (x, 27, 29), 2100, WWS, .3, 105)       # Giebel vom Dach der Vorhalle aus
+    for s in (-1, 1): [F('SPOT', (s * 25, y, 22.4), (s * 17, y, 28.5), 2300, WWS, .3, 105) for y in np.arange(-27, 25, 7.)]
+    for x in (-11, 0, 11): F('SPOT', (x, -37, 20.6), (x, -31, 29), 1500, WWS, .3, 105)
+def markt(c, d):       # Backstein im warmen Flutlicht, Turm von den Dächern ringsum, Fialen und Helm kühler
+    F, reihe = werkzeug(c, d); O = (1, .60, .27)
+    for s in (-1, 1): reihe((-15, s * 13), (24, s * 13), (0, s), 13, .9, 13, 5200, O, 6.5, 100)
+    for a in (-.9, -.3, .3, .9): F('SPOT', (22 + 26 * math.cos(a), 26 * math.sin(a), .9), (24 + 4 * math.cos(a), 6 * math.sin(a), 13), 6800, O, .4, 85)
+    for y in (-13, -5, 5, 13): F('SPOT', (-52, y, .9), (-35, y * .5, 17), 9500, O, .4, 80)
+    for y in (-14, 14): F('SPOT', (-66, y * 1.5, 16), (-34, y * .2, 45), 42000, O, .8, 42)       # Turm West
+    for s in (-1, 1): F('SPOT', (-25, s * 46, 14), (-25, s * 9.5, 42), 46000, O, .8, 46); F('SPOT', (-12, s * 11.5, 24.5), (-20, s * 9, 46), 5200, O, .4, 80); F('SPOT', (-32, s * 26, .9), (-26, s * 9, 17), 9500, O, .4, 80)
+    F('SPOT', (4, 0, 41.5), (-16, 0, 56), 14000, O, .5, 60)
+    for a in range(4): t = math.pi / 4 + a * math.pi / 2; F('SPOT', (-25 + 7.5 * math.cos(t), 7.5 * math.sin(t), 57), (-25, 0, 80), 24000, KUE, .4, 50)
+    F('SPOT', (-37.5, 0, 1.2), (-34, 0, 7), 260, (1, .78, .48), .15, 130)
+def altrat(c, d):       # Backsteingiebel und Marktseite warm angestrahlt, Karmarschflügel zurückhaltend
+    F, reihe = werkzeug(c, d); O = (1, .64, .31)
+    reihe((-31, -17), (18, -17), (0, -1), 12, .9, 10, 4600, O, 6.); reihe((-32, -17), (-32, 18), (-1, 0), 13, .9, 10, 5200, O, 6.)
+    reihe((-31, 19), (24, 19), (0, 1), 11, .9, 11, 3300, O, 7.); reihe((19, -17), (25.5, 18), (1, 0), 12, .9, 10, 3900, O, 6.)
+    for y in (-9.5, 11): F('SPOT', (-52, y, 5), (-31, y, 21), 19000, O, .4, 45)
+    for x in (-24.5, 16): F('SPOT', (x, -38, 5), (x, -17, 22), 19000, O, .4, 48); F('SPOT', (x, 37, 5), (x, 18, 22), 15000, O, .4, 48)
+def schloss(c, d):       # weißer Putz: warmweiße Leuchten vor jedem Fensterpfeiler, Mittelbau heller
+    F, reihe = werkzeug(c, d); w = (1, .78, .50)
+    reihe((-30, -14.6), (30, -14.6), (0, 1), 5.5, .6, 8, 760, w, 5.4, 110, .2); reihe((-34, -31), (34, -31), (0, -1), 5.5, .6, 8, 760, w, 5.4, 110, .2)
+    for x in (-7, 0, 7): F('SPOT', (x, 6, .8), (x, -14.6, 11.5), 5200, w, .3, 45); F('SPOT', (x, -48, .8), (x, -31, 12), 4600, w, .3, 45)
+    for s in (-1, 1): reihe((s * 27, -10), (s * 29, 34), (-s, 0), 3.2, .5, 3.4, 170, w, 5., 125, .15); reihe((s * 37, -10), (s * 38.5, 34), (s, 0), 3.2, .5, 3.4, 170, w, 5., 125, .15); F('SPOT', (s * 33, 46, .6), (s * 33, 39, 4), 420, w, .2, 110)
+    for x in (-62, -50, 45, 60): F('SPOT', (x, 47, .5), (x, 34, 3), 900, (1, .70, .38), .2, 90)
+    for x in np.arange(-33, 34, 11): F('SPOT', (x, 26 if abs(x) < 25 else 42, .4), (x, 38, 3), 260, (1, .70, .38), .2, 100)
+    for y in np.arange(80, 215, 22): [F('POINT', (x, y, 2.4), None, 260, (1, .66, .34), .15) for x in (-82, -30, 30, 82)]
+def bahnhof(c, d):       # nach Nachtfotos: Ziegel im milden Platzlicht, die drei großen Fenster leuchten, Läden kühlweiß
+    F, reihe = werkzeug(c, d)
+    reihe((-17, 15.4), (17, 15.4), (0, 1), 17, 3., 13, 6200, MIL, 8.5, 80)
+    for s in (-1, 1): reihe((s * 18, 12), (s * 67, 12), (0, 1), 15, 3., 9, 3600, MIL, 9., 85); reihe((s * 68, 16), (s * 86, 16), (0, 1), 15, 1., 12, 5200, MIL, 9., 80); reihe((s * 87, -13), (s * 87, 15), (s, 0), 13, 1., 12, 4600, MIL, 9., 80); reihe((s * 18, -14.6), (s * 85, -14.6), (0, -1), 9, 5.5, 11, 1400, (1, .82, .60), 11., 110)
+    for x in (-10.6, 0, 10.6): F('SPOT', (x, 20.5, 5.6), (x, 15.2, 14.5), 1500, (1, .72, .38), .3, 100); F('POINT', (x, 18.4, 3.6), None, 240, (1, .84, .62), .3)
+    for x in np.arange(-64, 65, 8.): F('POINT', (x, 17.6, 3.4), None, 150, (.96, 1, .92), .3) if abs(x) > 18 else None
+    F('SPOT', (-6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60); F('SPOT', (6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60)
+    for y in (-27, -48, -74, -101): [F('POINT', (x, y, 5.6), None, 420, (.94, 1, .95), .3) for x in np.arange(-110, 80, 21.)]
+def lichter(name): return {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof}.get(name)
+AN = {'altesRathaus': (.62, .76, .9), 'opernhaus': (.35, .6, .85), 'herrenhausen': (.55, .75, .9)}       # Anteil dunkler, gedimmter, normaler Fenster (Rest hell)
+def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: abends sind die meisten Fenster dunkel
+    if name not in AN: return None
+    z = [31]; a, b, c = AN[name]
+    def f(): z[0] = z[0] * 16807 % 2147483647; q = z[0] / 2147483647; return ' off' if q < a else ' dim' if q < b else '' if q < c else ' hi'
+    return f
+FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'opernhaus': {'cu': (.30, .57, .44)}}       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
 def himmel(z):       # Farbe nach Höhe z = sin(Winkel): oben tiefblau, zum Horizont heller und violetter; dieselben Werte in dreid.js (himmel)
     q = max(0., min(1., z / .9)) ** .55; a, b = np.array((.070, .096, .240)), np.array((.012, .044, .225)); return a + (b - a) * q
 def welt(s):

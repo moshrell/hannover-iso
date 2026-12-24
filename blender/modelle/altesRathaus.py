@@ -1,7 +1,7 @@
 # Altes Rathaus (15. Jh., Karmarschflügel Hase 1878–82), Südflügel „Dogenpalast“ (Andreae 1845): Grundriss und Höhen aus LoD2/Höhenmodell (LGLN), Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
 from modell import _bo
-BLICK = -2.35
+BLICK = 1.9
 # ---- Helfer dieser Datei: echte Öffnungen in der Wand (Portal mit Tiefe), geschlossene Dachschale ----
 def umriss(L, H, tore=(), oben=None):       # Wandumriss für wand(form=…) mit ausgesparten Toren [(u, w, h, art)], die unten am Boden beginnen; oben = [(u, Höhe)…] von links nach rechts
     P = [(u, H - z) for u, z in (oben or [(0, H), (L, H)])] + [(L, H)]

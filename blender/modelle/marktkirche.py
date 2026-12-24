@@ -1,5 +1,5 @@
 # Marktkirche St. Georgii et Jacobi (14. Jh.): Backsteinhalle; Grundriss/Höhen LGLN (Luftbild, Höhenmodell), Gliederung nach Fotos (Wikimedia Commons)
-# Giebel am Turm: Süd und Nord Hexagramm mit Uhr, Ost umgekehrtes Pentagramm ohne Uhr, West nur Uhr. Westportal: Wimperg mit Pentagramm im Kreis, Backsteintrichter, Bronzetür von Gerhard Marcks 1959.
+# Giebel am Turm: Süd und Nord Hexagramm mit Uhr, Ost umgekehrtes Pentagramm ohne Uhr, West nur Uhr. Westportal: Wimperg mit Pentagramm im Kreis, Backsteintrichter, Bronzetür (Original Gerhard Marcks 1959, geschützt: Schmuck hier eigener Entwurf).
 from modell import *
 KIRCHE = 2; BLICK = -.75
 # ---- Helfer ----
@@ -164,15 +164,34 @@ def bau(B):
     for k in range(5): w_ = pi / 5 + 2 * pi * k / 5; E.linie([(R(.8, w_)[0] + .2 * math.cos(t), R(.8, w_)[1] + .2 * math.sin(t)) for t in np.linspace(0, 2 * pi, 9)[:-1]], 1.28, .05, .07, 'pls', True)
     for v in (-1, 1): E.linie([(x * v, z) for x, z in ((1.62, 8.3), (1.42, 8.75), (1.3, 9.1), (1.42, 9.3))], 1.28, .07, .08, 'pls'); E.linie([((zpx(z) - .62) * v, z) for z in np.linspace(11.7, 14., 5)], 1.28, .08, .08, 'pls')
     for i in range(5): E.kasten(-(2.42 - i * .17), 2.42 - i * .17, -3.05, .8 - i * .34, 0 if i == 0 else .15 * i - .02, .15 * (i + 1), 'sb')
-    # Bronzetür: Christus oben, Szenen in Feldern, zweistämmiger Lebensbaum
-    e = -2.96; z0 = .75; w = 2.6; E.platte(sg.Polygon(pfad(w + .1, 3.3, 5.2, (.6,))), e, 'brz'); J = lambda P, b=.05, zu=False, m_='patd': E.linie(P, e - .01, b, .06, m_, zu); J(pfad(w - .08, 3.3, 5.1, (z0,)), .09); J([(-1.27, 3.3), (1.27, 3.3)], .07); J([(0, z0), (0, 3.3)], .05)
+    # Bronzetür: Aufteilung wie vor Ort (zwei Flügel, Bogenfeld), der Schmuck ist ein eigener Entwurf: die echten Reliefs von Gerhard Marcks (1959) sind geschützt und werden nicht nachgebildet
+    e = -2.96; z0 = .75; w = 2.6; E.platte(sg.Polygon(pfad(w + .1, 3.3, 5.2, (.6,))), e, 'brz'); J = lambda P, b=.05, zu=False, m_='patd': E.linie(P, e - .01, b, .06, m_, zu); J(pfad(w - .08, 3.3, 5.1, (z0,)), .1); J([(-1.27, 3.3), (1.27, 3.3)], .11); J([(0, z0), (0, 3.3)], .07); J([(-1.27, z0 + .04), (1.27, z0 + .04)], .09)
+    def lin(p, q, b, h=.07, m_='patd'):       # Blattform mit Grat
+        p, q = np.array(p, float), np.array(q, float); d = q - p; n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * b / 2; X = lambda v, t: E.P(v[0], e + t, v[1]); K = [p, p + d * .3 + n * .9, p + d * .62 + n * .75, q, p + d * .62 - n * .75, p + d * .3 - n * .9]; G = [p + d * .3, p + d * .62]
+        for i, j, g in ((0, 1, 0), (5, 0, 0), (2, 3, 1), (3, 4, 1)): B.f([X(K[i], .005), X(K[j], .005), X(G[g], h)], m_)
+        for i, j in ((1, 2), (5, 4)): B.f([X(K[i], .005), X(K[j], .005), X(G[1], h), X(G[0], h)], m_)
+    def bluete(x, z, r, n, dr=0.):
+        for i in range(n): a_ = 2 * pi * i / n + dr; lin((x + r * .2 * math.sin(a_), z + r * .2 * math.cos(a_)), (x + r * math.sin(a_), z + r * math.cos(a_)), r * 2.3 / n + .02)
+        J([(x + r * .13 * math.cos(t), z + r * .13 * math.sin(t)) for t in np.linspace(0, 2 * pi, 9)[:-1]], .04, True)
+    def aehre(x, z, h, v):
+        lin((x, z), (x + .02 * v, z + h * .98), .035, .05)
+        for i in range(5):
+            y = z + h * (.3 + i * .12)
+            for s_ in (-1, 1): lin((x, y), (x + s_ * h * .2, y + h * .19), .06)
+    def ranke(x, z, h, v):
+        P = [(x + v * .13 * math.sin(k * 1.05), z + h * k / 7) for k in range(8)]; J(P, .028)
+        for k in range(1, 7): s_ = 1 if k % 2 else -1; lin(P[k], (P[k][0] + s_ * v * .2, P[k][1] + .13), .1)
     for v in (-1, 1):
-        J([(.62 * v, 3.3), (.62 * v, 2.95), (.76 * v, 2.72), (.7 * v, 2.5), (.45 * v, 2.2), (.5 * v, 1.98), (.72 * v, 1.65), (.76 * v, 1.4), (.6 * v, 1.24), (.1 * v, 1.2), (.05 * v, z0)], .07)
-        [J([(x0 * v, z), (x1 * v, z)], .035) for x0, x1, z in ((.72, 1.27, 2.62), (.46, 1.27, 2.2), (.7, 1.27, 1.65), (.02, 1.27, 1.12), (.02, .62, 2.82), (.02, .72, 2.4), (.02, .66, 1.72))]
-        for x, z, h, k in ((.95, 2.7, .42, .1), (1.12, 2.7, .4, -.08), (.34, 2.86, .32, .1), (.36, 2.46, .28, .06), (.95, 2.28, .26, .14), (.95, 1.72, .38, -.1), (1.12, 1.72, .36, .06), (.34, 1.3, .3, .14), (.98, 1.18, .38, .05), (.6, .82, .16, .3)):
-            J([(x * v, z), ((x + k * .3) * v, z + h * .6)], .075); J([((x + k * .3) * v, z + h * .72), ((x + k * .3) * v, z + h * .95)], .075); J([((x - .1) * v, z + h * .35), ((x + k * .3) * v, z + h * .58), ((x + .11) * v, z + h * .5)], .03)
-        q = E.P(.15 * v, e, 2.0); B.stab(q, E.P(.15 * v, e + .1, 2.), .075, 'gold', 8); E.platte(sg.Point(.15 * v, 2.).buffer(.075, 2), e + .1, 'gold'); J([(0, 4.32), (.2 * v, 4.42), (.32 * v, 4.62)], .06); [J([(q_ * v * math.sin(t), 4.2 + q_ * math.cos(t)) for t in np.linspace(.35, pi - .5, 9)], .025) for q_ in (.42, .54)]
-    J([(0, 3.5), (0, 3.95)], .16); J([(0, 3.9), (0, 4.36)], .22); J([(0, 4.42), (0, 4.6)], .13); E.kasten(-.1, .1, e, e + .3, 4.85, 5.1, 'iron'); E.kasten(-.08, .08, e + .04, e + .26, 4.78, 4.86, 'lampe')
+        for i, (za, zb_) in enumerate(((.84, 1.4), (1.46, 2.02), (2.08, 2.64), (2.70, 3.22))):
+            for j, (xa, xb) in enumerate(((.07, .62), (.68, 1.2))):
+                xm_, zm = (xa + xb) / 2 * v, (za + zb_) / 2; J([(xa * v, za), (xb * v, za), (xb * v, zb_), (xa * v, zb_)], .035, True); k = (i + j) % 3
+                if k == 0: bluete(xm_, zm, .2, 8, .2 * i)
+                elif k == 1: aehre(xm_, za + .06, zb_ - za - .1, v)
+                else: ranke(xm_, za + .06, zb_ - za - .12, v)
+        q = E.P(.13 * v, e, 2.05); B.stab(q, E.P(.13 * v, e + .1, 2.05), .05, 'gold', 8); E.platte(sg.Point(.13 * v, 2.05).buffer(.06, 3), e + .1, 'gold')
+    for i in range(16): a_ = pi * i / 8; r0, r1 = .2, (.62 if i % 4 == 0 else .5 if i % 2 == 0 else .36); lin((r0 * math.sin(a_), 4.02 + r0 * math.cos(a_)), (r1 * math.sin(a_), 4.02 + r1 * math.cos(a_)), .1)      # Bogenfeld: strahlender Stern
+    for r_ in (.16, .74): J([(r_ * math.cos(t), 4.02 + r_ * math.sin(t)) for t in np.linspace(0, 2 * pi, 25)[:-1]], .035, True)
+    E.kasten(-.1, .1, e, e + .3, 4.93, 5.1, 'iron'); E.kasten(-.08, .08, e + .04, e + .26, 4.86, 4.94, 'lampe')
     # Epitaph Heise rechts vom Portal
     E.kasten(5.75, 7.35, .05, .3, 2.6, 5.6, 'sd'); E.strang(5.6, 7.5, [(.05, 4.95), (.45, 4.95), (.5, 5.12), (.05, 5.2)], 'dq'); E.strang(5.65, 7.45, [(.05, 2.5), (.42, 2.6), (.42, 2.75), (.05, 2.75)], 'dq'); E.platte(sg.box(6., 2.95, 7.1, 4.75), .33, 'dq'); [B.stab(E.P(x, .36, 2.75), E.P(x, .36, 4.95), .09, 'dq', 8) for x in (5.87, 7.23)]; E.strang(6., 7.1, [(.05, 5.15), (.34, 5.15), (.34, 5.75), (.05, 5.95)], 'sd'); plastik(B, 'figur', *E.P(6.55, .4, 0)[:2], 3., 1.5, E.n, 'sd')
     # ---- Laterne und Helm (Kupfer) ----
