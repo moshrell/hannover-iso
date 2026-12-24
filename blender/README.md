@@ -50,6 +50,6 @@
 - Gehrden liegt 8 bis 9 km vom Kartenursprung: Musterkoordinaten geneigter Flächen werden in `koerper.py` deshalb auf die Gebäudemitte bezogen (float16).
 - Offen bei `gmargarethen`: Fenster der Nord- und Ostseite und der Sakristei ohne Foto-Beleg.
 - `grathaus`: Westseite ohne Foto; Nordseite im Zustand vor dem Anbau (Baustelle Sommer 2026), nach Fertigstellung nachziehen. Baujahr und Architekt nicht belegt, deshalb nicht in den Texten.
-- `gbonifatius`: Westseite und Flachbau ohne Foto. `gburgbergturm`: Rückseite des Schuppens und Innenmauern der Ruine vereinfacht. `gmuehle`: Fensterverteilung nur auf der Türseite belegt.
+- `gbonifatius`: Westseite und Flachbau ohne Foto. `gburgbergturm`: Brüstung 22,1 m über der Tür (DOM1), Schuppen in Wirklichkeit grün, auf Wunsch von Stepan neutral; Rückseite des Schuppens und Innenmauern der Ruine vereinfacht. `gmuehle`: Fensterverteilung nur auf der Türseite belegt.
 - Keine Fallrohre und freien Stangen: Stepan stören Teile, die in der Luft enden.
 - Im Betrachter entscheidet der Materialrang (`rang` in `dreid.js`), was bei wenigen cm Abstand vorn liegt. Putzwände brauchen ein Material mit Rang 1 (`pl…`), sonst verschwinden aufgesetzte Rahmen; dafür gibt es `plo` (ockergelb).
