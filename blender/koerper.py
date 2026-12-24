@@ -77,9 +77,9 @@ def koerper(name, spp=96):
     def backen(o, N_):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS', use_clear=True); a = np.zeros(3 * n * 4, np.float32); o.data.color_attributes['licht'].data.foreach_get('color', a); return a.reshape(-1, 3, 4)[..., :3].mean(1)
-    # Außenseite: beide Seiten kurz bei Nacht (Himmelslicht) messen, die hellere gilt
+    # Außenseite: beide Seiten kurz bei Nacht (Himmelslicht) messen, die mit mehr Himmelsblau gilt (warmes Licht aus Fenstern im Inneren zählt kaum)
     modus(s, 0); s.cycles.samples = 12; b_ = []
-    for si in (1, -1): o = fuehler(CE * si); b_.append(backen(o, n).sum(1)); bpy.data.objects.remove(o)
+    for si in (1, -1): o = fuehler(CE * si); q_ = backen(o, n); b_.append(np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)); bpy.data.objects.remove(o)
     um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp; o = fuehler(CE); modus(s, 1); L1 = backen(o, n); modus(s, 0); L0 = backen(o, n)
     # Eckpunkte, die in einem anderen Bauteil stecken, sehen nichts (schwarz): Licht der Nachbarn übernehmen
     for _ in range(2):
