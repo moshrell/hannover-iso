@@ -76,11 +76,19 @@
   function steckbrief(m) { const F = $('k3-dl'); F.textContent = ''; [['Baujahr', m.year], ['Architektur', m.arch], ['Adresse', m.addr]].forEach(([k, w]) => { if (!w) return; const d = document.createElement('div'), t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = k; if (k === 'Adresse') { const a = document.createElement('a'); a.href = 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(w); a.target = '_blank'; a.rel = 'noopener'; a.textContent = w; e.append(a); } else e.textContent = w; d.append(t, e); F.append(d); }); }
   // wo man gerade ist: „Gehrden · 2 von 5“, bei gewählter Art „Kirchen · 3 von 13“; die Pfeile nennen das nächste Haus
   function standort(n) { const R = reihe(), gefiltert = R !== namen, L = gefiltert ? R : namen.filter(q => D.lm[q].ort === D.lm[n].ort), t = `${gefiltert ? art : D.lm[n].ort} · ${L.indexOf(n) + 1} von ${L.length}`; document.querySelectorAll('.k3-wo').forEach(e => { e.textContent = t; }); const i = R.indexOf(n), q = d => D.lm[R[(i + d + R.length) % R.length]].title; $('k3-vor').setAttribute('aria-label', 'Zurück: ' + q(-1)); $('k3-nach').setAttribute('aria-label', 'Weiter: ' + q(1)); $('k3-vor').title = q(-1); $('k3-nach').title = q(1); }
+  /* ---- Eigene Adresse je Gebäude: /hannover-karte/<slug>/ steht in der Adresszeile, solange das Haus offen ist; „Teilen“ gibt sie weiter ---- */
+  const KARTE = map.dataset.karte || '/hannover-karte/', adresse = n => KARTE + D.lm[n].slug + '/'; let meldung = 0;
+  const sage = t => { const e = $('k3-meld'); e.textContent = t; e.classList.add('an'); clearTimeout(meldung); meldung = setTimeout(() => e.classList.remove('an'), 2600); };
+  $('k3-teil').onclick = async () => {
+    const m = D.lm[akt], url = new URL(adresse(akt), location.origin).href;
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: m.title, url }); return; } catch (e) { if (e.name === 'AbortError') return; console.warn('karte3d: Teilen', e.message); } }
+    try { await navigator.clipboard.writeText(url); sage('Link kopiert'); } catch (e) { console.error('karte3d: Link kopieren', e); sage(url.replace('https://', '')); }
+  };
   const zustand = () => (history.state && typeof history.state === 'object' ? history.state : {});
   async function oeffne(n) {
     akt = n; $('k3-txt').scrollTop = 0; const m = D.lm[n], c = $('k3-cv'), im = $('k3-img'), lad = $('k3-lad'); $('k3-hin').textContent = matchMedia('(pointer:fine)').matches ? 'Ziehen dreht, Mausrad zoomt' : 'Ein Finger dreht, zwei zoomen'; $('k3-dt').textContent = $('k3-dn').textContent = m.title; $('k3-dj').textContent = m.fact || ''; const lang = m.seo || m.studio || ''; $('k3-ds').textContent = lang === m.fact ? '' : lang; steckbrief(m); standort(n); $('k3-txt').scrollTop = 0;
     c.classList.remove('da'); im.classList.remove('fest'); im.src = bildUrl(); im.classList.add('da'); lad.firstChild.style.transform = 'scaleX(.04)'; lad.classList.add('an'); $('k3-hin').classList.toggle('weg', beruehrt);
-    if (!dlg.open) { const sb = innerWidth - wurzel.clientWidth; wurzel.classList.add('k3-zu'); if (sb > 0) wurzel.style.paddingRight = sb + 'px'; dlg.showModal(); history.pushState({ ...zustand(), k3: 1 }, ''); }
+    if (!dlg.open) { const sb = innerWidth - wurzel.clientWidth; wurzel.classList.add('k3-zu'); if (sb > 0) wurzel.style.paddingRight = sb + 'px'; dlg.showModal(); history.pushState({ ...zustand(), k3: 1 }, '', adresse(n)); } else if (zustand().k3) history.replaceState(history.state, '', adresse(n));
     try {
       if (!d3) { d3 = new Drei(c, { tex: [ROOT + 'tex_d.webp' + V, ROOT + 'tex_n.webp' + V], anders: a => $('k3-zh').classList.toggle('aus', !a) }); c.addEventListener('pointerdown', () => { beruehrt = true; $('k3-hin').classList.add('weg'); text(false); }); }
       const b = await hol('m/' + n + '.bin', q => { if (akt === n) lad.firstChild.style.transform = `scaleX(${Math.max(.04, q)})`; }); if (akt !== n || !dlg.open) return; const l = new DataView(b).getUint32(0, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l)));
@@ -110,7 +118,8 @@
   addEventListener('popstate', () => { if (dlg.open && !zustand().k3) { dlg.close(); if (voll) wurzel.classList.add('k3-zu'); } else if (voll && !zustand().k3v) setzVoll(false, true); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && voll && !dlg.open) setzVoll(false); });
   if (zustand().k3 || zustand().k3v) history.replaceState(null, '');
-  /* ---- Start: Neues Rathaus groß ---- */
-  groesse(); { const [x, y] = mitteVon('neuesRathaus'), z = Math.max(.9, Math.min(1.9, W / 330)); v.z = z; v.x = W / 2 - x * z; v.y = H / 2 - (y - 10) * z; grenze(); bild(); map.classList.add('da'); }
+  /* ---- Start: Neues Rathaus groß oder das Haus aus der Adresse ---- */
+  groesse(); { const h = D.lm[map.dataset.haus] ? map.dataset.haus : '', [x, y] = mitteVon(h || 'neuesRathaus'), z = Math.max(.9, Math.min(1.9, W / 330)); v.z = z; v.x = W / 2 - x * z; v.y = H / 2 - (y - 10) * z; grenze(); bild(); map.classList.add('da');
+    if (h) { history.replaceState(null, '', KARTE); oeffne(h); } }      // geteilter Link: Haus sofort offen, darunter die Karte an dieser Stelle; Schließen führt auf die ganze Karte
   new ResizeObserver(groesse).observe(map); addEventListener('pageshow', male); document.addEventListener('visibilitychange', () => { if (!document.hidden) male(); });
 }

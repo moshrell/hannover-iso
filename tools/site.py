@@ -1,5 +1,5 @@
 """Karte für die Website zusammenstellen: python3 tools/site.py [../kravets-site]   →  public/vorschau/karte-3d/
-t/ Kacheln, m/ Modelle (4 Byte Länge + Kopf als JSON + gzip), g/ Standbilder, daten.js für den Browser, lm.json für src/pages/hannover-karte.astro."""
+t/ Kacheln, m/ Modelle (4 Byte Länge + Kopf als JSON + gzip), g/ Standbilder, daten.js für den Browser, lm.json für src/components/HannoverKarte.astro."""
 import sys, os, json, shutil, glob, hashlib, struct, base64, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = R + '/blender/web'; Z = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else R + '/../kravets-site') + '/public/vorschau/karte-3d'
 shutil.rmtree(Z, ignore_errors=True); [os.makedirs(f'{Z}/{d}') for d in ('t', 'm', 'g')]
@@ -32,3 +32,4 @@ open(Z + '/.htaccess', 'w').write('''# Dateien der Hannover-Karte (Seite: /hanno
 print(Z, aus['v'], round(sum(os.path.getsize(f) for f in glob.glob(Z + '/**/*', recursive=True) if os.path.isfile(f)) / 1e6), 'MB')
 
 sys.path.insert(0, R + '/tools'); import route; route.anwenden(Z)
+import subprocess; subprocess.run([sys.executable, R + '/tools/teilen.py', Z], check=True)      # Vorschaubilder für geteilte Links

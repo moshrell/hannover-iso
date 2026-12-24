@@ -43,7 +43,7 @@ html.k3-zu{overflow:hidden}
 .k3-bild>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s;cursor:grab;outline:0;touch-action:none}
 .k3-bild>canvas.da{opacity:1}.k3-bild>canvas:active{cursor:grabbing}
 .k3-dlg h2{margin:0;font-family:var(--km-sans);font-weight:550;letter-spacing:-.015em;line-height:1.15;text-wrap:balance;color:var(--km-txt)}
-.k3-name{position:absolute;left:0;right:0;top:0;padding:calc(18px + env(safe-area-inset-top)) 72px 32px 18px;background:linear-gradient(#0b1420cc,#0b142000);pointer-events:none}
+.k3-name{position:absolute;left:0;right:0;top:0;padding:calc(18px + env(safe-area-inset-top)) 128px 32px 18px;background:linear-gradient(#0b1420cc,#0b142000);pointer-events:none}
 .k3-name h2{font-size:21px;text-shadow:0 1px 10px #0b1420}
 .k3-dlg .k3-wo{margin:5px 0 0;font-size:14.5px;line-height:1.3;color:#d3d2cb;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #0b1420}
 .k3-dlg .k3-txt .k3-wo{display:none}
@@ -52,6 +52,8 @@ html.k3-zu{overflow:hidden}
 .k3-lad{position:absolute;left:50%;top:50%;width:150px;height:4px;margin:-2px 0 0 -75px;border-radius:9px;background:#1c2c40;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s}.k3-lad.an{opacity:1}
 .k3-lad i{display:block;width:100%;height:100%;border-radius:9px;background:var(--km-glow);transform:scaleX(.04);transform-origin:0 0;transition:transform .2s}
 .k3-dlg .k3-zu{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top))}
+.k3-dlg .k3-teil{position:absolute;right:68px;top:calc(10px + env(safe-area-inset-top))}
+.k3-meld{position:absolute;z-index:3;right:12px;top:calc(68px + env(safe-area-inset-top));max-width:calc(100% - 24px);margin:0;padding:10px 16px;border-radius:14px;background:#e9e4d6;color:#0b1420;font-size:15px;line-height:1.3;overflow-wrap:anywhere;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}.k3-meld.an{opacity:1;transform:none}
 .k3-z3{position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));display:grid;gap:8px}
 .k3-dlg #k3-zp,.k3-dlg #k3-zm{display:none}
 #k3-zh{transition:opacity .25s,visibility .25s}#k3-zh.aus{opacity:0;visibility:hidden}
@@ -69,7 +71,7 @@ html.k3-zu{overflow:hidden}
 .k3-txt p{margin:0;font-size:16px;line-height:1.55;color:var(--km-txt)}.k3-txt p+p{margin-top:12px;font-size:15px;color:var(--km-mut)}.k3-txt p:empty{display:none}
 .k3-txt dl{margin:16px 0 0;display:grid;gap:10px}.k3-txt dl:empty{display:none}
 .k3-txt dl div{display:grid;grid-template-columns:6.5rem 1fr;gap:10px;font-size:15px;line-height:1.45}.k3-txt dt{color:var(--km-gold)}.k3-txt dd{margin:0}.k3-txt a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(201,169,110,.7)}
-.k3-dlg #k3-zeig{display:flex;align-items:center;gap:8px;height:48px;margin-top:18px;padding:0 20px 0 15px;border-radius:99px;background:#23364e;font-size:15px}
+.k3-dlg #k3-zeig{display:flex;flex:none;align-items:center;gap:8px;height:48px;margin-top:18px;padding:0 20px 0 15px;border-radius:99px;background:#23364e;font-size:15px}
 @media(max-width:350px){.k3-dlg .k3-paar button{width:40px}.k3-dlg #k3-info{padding:0 13px}}
 @media(min-width:900px) and (min-height:520px){
  .k3-dlg{margin:auto;width:min(1440px,96vw);height:min(900px,92vh);border-radius:22px}
@@ -78,7 +80,7 @@ html.k3-zu{overflow:hidden}
  .k3-txt,.k3-txt.auf{position:static;max-height:none;padding:72px 32px 32px;border-radius:0;background:#101c2a;opacity:1;visibility:visible;transform:none;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start}
  .k3-txt h2{display:block;margin-bottom:12px}.k3-dlg .k3-txt .k3-wo{display:block;margin:0 0 12px;text-shadow:none}
  .k3-leiste{right:auto;left:0;width:calc(100% - 370px);justify-content:center;gap:12px;bottom:20px}
- .k3-hin{bottom:84px}.k3-z3{bottom:20px;right:20px}.k3-dlg #k3-zp,.k3-dlg #k3-zm{display:grid}.k3-dlg .k3-zu{top:14px;right:14px}
+ .k3-hin{bottom:84px}.k3-z3{bottom:20px;right:20px}.k3-dlg #k3-zp,.k3-dlg #k3-zm{display:grid}.k3-dlg .k3-zu{top:14px;right:14px}.k3-dlg .k3-teil{top:14px;right:70px}
 }
 
 /* Auswahl unter der Karte: Filter nach Art + Bildkacheln (Text steht im HTML) */
