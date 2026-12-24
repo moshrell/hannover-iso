@@ -22,7 +22,7 @@ html.k3-zu{overflow:hidden}
 .k3-kn{position:absolute;right:12px;top:12px;display:grid;gap:10px;z-index:2}
 .k3 .k3-r,.k3-dlg .k3-r{width:48px;height:48px;border-radius:50%;background:var(--glas);display:grid;place-items:center;transition:background .2s,color .2s}
 @media(hover:hover){.k3 .k3-r:hover,.k3-dlg .k3-r:hover{background:#23364e}}
-.k3-osm{position:absolute;right:12px;bottom:8px;margin:0;font-size:11px;line-height:1.3;color:rgba(237,232,221,.72);text-shadow:0 0 6px #0b1420,0 0 2px #0b1420;pointer-events:none}
+.k3-osm{position:absolute;right:12px;bottom:8px;margin:0;font-size:12.5px;line-height:1.3;color:rgba(237,232,221,.72);text-shadow:0 0 6px #0b1420,0 0 2px #0b1420;pointer-events:none}
 .k3-laedt{position:absolute;left:0;top:0;width:100%;height:3px;background:var(--km-glow);transform:scaleX(0);transform-origin:0 0;transition:transform .25s,opacity .4s;z-index:2}
 .k3-map.voll{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0}
 .k3-map.voll .k3-kn{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
@@ -88,7 +88,7 @@ html.k3-zu{overflow:hidden}
 .km-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;cursor:pointer;border-radius:16px;overflow:hidden;background:var(--nacht);color:var(--km-txt);font-family:var(--km-sans);-webkit-tap-highlight-color:transparent;transition:transform .2s var(--km-e),background .3s}
 .km-th{position:relative;display:block;aspect-ratio:1/1;flex:none;overflow:hidden}.big .km-th{flex:1 1 auto;aspect-ratio:4/3}
 .km-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--km-e)}
-.km-tt{display:block;padding:10px 14px 14px}.km-tt b{display:block;font-weight:500;font-size:1rem;line-height:1.25}.km-tt small{display:block;margin-top:4px;font-size:.84rem;line-height:1.3;color:var(--km-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-tt{display:block;padding:10px 14px 14px}.km-tt b{display:block;font-weight:500;font-size:1rem;line-height:1.25}.km-tt small{display:block;margin-top:4px;font-size:.88rem;line-height:1.3;color:var(--km-mut)}
 .big .km-tt b{font-size:1.3rem}
 .km-tile:active{transform:scale(.98)}
 @media(hover:hover){.km-chip:hover{border-color:rgba(201,169,110,.55)}.km-tile:hover{background:#13202f}.km-tile:hover .km-th img{transform:scale(1.04)}}
