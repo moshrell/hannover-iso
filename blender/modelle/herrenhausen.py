@@ -47,6 +47,7 @@ def glatt(P, n=5):       # Catmull-Rom durch die Punkte
         for t in np.linspace(0, 1, n, endpoint=False): a, b, c, d = Q[i - 1:i + 3]; r.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
     return r + [tuple(P[-1])]
 def flach(B, G, z, mat):       # schmale Zierflächen ungeteilt, große Flächen in 5-m-Feldern (sonst wird das Paket zu groß)
+    if B.karte and z < .19: z = {.03: .115, .1: .128, .13: .14, .16: .152, .18: .156}.get(z, z)       # Karte: über Wegen und Rasen der Umgebung, jede Fläche auf eigener Höhe (sonst schwarz)
     import bau as b_; f = b_.FEIN; b_.FEIN = f and (0. if mat in ('zwk', 'zrk', 'baum', 'grf') else 5.); B.platte((0, 0, z), (1, 0, 0), (0, 1, 0), G, mat, 0., (0, 0, 1)); b_.FEIN = f
 def statue(B, x, y, z, h, n, mat='st'): k = B.karte; B.karte = True; plastik(B, 'figur', x, y, z, h, n, mat); B.karte = k
 def hoch(B, G, z0, z1, mat, oben=None):       # Fläche als niedriger Körper (Hecke, Einfassung)

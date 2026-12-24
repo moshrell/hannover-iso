@@ -461,6 +461,7 @@ def mitte():
     if _mi is None: _mi = json.loads(open(os.path.join(ROOT, 'data/mitte.js'), encoding='utf8').read().split('window.MITTE=')[1].rstrip().rstrip(';'))
     return _mi
 KLEIN = False      # ganze Stadt aus der Ferne: ohne Dachaufbauten, Autos, Masten, Stämme, Schienen (alles unter einem Bildpunkt), spart Speicher
+BAUMFREI = {'herrenhausen': [(-70, 66, 70, 213), (-38, -84, 38, -42)]}
 def umgebung(coll, box, frei=()):
     #     # box = (x0, y0, x1, y1) Kartenmeter
     D = mitte(); x0, y0, x1, y1 = box; ins = lambda x, y, r=0: x0 - r < x < x1 + r and y0 - r < y < y1 + r; rnd = random.Random(5)
@@ -564,6 +565,8 @@ def umgebung(coll, box, frei=()):
     net.build(coll)
     # Bäume: wenige Formen, viele Instanzen
     T = np.array(D['tr']).reshape(-1, 2); T = [t for t in T if ins(*t)]; forms = []
+    for n, R in BAUMFREI.items():       # hier stehen im Modell eigene kleine Eiben oder Büsche statt großer Bäume
+        l = D['lm'][n]; c_, s_ = math.cos(l['phi']), math.sin(l['phi']); loc = lambda t: ((t[0] - l['cx']) * c_ + (t[1] - l['cy']) * s_, -(t[0] - l['cx']) * s_ + (t[1] - l['cy']) * c_); T = [t for t in T if not any(a < loc(t)[0] < c and b < loc(t)[1] < d for a, b, c, d in R)]
     for f in range(4):
         r = random.Random(f); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1 if KLEIN else 3, radius=1); o = bpy.context.object; me = o.data; bpy.data.objects.remove(o)
         for v in me.vertices: k = 1 + .16 * math.sin(v.co.x * 5 + f) * math.sin(v.co.y * 5 + 2 * f) + .13 * math.sin(v.co.z * 7 + f) + r.uniform(-.10, .10); v.co = (v.co.x * 3.3 * k, v.co.y * 3.3 * k, v.co.z * 3.9 * k + 6.4)
