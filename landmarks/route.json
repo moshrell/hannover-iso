@@ -1,0 +1,5 @@
+{
+ "_": "Reihenfolge der Gebäude in Blättern (Pfeile), Liste und Steckbriefen: ein Spaziergang, das nächste Haus ist immer ein Nachbar. Neues Gebäude hier an passender Stelle eintragen; fehlt es, stellt tools/route.py es hinter das nächstgelegene.",
+ "Hannover": ["neuesRathaus", "landesmuseum", "nordlb", "aegidienkirche", "altesRathaus", "marktkirche", "kreuzkirche", "beginenturm", "leineschloss", "wangenheim", "neustaedter", "clemens", "gehry", "nikolaikapelle", "anzeiger", "kroepcke", "opernhaus", "boerse", "kuenstlerhaus", "hauptbahnhof", "vwtower", "christuskirche", "welfenschloss", "georgenpalais", "herrenhausen", "bethlehemkirche", "heizkraftwerklinden", "ihmezentrum", "waterloo", "heinzvonheidenarena", "gartenkirche", "nazarethkirche", "hcc", "telemax", "markuskirche", "flughafen"],
+ "Gehrden": ["gmargarethen", "grathaus", "gbonifatius", "gburgbergturm", "gmuehle"]
+}
