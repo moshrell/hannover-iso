@@ -78,7 +78,7 @@ def bahn(net, d, W, fuss, kreis, r):       # Gleise des Hauptbahnhofs auf ihrem 
     for y, b in steig:
         n = 40; X = np.linspace(X0, X1, n + 1); z = H0 + .76; zd = z + 3.9
         for u, v in zip(X, X[1:]):
-            f(K4(u, y - b, v, y + b, z), 'pave'); f(K4(u, y - b - .4, v, y, zd), 'hdf'); f(K4(u, y, v, y + b + .4, zd), 'hdf'); f(K4(u, y - b - .4, v, y + b + .4, zd - .35), 'hrm')
+            [f(K4(u, p0, v, p1, z), 'pave') for q in [np.linspace(y - b, y + b, 5)] for p0, p1 in zip(q, q[1:])]; f(K4(u, y - b - .4, v, y, zd), 'hdf'); f(K4(u, y, v, y + b + .4, zd), 'hdf'); f(K4(u, y - b - .4, v, y + b + .4, zd - .35), 'hrm')
             for s in (-1, 1): e = y + s * b; f([(u, e, H0), (v, e, H0), (v, e, z), (u, e, z)], 'dh'); f([(u, e + s * -.5, z + .01), (v, e + s * -.5, z + .01), (v, e + s * -.7, z + .01), (u, e + s * -.7, z + .01)], 'hrm'); e = y + s * (b + .4); f([(u, e, zd - .35), (v, e, zd - .35), (v, e, zd), (u, e, zd)], 'hdf')
             m = (u + v) / 2; [f(K4(m - 1.6, y + s * b * .5 - .12, m + 1.6, y + s * b * .5 + .12, zd - .37), 'lampe') for s in (-1, 1)]
         for x in X[::2][:-1] + 1.2:
@@ -114,7 +114,8 @@ def stadt(name, d, eigen):
     for G, z, m in L: G = G.difference(innen); U.flaeche(net, G.intersection(nah), z, m, 3.4); U.flaeche(net, G.difference(nah), z, m, 14. if RN > 0 else 30.)
     if not wasser.is_empty: U.flaeche(net, wasser, -.9, 'wasser', 0.)
     steiglicht = []
-    if name == 'hauptbahnhof': damm, steiglicht = bahn(net, d, W, fuss, kreis, r); sperr = so.unary_union([sperr, damm]); H = [h for h in H if h[2].intersection(damm).area < .3 * h[2].area]; hz = so.unary_union([h[2] for h in H])
+    f0_b = len(net.f)
+    if name == 'hauptbahnhof': damm, steiglicht = bahn(net, d, W, fuss, kreis, r); net.eckig = (f0_b, len(net.f)); sperr = so.unary_union([sperr, damm]); H = [h for h in H if h[2].intersection(damm).area < .3 * h[2].area]; hz = so.unary_union([h[2] for h in H])
     # Straßenlaternen: nah als Mast mit Licht, weiter weg macht sie der Betrachter
     lat = []; glanz = []; tabu = so.unary_union([hz.buffer(.6), sperr.buffer(3.)]); shapely.prepare(tabu)
     for k, ab in (('a', 7.4), ('b', 5.4), ('c', 4.2), ('p', 3.6), ('d', 2.6)):

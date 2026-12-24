@@ -31,11 +31,21 @@ def nachbarhaus(P, Nn, namen, L1, L0):      # Häuser ringsum: Rauschen auf den 
     from scipy.spatial import cKDTree
     wand = np.flatnonzero(np.isin(namen, ('hwa', 'hwb', 'hwc', 'hwz'))); ra = np.flatnonzero(namen == 'hrm')
     if not len(wand): return L1, L0
-    F = lambda i, s=1: np.concatenate([P[i], Nn[i] * 9. * s], 1); T = cKDTree(F(wand)); L1, L0 = L1.copy(), L0.copy(); A, B = L1[wand], L0[wand]
+    F = lambda i, s=1: np.concatenate([P[i], Nn[i] * 9. * s], 1); T = cKDTree(F(wand)); L1, L0 = L1.copy(), L0.copy()
+    nz = L0[wand].sum(1); dk = wand[nz < .012]; he = wand[nz > .03]       # ganze Wände ohne Licht (Seite falsch erkannt): Himmels- und Straßenlicht gleich gerichteter Wände in der Nähe
+    if len(dk) and len(he) > 40:
+        T2 = cKDTree(F(he)); w, j = T2.query(F(dk, 1), k=24); w2, j2 = T2.query(F(dk, -1), k=24); nm_ = np.where((w2.mean(1) < w.mean(1))[:, None], j2, j)
+        for L in (L1, L0): L[dk] = np.median(L[he[nm_]], 1)
+        print('Nachbarwände ohne Licht', len(dk), 'von', len(wand))
+    A, B = L1[wand], L0[wand]
     for z, k, weit, si in ((wand, 14, 5.5, 1), (ra, 6, 4., 1), (ra, 6, 4., -1)):      # Rahmen, deren Seite falsch erkannt wurde, stehen verkehrt herum
         if not len(z): continue
         w, j = T.query(F(z, si), k=k, distance_upper_bound=weit); ok = np.isfinite(w); g = np.where(ok, np.exp(-np.where(ok, w, 0) ** 2 / 8), 0)[..., None]; j = np.where(ok, j, 0); s = g.sum(1); m = s[:, 0] > 0
         for L, Q in ((L1, A), (L0, B)): v = np.sort((np.minimum(Q[j], np.median(Q[j], 1, keepdims=True) * 4 + .02) * g), 1).sum(1) / np.maximum(s, 1e-6); L[z[m]] = v[m]
+    fl = np.flatnonzero(np.isin(namen, ('pave', 'kie')) & (P[:, 2] > 4.4) & (P[:, 2] < 5.5))       # Bahnsteige und Gleisbett: Lichtpunkte der Dachleuchten weich verteilen
+    if len(fl) > 200:
+        w, j = cKDTree(P[fl]).query(P[fl], k=40, distance_upper_bound=7.); ok = np.isfinite(w); g = np.where(ok, np.exp(-np.where(ok, w, 0) ** 2 / 14), 0)[..., None]; j = np.where(ok, j, 0)
+        for L in (L1, L0): Q = L[fl]; L[fl] = (np.minimum(Q[j], np.median(Q[j], 1, keepdims=True) * 3 + .03) * g).sum(1) / g.sum(1)
     return L1, L0
 def koerper(name, spp=96):
     t0 = time.time(); s = szene(); bau.FEIN = 2.6; c = s.collection; import licht, modell; alt_ = modell._lit; modell._lit = (licht.fensterlicht(name) if licht.lichter(name) else None) or alt_; d, net = wahrzeichen(name, c); modell._lit = alt_; V = np.array(net.v); mx, my = d['cx'], d['cy']
@@ -78,7 +88,7 @@ def koerper(name, spp=96):
                     i = key[k] = len(P); NR.append(ni); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.5, le * .35) if le > 1e-6 else 0)); CE.append(n); MI.append(mid)
                 idx.append(i)
             for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1])); FI.append(fi if ni else -1)
-    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE, MI)); n = len(P); NR = np.array(NR); FI = np.array(FI); teile = getattr(NETZE[1], 'teile', []); LKU = np.zeros((n, 2), np.float32); LKF = np.zeros(n, bool); karten = None
+    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE, MI)); n = len(P); NR = np.array(NR); FI = np.array(FI); teile = getattr(NETZE[1], 'teile', []); eckig = getattr(NETZE[1], 'eckig', (0, 0)); LKU = np.zeros((n, 2), np.float32); LKF = np.zeros(n, bool); karten = None
     if spp == 0: L1 = np.clip(.42 + .20 * (Nn @ [.5, .62, .3]), .05, 1)[:, None] * [1, .9, .75] * .8; L0 = L1 * .1 * [.6, .8, 1.5]; karten = (np.full((8, 8, 3), .3),) * 2 if plan else None; return ablegen(locals())
     # ---- Fühler: je Eckpunkt ein winziges Dreieck knapp über der Fläche; darauf wird gebacken. Zwei Seiten: Flächen dürfen verkehrt herum liegen ----
     rz = np.random.default_rng(3).random((n, 3))
@@ -109,7 +119,8 @@ def koerper(name, spp=96):
                 o = fuehler(CE[d_] * si, P[d_] + (MI[d_] - P[d_]) * t_, rz[d_]); q_ = backen(o, len(d_)); bpy.data.objects.remove(o); b_[j_][d_] = np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)
         for o_ in weg: o_.hide_render = False
         np.savez(ha, b=np.stack(b_).astype(np.float32))
-    um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp
+    um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; um[(NR == 1) & np.isin(np.array(mats)[M], ('hwa', 'hwb', 'hwc', 'hwz', 'hrm'))] = False;      # Nachbarhäuser zeigen immer nach außen
+    Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp
     if plan:         # große ebene Flächen: eigene Eckpunkte mit Bildkoordinaten, Licht als Bild
         def seite(p_, n_):
             weg = [o_ for o_ in s.objects if o_.type == 'LIGHT']; modus(s, 0); st_ = [o_.hide_render for o_ in weg]; s.cycles.samples = 16; bo_ = s.cycles.max_bounces; s.cycles.max_bounces = 0; r_ = []; z_ = np.random.default_rng(8).random((len(p_), 3))
@@ -117,7 +128,8 @@ def koerper(name, spp=96):
             for si in (1, -1): o = fuehler(n_ * si, p_, z_); q_ = backen(o, len(p_)); r_.append(np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)); bpy.data.objects.remove(o)
             for o_, h_ in zip(weg, st_): o_.hide_render = h_
             s.cycles.samples = spp; s.cycles.max_bounces = bo_; return r_
-        TI, TU, TN, LB_, LH_, GI = lk.teile(P, IX, M, CE, Nn, mats, seite=seite, fern=(np.hypot(*(P[IX].mean(1)[:, :2] - [mx, my]).T) > 125) | (FI >= (teile[0][0] if teile else 1 << 40))); alt_ = IX[TI].ravel(); u_ = TU.reshape(-1, 2); _, eins, inv = np.unique(np.column_stack([alt_, np.round(u_ * [LB_ * 8, LH_ * 8]).astype(np.int64)]), axis=0, return_index=True, return_inverse=True); nv = alt_[eins]; IX = IX.copy(); IX[TI] = (n + inv.ravel()).reshape(-1, 3)
+        TI, TU, TN, LB_, LH_, GI = lk.teile(P, IX, M, CE, Nn, mats, seite=seite, fern=(np.hypot(*(P[IX].mean(1)[:, :2] - [mx, my]).T) > 125) | (FI >= (teile[0][0] if teile else 1 << 40)) | ((FI >= eckig[0]) & (FI < eckig[1])))      # eckig: Bahnsteige bekommen Licht je Eckpunkt, sonst wird das Bild zu groß
+        alt_ = IX[TI].ravel(); u_ = TU.reshape(-1, 2); _, eins, inv = np.unique(np.column_stack([alt_, np.round(u_ * [LB_ * 8, LH_ * 8]).astype(np.int64)]), axis=0, return_index=True, return_inverse=True); nv = alt_[eins]; IX = IX.copy(); IX[TI] = (n + inv.ravel()).reshape(-1, 3)
         P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz = (np.concatenate([x, x[nv]]) for x in (P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz)); Nn[-len(nv):] = CE[-len(nv):] = np.repeat(TN, 3, 0)[eins]; LKU = np.concatenate([LKU, u_[eins]]); g_ = np.repeat(GI, 3)[eins]; pe = np.array([SCHICHT.get(m_, (0, 1.))[1] for m_ in mats])[M[-len(nv):]]; zl = np.maximum(np.bincount(g_), 1); mi_ = np.stack([np.bincount(g_, UV[-len(nv):, k_]) / zl for k_ in (0, 1)], 1)[g_]; UV[-len(nv):] -= np.round(mi_ / pe[:, None]) * pe[:, None]; LKF = np.concatenate([LKF, np.ones(len(nv), bool)]); be = np.unique(IX); w_ = np.zeros(len(P), np.int64); w_[be] = np.arange(len(be)); IX = w_[IX]
         P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz, LKU, LKF = (x[be] for x in (P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz, LKU, LKF)); n = len(P); o, im = lk.objekt(c, P, IX, TI, TU, TN, LB_, LH_); lsp = int(os.environ.get('LSPP', spp * 4)); modus(s, 1); K1 = lk.rechnen(s, o, im, lsp); modus(s, 0); K0 = lk.rechnen(s, o, im, max(16, lsp // 2)); bpy.data.objects.remove(o); karten = (K1, K0)
         L1, L0 = np.zeros((n, 3)), np.zeros((n, 3)); fr = np.flatnonzero(~LKF); xy = np.clip(np.round(LKU * [LB_, LH_] - .5).astype(int), 0, [LB_ - 1, LH_ - 1]); L1[LKF], L0[LKF] = K1[xy[LKF, 1], xy[LKF, 0]], K0[xy[LKF, 1], xy[LKF, 0]]; o = fuehler(CE[fr], W[fr], rz[fr]); modus(s, 1); L1[fr] = backen(o, len(fr)); modus(s, 0); L0[fr] = backen(o, len(fr))
