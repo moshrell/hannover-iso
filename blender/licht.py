@@ -23,7 +23,7 @@ def rathaus(c, d):
         F('SPOT', (s * 41, 78, 6), (s * 41, 31, 38), 52000, HAL, 1., 32); F('SPOT', (s * 41, -5, 33), (s * 41, 31, 44), 9000, HAL, .6, 40); F('SPOT', (s * 74, 40, 24), (s * 41, 31, 42), 9000, HAL, .6, 40)
         F('SPOT', (s * 34., 33.5, 38.8), (s * 22, 27, 27), 9500, NAT, .3, 125); F('SPOT', (s * 48, 30, 37), (s * 57, 22, 25), 6500, NAT, .3, 125)
 def lichter(name): return {'neuesRathaus': rathaus}.get(name)
-FARBE = {'neuesRathaus': {'cu': (.30, .57, .42), 'tl': (.46, .115, .045)}}       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
+FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}}       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
 def himmel(z):       # Farbe nach Höhe z = sin(Winkel): oben tiefblau, zum Horizont heller und violetter; dieselben Werte in dreid.js (himmel)
     q = max(0., min(1., z / .9)) ** .55; a, b = np.array((.070, .096, .240)), np.array((.012, .044, .225)); return a + (b - a) * q
 def welt(s):
