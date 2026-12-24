@@ -6,7 +6,7 @@
 - Мобильная версия в первую очередь; без библиотек (всё своим кодом).
 - Подпись «© OpenStreetMap-Mitwirkende (ODbL)» на карте обязательна.
 - Страницы без встроенных `<script>`/`<style>` и без `style="…"` в разметке (CSP сайта). Стили из JS — только через `element.style`.
-- После изменений карты: `tools/sync-vorschau.sh ../kravets-site`, коммит в kravets-site (сообщение по-русски), push в `master` → https://kravets-webdesign.de/vorschau/karte-ksn0/
+- Сайт (с 24.12.2026) показывает 3D-версию: после изменений `python3 blender/pyramide.py`, `python3 tools/site.py ../kravets-site` (исходники страницы в `blender/site/`), проверка и push в `master` kravets-site → https://kravets-webdesign.de/hannover-karte/. Старая рисованная карта (`karte.*`, `studio.*`, `tiles/`) больше не выкладывается, `tools/sync-vorschau.sh` не запускать.
 - README держать актуальным: правки на месте, устаревшее удалять.
 - Клиенты на карте — только с письменного согласия.
 - Параллельная работа нескольких чатов (одно здание = свои файлы, ветки `lm/<имя>`, сборщик): правила в `ARBEIT.md`.
