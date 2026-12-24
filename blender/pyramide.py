@@ -83,7 +83,10 @@ for n, b in k.LB.items():
     if os.path.exists(nn): put(ton(cv2.imread(nn), 5), f'{WEB}/karten/{n}-nacht.webp', 82)
     karten.append([n, int(os.path.exists(nn))])
     schn[n] = [round(cx - w / 2, 2), round(cy - w / 2, 2), round(w, 2)]
-M = json.load(open(os.path.join(k.ROOT, 'tiles/meta.json'))); core = [round(v, 1) for v in k.quad(k.BB['core']).bounds]
+M = json.load(open(os.path.join(k.ROOT, 'tiles/meta.json'))); da = {l['name'] for l in M['labels']}
+for n in k.LB:       # Bauten ohne gezeichnetes Modul: Schild über der Gebäudemitte
+    if n not in da: d = json.load(open(f'{k.ROOT}/blender/out/{n}.json')); m = json.load(open(f'{k.ROOT}/landmarks/meta/{n}.json')); M['labels'].append({'name': n, 'label': m['title'], 'x': round((d['cx'] - d['cy']) * k.C30 - k.BX, 2), 'y': round((d['cx'] + d['cy']) / 2 - m['h'] - k.BY, 2)})
+core = [round(v, 1) for v in k.quad(k.BB['core']).bounds]
 LM = {n: {q: m.get(q) for q in ('title', 'fact', 'kat', 'year', 'arch', 'addr', 'rank')} for n, m in ((n, json.load(open(os.path.join(k.ROOT, 'landmarks/meta', n + '.json')))) for n in k.LB)}
 UB = json.load(open(os.path.join(k.ROOT, 'blender/box.json')))['uhren']; UHR = [{**u, 'm': [*u['m'][:4], round(u['m'][4] - k.BX, 2), round(u['m'][5] - k.BY, 2)]} for u in UB]
 D = {'S': S, 'T': k.T, 'box': M['box'] if have[1] else core, 'zonen': [[round(v, 1) for v in z.bounds] for z in k.zonen()], 'tiles': [sorted(f'{x}_{y}' for x, y in have[l]) for l in range(6)], 'labels': M['labels'], 'clocks': UHR, 'uhrz': M['clocks'], 'lm': LM, 'karten': dict(karten), 'schn': schn, 'ru': json.load(open(os.path.join(k.ROOT, 'blender/ru.json')))}

@@ -1,4 +1,4 @@
-/* karte3d.js — Karte von Hannover bei Nacht: fertige Kacheln auf einer Leinwand, 31 Gebäude als drehbares 3D-Modell (dreid.js).
+/* karte3d.js — Karte von Hannover bei Nacht: fertige Kacheln auf einer Leinwand, 36 Gebäude als drehbares 3D-Modell (dreid.js).
    Quelle: hannover-iso/blender/site (abgeleitet aus blender/app.js), kopiert von tools/site.py. Daten: window.K3D (daten.js). */
 {
   const D = window.K3D, $ = i => document.getElementById(i), map = $('map'), cv = $('cv'), cx = cv.getContext('2d', { alpha: false }), S = D.S, T = D.T;

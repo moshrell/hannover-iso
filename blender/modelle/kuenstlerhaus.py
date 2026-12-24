@@ -75,7 +75,7 @@ def mitte(B):       # Mittelbau mit Stufengiebel, Portal und großer Fensterrose
     for k in (-1, 0, 1): c = k * 2.35; [B.leiste([(c + r * math.cos(t), y, 5.7 + r * math.sin(t)) for t in np.linspace(pi, 0, 13)], .13, .08, H, (0, 1, 0)) for r in (1.0, 1.24)]; B.wand((c - 1.1, y - .78), (c + 1.1, y - .78), 1.5, 7.2, S, [fen(1.1, 1.87, 1.75, 4.65, 'b', 2, 1, 'tm', 'hi', .12), lin([(.25, 4.2), (1.95, 4.2)])])
     for x in (-3.55, -1.175, 1.175, 3.55): B.kasten(x - .28, y - .1, 1.85, .56, .5, .3, H); B.dreh(x, y + .14, [(2.1, .24), (2.3, .18), (5.05, .17), (5.15, .23), (5.5, .32)], H, 10); B.kasten(x - .34, y - .1, 5.48, .68, .56, .18, H)
     B.schrift((0, y + .01, 7.02), (0, 1), .3, 'KÜNSTLERHAUS DER STADT HANNOVER', 'ink', 0., 'sans', .05)
-    n = 11; [B.kasten(-3.7, y - .1, 0, 7.4, .9 + .33 * (i + 1), 1.85 - 1.85 / (n + 1) * i - .02 * 0, 'dh', 'st') for i in range(n)]
+    n = 11; B.kasten(-3.7, y - .1, 0, 7.4, 1.15, 1.85, 'dh', 'st'); [B.kasten(-3.7, y + 1.03 + .3 * i, 0, 7.4, .32, 1.85 - 1.85 / (n + 1) * (i + 1), 'dh', 'st') for i in range(n)]
     for k in (-1, 1): x = k * 4.3; B.kasten(x - .6, y - .1, 0, 1.2, 3.3, 2.25, K); B.kasten(x - .7, y - .1, 2.2, 1.4, 3.4, .2, H); plastik(B, 'loewe', x, y + 1.9, 2.4, 1.35, (0, 1), H)
     [B.kasten(k * w - .15, -.45, 18.5, .3, 11.5, .42, 'blei', 'blei', 'blei') for k in (-1, 1)]; B.sattel(-w + .1, w - .1, -.4, y - .25, gz + .1, 23.3, 'hb', .0, False, (0, 0), False); B.giebel((w, -.3), (-w, -.3), 15.5, gz, 23.25, R, [[t for u in (w - 1.4, w + 1.4) for t in bfen(u, 17., 1., 2.2, .2)]]); [B.wand(p, q, 15.8, gz + .15, R, []) for p, q in (((w, 11.), (w, -.3)), ((-w, -.3), (-w, 11.)))]; kern(B, -w + .9, w - .9, .3, y - 1.7, .2, 18.6)
 def bau(B):

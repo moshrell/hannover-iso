@@ -23,6 +23,6 @@ if __name__=='__main__':
         tr=P[IX]; z=tr[:,:,2].max(1); ok=(z>3.5)&gut[IX[:,0]]; a=np.abs(np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0])[:,2])/2; ok&=a>.3; F=so.unary_union([sg.Polygon(t[:,:2]).buffer(.02) for t in tr[ok]]) if ok.sum() else sg.Polygon()
         for i in T.query(F):
             g,b=H[i]; ar=g.intersection(F).area
-            if ar>.45*g.area and n!='beginenturm': weg.append(b)
+            if ar>.42*g.area and n!='beginenturm': weg.append(b)
             if ar>12: c=g.centroid; ph=d['phi']; dx,dy=c.x-d['cx'],c.y-d['cy']; print(n,'überlappt Haus %.0f von %.0f m²'%(ar,g.area),'lokal (%.0f, %.0f)'%(dx*math.cos(ph)+dy*math.sin(ph),-dx*math.sin(ph)+dy*math.cos(ph)))
     json.dump({'box':box,'weg':weg,'uhren':uhren},open(R+'blender/box.json','w')); print(len(box),'Rechtecke, weg:',weg)
