@@ -31,7 +31,7 @@ def koerper(name, spp=96):
     hh = float(V[:, 2].max()); rr = gr * 1.25; k_ = 7      # gleichmäßiges Grundlicht: große weiche Leuchten im Kreis
     for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), {'heizkraftwerklinden': .22, 'neuesRathaus': .95}.get(name, 1.7) * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
     # ---- Eckpunkte: Lage, Normale, Muster-Koordinaten, Material ----
-    P, Nn, UV, M, Lt, Z, IX, W, CE = [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
+    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = [], [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
     for N_ in (net, g):
         A = np.array(N_.v, float); nam = {i: n for n, i in N_.mats.items()}; gl = {}
         FN = []
@@ -58,14 +58,15 @@ def koerper(name, spp=96):
                 k = (round(A[v][0], 3), round(A[v][1], 3), round(A[v][2], 3), round(nn[0], 2), round(nn[1], 2), round(nn[2], 2), m, round(uv[0], 2), round(uv[1], 2), round(li, 2), round(zz, 3))
                 i = key.get(k)
                 if i is None:
-                    i = key[k] = len(P); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.5, le * .35) if le > 1e-6 else 0)); CE.append(n)
+                    i = key[k] = len(P); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.5, le * .35) if le > 1e-6 else 0)); CE.append(n); MI.append(mid)
                 idx.append(i)
             for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1]))
-    P, Nn, UV, M, Lt, Z, IX, W, CE = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE)); n = len(P)
+    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE, MI)); n = len(P)
     if spp == 0: L1 = np.clip(.42 + .20 * (Nn @ [.5, .62, .3]), .05, 1)[:, None] * [1, .9, .75] * .8; L0 = L1 * .1 * [.6, .8, 1.5]; return ablegen(locals())
     # ---- Fühler: je Eckpunkt ein winziges Dreieck knapp über der Fläche; darauf wird gebacken. Zwei Seiten: Flächen dürfen verkehrt herum liegen ----
     rz = np.random.default_rng(3).random((n, 3))
-    def fuehler(CE):
+    def fuehler(CE, W=W, rz=rz):
+        n = len(CE)
         T1 = np.cross(CE, np.where(np.abs(CE[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]])); T1 /= np.linalg.norm(T1, axis=1, keepdims=True); T2 = np.cross(CE, T1)
         O = W + CE * (.012 + .006 * rz[:, 2:]) + T1 * (rz[:, :1] - .5) * .07 + T2 * (rz[:, 1:2] - .5) * .07; e = .004;       # leicht versetzt, damit sich Fühler deckungsgleicher Flächen nicht gegenseitig beschatten
         Q = np.stack([O - T1 * e - T2 * e, O + T1 * e - T2 * e, O + T2 * e], 1)
@@ -76,11 +77,16 @@ def koerper(name, spp=96):
     s.render.bake.target = 'VERTEX_COLORS'; s.render.bake.use_pass_color = False; s.render.bake.use_clear = True
     def backen(o, N_):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
-        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS', use_clear=True); a = np.zeros(3 * n * 4, np.float32); o.data.color_attributes['licht'].data.foreach_get('color', a); return a.reshape(-1, 3, 4)[..., :3].mean(1)
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS', use_clear=True); a = np.zeros(3 * N_ * 4, np.float32); o.data.color_attributes['licht'].data.foreach_get('color', a); return a.reshape(-1, 3, 4)[..., :3].mean(1)
     # Außenseite: beide Seiten kurz bei Nacht (Himmelslicht) messen, die mit mehr Himmelsblau gilt (warmes Licht aus Fenstern im Inneren zählt kaum)
     modus(s, 0); s.cycles.samples = 12; b_ = []
     for si in (1, -1): o = fuehler(CE * si); q_ = backen(o, n); b_.append(np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)); bpy.data.objects.remove(o)
     um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp; o = fuehler(CE); modus(s, 1); L1 = backen(o, n); modus(s, 0); L0 = backen(o, n)
+    # Ecken unter anstoßenden Steinen sind schwarz, obwohl die Fläche frei liegt: dort in der Flächenmitte nachmessen
+    d_ = np.where((L0.sum(1) < .09) | (L1.sum(1) < .16))[0]
+    if len(d_):
+        bpy.data.objects.remove(o); o = fuehler(CE[d_], MI[d_], rz[d_]); m0 = backen(o, len(d_)); modus(s, 1); m1 = backen(o, len(d_)); modus(s, 0)
+        w0 = L0[d_].sum(1) < .45 * m0.sum(1); w1 = L1[d_].sum(1) < .45 * m1.sum(1); L0[d_[w0]] = m0[w0] * .72; L1[d_[w1]] = m1[w1] * .72; print('dunkle Ecken', len(d_), 'ersetzt', w0.sum(), w1.sum())
     # Eckpunkte, die in einem anderen Bauteil stecken, sehen nichts (schwarz): Licht der Nachbarn übernehmen
     for _ in range(2):
         gut = L0.sum(1) > .006; S = np.zeros((n, 7)); 
