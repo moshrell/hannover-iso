@@ -15,9 +15,9 @@ if __name__=='__main__':
     from shapely.strtree import STRtree; T=STRtree([g for g,_ in H])
     for f in sorted(glob.glob(R+'blender/web/pakete/k_*.json')):
         n=os.path.basename(f)[2:-5]; h,q,M,IX=lies(n); nam=[x[0] for x in h['mats']]; gut=np.array([x not in ('boden',) for x in nam])[M]
-        gut&=(n!='beginenturm')|(np.hypot(q[:,0],q[:,1])<8); d=json.load(open(f'{R}blender/out/{n}.json')); P=q*[1,-1,1]+[d['cx'],d['cy'],0]; P0=P[gut]; u=(P0[:,0]-P0[:,1])*C30; v=(P0[:,0]+P0[:,1])/2-P0[:,2]; box[n]=[float(u.min()),float(v.min()),float(u.max()),float(v.max())]
+        gut&=(n!='beginenturm')|(np.hypot(q[:,0],q[:,1])<8); d=json.load(open(f'{R}blender/out/{n}.json')); hz=bau.hoch(n); P=q*[1,-1,1]+[d['cx'],d['cy'],0]; P0=P[gut]+[0,0,hz]; u=(P0[:,0]-P0[:,1])*C30; v=(P0[:,0]+P0[:,1])/2-P0[:,2]; box[n]=[float(u.min()),float(v.min()),float(u.max()),float(v.max())]
         for a,b in zip(h.get('uhr',[])[::2],h.get('uhr',[])[1::2]):      # Zeiger auf der Karte: Lage, Richtungen, Längen (nur Zifferblätter, die zum Betrachter zeigen; F spiegelt y, darum cross(wm,um) statt cross(um,wm))
-            F=lambda v: np.array([v[0],-v[1],v[2]]); c=F(a[1])+[d['cx'],d['cy'],0]; uh,wh,um,wm=F(a[2]),F(a[3]),F(b[2]),F(b[3]); nn=np.cross(wm,um); L=float(np.linalg.norm(um)); pr=lambda v: [(v[0]-v[1])*C30,(v[0]+v[1])/2-v[2]]
+            F=lambda v: np.array([v[0],-v[1],v[2]]); c=F(a[1])+[d['cx'],d['cy'],hz]; uh,wh,um,wm=F(a[2]),F(a[3]),F(b[2]),F(b[3]); nn=np.cross(wm,um); L=float(np.linalg.norm(um)); pr=lambda v: [(v[0]-v[1])*C30,(v[0]+v[1])/2-v[2]]
             if nn[0]+nn[1]<=.1*np.linalg.norm(nn): continue
             U=pr(um/L); W=pr(-wm/np.linalg.norm(wm)); K=pr(c); uhren.append({'n':n,'m':[round(float(x),4) for x in (*U,*W,*K)],'x':0,'y':0,'h':round(float(np.linalg.norm(uh)),2),'l':round(L,2),'w':round(L*.2,3),'c':'rgb(255,214,130)' if a[4] else 'rgb(44,34,20)'})
         tr=P[IX]; z=tr[:,:,2].max(1); ok=(z>3.5)&gut[IX[:,0]]; a=np.abs(np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0])[:,2])/2; ok&=a>.3; F=so.unary_union([sg.Polygon(t[:,:2]).buffer(.02) for t in tr[ok]]) if ok.sum() else sg.Polygon()

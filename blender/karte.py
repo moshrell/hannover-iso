@@ -24,10 +24,12 @@ def glanz(im, k):      # zarter Lichthof um helle Stellen; im = uint8 BGR, k = P
     return r
 def stueck(rect, ppu, spp, ziel, rand=48, abend_=1, pad=60, klein=False):       # rect im Weltbild (Einheiten)
     s = szene(); c = s.collection; x0, y0, x1, y1 = rect; m = rand / ppu; bx, by, bw, bh = x0 - m + BX, y0 - m + BY, x1 - x0 + 2 * m, y1 - y0 + 2 * m
-    a = [((u / C30 + 2 * v) / 2, (2 * v - u / C30) / 2) for u in (bx, bx + bw) for v in (by, by + bh + 100)]; box = (min(p[0] for p in a) - 10, min(p[1] for p in a) - pad, max(p[0] for p in a) + 10, max(p[1] for p in a) + 10)
+    berg = 95 if gehrden() and bx - BX < 5600 and by - BY > 10500 else 0; a = [((u / C30 + 2 * v) / 2, (2 * v - u / C30) / 2) for u in (bx, bx + bw) for v in (by, by + bh + 100 + berg)]; box = (min(p[0] for p in a) - 10, min(p[1] for p in a) - pad, max(p[0] for p in a) + 10, max(p[1] for p in a) + 10)
     umgebung(c, box); R = sg.box(x0 - 60, y0 - 60, x1 + 60, y1 + 60)
     for n, b in LB.items():
-        if R.intersects(sg.box(*b)): d, _ = wahrzeichen(n, c); anstrahlen(c, d)
+        if R.intersects(sg.box(*b)):
+            vor = set(bpy.data.objects); d, _ = wahrzeichen(n, c); anstrahlen(c, d)
+            for o in set(bpy.data.objects) - vor if hoch(n) else (): o.location.z += hoch(n)       # Modell und Strahler auf Geländehöhe
     blick(s, bx, by, bw, bh, ppu); out = []
     for md, f in ([(abend_, ziel)] if not isinstance(ziel, list) else [(1, ziel[0]), (0, ziel[1])]):
         modus(s, md); tmp = f'/tmp/kb_{os.getpid()}.png'; bild(s, tmp, spp); im = glanz(cv2.imread(tmp), ppu); out.append(im[rand:-rand, rand:-rand])

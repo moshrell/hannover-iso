@@ -19,6 +19,7 @@ class Netz:
         for f in F: s.f.append([i + a for a in f]); s.m.append(k); s.uv.extend([UV[a] for a in f]); s.lit.append(lit); s.sm.append(smooth); s.z.append(s.zz)
     def build(s, coll):
         if not s.f: return None
+        if s.name in ('boden', 'staemme'): anheben(s)
         me = bpy.data.meshes.new(s.name); V = np.array(s.v, dtype=np.float32).reshape(-1, 3); V[:, 1] *= -1
         ln = np.fromiter((len(f) for f in s.f), dtype=np.int32); idx = np.fromiter((a for f in s.f for a in f), dtype=np.int32, count=int(ln.sum()))
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(len(idx)); me.loops.foreach_set('vertex_index', idx)
@@ -30,6 +31,53 @@ class Netz:
         a = me.attributes.new('zuf', 'FLOAT', 'FACE'); a.data.foreach_set('value', np.array(s.z, dtype=np.float32))
         me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(s.name, me); coll.objects.link(o); return o
 
+# ---------------------------------------------------------------- Gelände (nur Gehrden: data/gehrden.npz, sonst überall 0)
+_ge = None
+def gehrden():
+    global _ge
+    if _ge is None:
+        f = os.path.join(ROOT, 'data/gehrden.json')
+        if not os.path.exists(f): _ge = {}
+        else: q = np.load(f[:-4] + 'npz'); _ge = {**json.load(open(f)), 'z': q['z'].astype(np.float32) / 20, 'o': q['o'], 't': q['t'] / 10, 'h': q['h'] / 5}
+        if _ge: freie_sicht(_ge)
+    return _ge
+def freie_sicht(g):        # Bäume, die im Bild vor einem Wahrzeichen stehen, weglassen (sonst verschwinden Turm und Mühle im Wald)
+    try: K = json.load(open(os.path.join(ROOT, 'blender/box.json')))['box']
+    except Exception: return
+    x, y = g['t'].T; h = g['h']; z = gelaende(x, y); u, oben, unten = (x - y) * C30, (x + y) / 2 - z - h, (x + y) / 2 - z; weg = np.zeros(len(x), bool)
+    for n, l in g['lm'].items():
+        if n not in K: continue
+        a, b, c, d = K[n]; r = 4 + h * .1; weg |= (u > a - r) & (u < c + r) & (x + y > l['cx'] + l['cy'] - 12) & (oben < d - 2) & (unten > b); weg |= (np.hypot(x - l['cx'], y - l['cy']) < max(l['w'], l['d']) / 2 + 7)
+    g['t'], g['h'] = g['t'][~weg], h[~weg]; print('freie Sicht: Bäume weg', int(weg.sum()))
+def gelaende(x, y):        # Höhe über der Karte in m (bilinear)
+    g = gehrden(); x, y = np.asarray(x, float), np.asarray(y, float)
+    if not g: return np.zeros(x.shape)
+    z, (x0, y0, s) = g['z'], g['o']; u, v = (x - x0) / s, (y - y0) / s; h, w = z.shape; ok = (u > 0) & (v > 0) & (u < w - 1.001) & (v < h - 1.001); u, v = np.where(ok, u, 0), np.where(ok, v, 0); i, j = v.astype(int), u.astype(int); a, b = v - i, u - j
+    return np.where(ok, (z[i, j] * (1 - b) + z[i, j + 1] * b) * (1 - a) + (z[i + 1, j] * (1 - b) + z[i + 1, j + 1] * b) * a, 0)
+def hoch(n): return gehrden().get('hoch', {}).get(n, 0.)          # Fußhöhe eines Wahrzeichens
+def anheben(s):            # Boden, Straßen, Laternen, Autos dem Gelände folgen lassen; große Flächen vorher teilen
+    g = gehrden()
+    if not g or not s.v: return
+    V = np.array(s.v, float); x0, y0, q = g['o']; hh, ww = g['z'].shape; A, B, C, D = x0, y0, x0 + ww * q, y0 + hh * q
+    if V[:, 0].max() < A or V[:, 0].min() > C or V[:, 1].max() < B or V[:, 1].min() > D: return
+    if s.name == 'boden':
+        mx = (24. if KLEIN else 12.) ** 2; nv, nf, nm, nuv, nl, ns, nz = [], [], [], [], [], [], []; off = 0; hmax = g['z']; zell = maxhoehe()
+        for f, m, l, sm, zz in zip(s.f, s.m, s.lit, s.sm, s.z):
+            P = V[list(f)]; U = np.array(s.uv[off:off + len(f)], float); off += len(f); T = [(P[[0, i, i + 1]], U[[0, i, i + 1]]) for i in range(1, len(P) - 1)] if zell(P) and len(P) > 3 and ((P.max(0) - P.min(0))[:2] ** 2).sum() > mx else [(P, U)]
+            while T:
+                p, u = T.pop(); e = [((p[k] - p[(k + 1) % 3])[:2] ** 2).sum() for k in range(3)] if len(p) == 3 else [0]
+                if len(p) == 3 and max(e) > mx and zell(p): k = int(np.argmax(e)); a, b, c = k, (k + 1) % 3, (k + 2) % 3; mp, mu = (p[a] + p[b]) / 2, (u[a] + u[b]) / 2; T.append((np.array([p[a], mp, p[c]]), np.array([u[a], mu, u[c]]))); T.append((np.array([mp, p[b], p[c]]), np.array([mu, u[b], u[c]]))); continue
+                i = len(nv); nv.extend(map(tuple, p)); nf.append(range(i, i + len(p))); nm.append(m); nuv.extend(map(tuple, u)); nl.append(l); ns.append(sm); nz.append(zz)
+        s.v, s.f, s.m, s.uv, s.lit, s.sm, s.z = nv, nf, nm, nuv, nl, ns, nz; V = np.array(nv, float)
+    h = gelaende(V[:, 0], V[:, 1]); flach = V[:, 2] < .35; V[:, 2] = np.where(h > .05, np.where(flach, V[:, 2] * (1 + 7 * np.minimum(h, 1)), V[:, 2]) + h, V[:, 2]); s.v = [tuple(p) for p in V]
+_mh = None
+def maxhoehe():            # schneller Test: liegt im Rechteck einer Fläche Gelände über 5 cm? (Summentafel)
+    global _mh
+    if _mh is None: _mh = np.pad((gehrden()['z'] > .05).astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    S_ = _mh; x0, y0, q = gehrden()['o']; hh, ww = gehrden()['z'].shape
+    def f(P):
+        a, b = int(max(0, min(ww, (P[:, 0].min() - x0) // q))), int(max(0, min(ww, (P[:, 0].max() - x0) // q + 2))); c, d = int(max(0, min(hh, (P[:, 1].min() - y0) // q))), int(max(0, min(hh, (P[:, 1].max() - y0) // q + 2))); return b > a and d > c and S_[d, b] - S_[c, b] - S_[d, a] + S_[c, a] > 0
+    return f
 # ---------------------------------------------------------------- Materialien
 _M = {}
 def nodes(name):
@@ -458,8 +506,11 @@ _mi = None
 LATERNEN = False
 def mitte():
     global _mi
-    if _mi is None: _mi = json.loads(open(os.path.join(ROOT, 'data/mitte.js'), encoding='utf8').read().split('window.MITTE=')[1].rstrip().rstrip(';'))
+    if _mi is None: _mi = json.loads(open(os.path.join(ROOT, 'data/mitte.js'), encoding='utf8').read().split('window.MITTE=')[1].rstrip().rstrip(';')); g = gehrden(); g and gehrden_anhaengen(_mi, g)
     return _mi
+def gehrden_anhaengen(D, g):       # hinten anhängen: Nummern der alten Häuser und Straßen bleiben
+    for i, (h, rf) in g.get('ueber', {}).items(): b = D['b'][int(i)]; D['b'][int(i)] = [b[0], h, b[2]] + ([rf] if rf else [])
+    D['b'] += g['b']; [D['rd'].setdefault(k, []).extend(v) for k, v in g['rd'].items()]; D['pk'] += g['pk']; D['wa'] += g['wa']; D['lm'].update(g['lm'])
 KLEIN = False      # ganze Stadt aus der Ferne: ohne Dachaufbauten, Autos, Masten, Stämme, Schienen (alles unter einem Bildpunkt), spart Speicher
 BAUMFREI = {'herrenhausen': [(-70, 66, 70, 213), (-38, -84, 38, -42)]}
 def umgebung(coll, box, frei=()):
@@ -472,7 +523,7 @@ def umgebung(coll, box, frei=()):
         if i in WEG: continue
         p = np.array(b[0]).reshape(-1, 2)
         if not ins(*p.mean(0), 30): continue
-        rnd = random.Random(i * 7919 + 3); net.zz = rnd.random(); nb += 1; h = b[1]; rf = b[3] if len(b) > 3 else None; he = rf[1] if rf else h; ar = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); P = p if ar > 0 else p[::-1]; mat = 'gwb' if b[2] == 'b' else 'gw'; k = len(P)
+        rnd = random.Random(i * 7919 + 3); net.zz = rnd.random(); nb += 1; v0 = len(net.v); gz = gelaende(p[:, 0], p[:, 1]); h = b[1]; rf = b[3] if len(b) > 3 else None; he = rf[1] if rf else h; ar = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); P = p if ar > 0 else p[::-1]; mat = 'gwb' if b[2] == 'b' else 'gw'; k = len(P)
         per = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(P, -1, 0) - P, axis=1))]); V, UV, F, ok = [], [], [], he >= 4.5
         for a in range(k):      # Wände mit gemeinsamer Insel (Zufall je Haus)
             L = per[a + 1] - per[a]; m = (L % 2.9) / 2; q = P[(a + 1) % k]; V += [(*P[a], 0), (*q, 0), (*q, he), (*P[a], he)]; o = a * 400.
@@ -496,6 +547,7 @@ def umgebung(coll, box, frei=()):
             net.face([g[0], g[1], r1, r0], 'gr', [(0, 0), (w, 0), (w, sl), (0, sl)]); net.face([g[2], g[3], r0, r1], 'gr', [(0, 0), (w, 0), (w, sl), (0, sl)])
             if kd == 2: net.face([g[1], g[2], r1], 'gr', [(0, 0), (d, 0), (d / 2, sl)]); net.face([g[3], g[0], r0], 'gr', [(0, 0), (d, 0), (d / 2, sl)])
             else: net.face([g[1], g[2], r1], mat, [(0, 0)] * 3); net.face([g[3], g[0], r0], mat, [(0, 0)] * 3)
+        if gz.max() > .05: dz, tu = float(gz.mean()), float(gz.min()) - 1.; net.v[v0:] = [(a_, b_, c_ + dz) if c_ > 0 else (a_, b_, tu) for a_, b_, c_ in net.v[v0:]]       # Haus steht waagerecht am Hang, Wände reichen bis in den Boden
     net.build(coll)
     # Boden, Park, Wasser, Straßen
     net = Netz('boden'); net.face([(x0 - 60, y0 - 60, 0), (x1 + 60, y0 - 60, 0), (x1 + 60, y1 + 60, 0), (x0 - 60, y1 + 60, 0)], 'boden')
@@ -576,6 +628,13 @@ def umgebung(coll, box, frei=()):
     for x, y in T:
         rnd = random.Random(int(x * 10) * 73856093 ^ int(y * 10) * 19349663); s = rnd.uniform(.75, 1.25); o = bpy.data.objects.new('b', forms[rnd.randrange(4)]); o.location = (x, -y, 0); o.scale = (s, s, s * rnd.uniform(.9, 1.15)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.28)); coll.objects.link(o)
         if not KLEIN: kiste(st, x - .16, y - .16, 0, .32, .32, 4.2 * s, 'stamm')
+    g = gehrden()
+    if g:                      # Bäume am Gehrdener Berg: Lage und Höhe aus dem Laserscan
+        m_ = (g['t'][:, 0] > x0) & (g['t'][:, 0] < x1) & (g['t'][:, 1] > y0) & (g['t'][:, 1] < y1)
+        for (x, y), h_, gz in zip(g['t'][m_], g['h'][m_], gelaende(g['t'][m_][:, 0], g['t'][m_][:, 1])):
+            rnd = random.Random(int(x * 10) * 73856093 ^ int(y * 10) * 19349663); s = h_ / 10.3; b_ = min(1.45, max(.6, s * .85)) * rnd.uniform(.9, 1.1); o = bpy.data.objects.new('b', forms[rnd.randrange(4)]); o.location = (x, -y, float(gz) - .2); o.scale = (b_, b_, s); o.rotation_euler = (0, 0, rnd.uniform(0, 6.28)); coll.objects.link(o)
+            if not KLEIN: kiste(st, x - .2, y - .2, 0, .4, .4, 4.2 * s, 'stamm')
+        T = T + [None] * int(m_.sum())
     st.build(coll); print('Umgebung: Häuser', nb, 'Bäume', len(T), 'Laternen', len(lam)); return lam
 _gl = None
 def gleise(net, ins, B):        # Schotterbett, Schienen, einige Züge mit hellen Fenstern (data/gleise.json)
