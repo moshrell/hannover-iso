@@ -69,7 +69,6 @@ def bahnhof(c, d):       # nach Nachtfotos: Ziegel im milden Platzlicht, die dre
     for x in (-10.6, 0, 10.6): F('SPOT', (x, 20.5, 5.6), (x, 15.2, 14.5), 1500, (1, .72, .38), .3, 100); F('POINT', (x, 18.4, 3.6), None, 240, (1, .84, .62), .3)
     for x in np.arange(-64, 65, 8.): F('POINT', (x, 17.6, 3.4), None, 150, (.96, 1, .92), .3) if abs(x) > 18 else None
     F('SPOT', (-6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60); F('SPOT', (6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60)
-    for y in (-27, -48, -74, -101): [F('POINT', (x, y, 5.6), None, 420, (.94, 1, .95), .3) for x in np.arange(-110, 80, 21.)]
 def lichter(name): return {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof}.get(name)
 AN = {'altesRathaus': (.62, .76, .9), 'opernhaus': (.35, .6, .85), 'herrenhausen': (.55, .75, .9)}       # Anteil dunkler, gedimmter, normaler Fenster (Rest hell)
 def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: abends sind die meisten Fenster dunkel
@@ -77,7 +76,8 @@ def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: a
     z = [31]; a, b, c = AN[name]
     def f(): z[0] = z[0] * 16807 % 2147483647; q = z[0] / 2147483647; return ' off' if q < a else ' dim' if q < b else '' if q < c else ' hi'
     return f
-FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'opernhaus': {'cu': (.30, .57, .44)}}       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
+FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'opernhaus': {'cu': (.36, .55, .36)}, 'herrenhausen': {'hrw': (.95, .84, .66), 'hrd': (.80, .69, .53)}}
+EXP = {'herrenhausen': 2.7}       # Belichtung im Betrachter, sonst 2,05       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
 def himmel(z):       # Farbe nach Höhe z = sin(Winkel): oben tiefblau, zum Horizont heller und violetter; dieselben Werte in dreid.js (himmel)
     q = max(0., min(1., z / .9)) ** .55; a, b = np.array((.070, .096, .240)), np.array((.012, .044, .225)); return a + (b - a) * q
 def welt(s):

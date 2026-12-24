@@ -52,6 +52,45 @@ def haus(net, b, r, nah, rad, dk):       # ein OSM-Haus; nah: mit Fenstern und L
         kd, he, rh, cx, cy, th, w, dd = rf; co, si = math.cos(th), math.sin(th); pt = lambda u, v, z: (cx + u * co - v * si, cy + u * si + v * co, z); ov = .35; a_, c = w / 2 + (ov if kd == 2 else 0), dd / 2 + ov; rr = max(0, w / 2 - dd / 2) if kd == 2 else w / 2; g = [pt(-a_, -c, he - .1), pt(a_, -c, he - .1), pt(a_, c, he - .1), pt(-a_, c, he - .1)]; r0, r1 = pt(-rr, 0, he + rh), pt(rr, 0, he + rh)
         net.face([g[0], g[1], r1, r0], 'hdz'); net.face([g[2], g[3], r0, r1], 'hdz'); gm = 'hdz' if kd == 2 else wa; net.face([g[1], g[2], r1], gm); net.face([g[3], g[0], r0], gm)
     return P
+def bahn(net, d, W, fuss, kreis, r):       # Gleise des Hauptbahnhofs auf ihrem Damm (4,6 m über dem Platz), Bahnsteige mit Dächern und Licht; Lage der Dächer aus OSM
+    H0 = 4.6; G = json.load(open(os.path.join(bau.ROOT, 'data/gleise.json'))); L = []
+    for _, voll, l in G:
+        p = np.array(l, float).reshape(-1, 2)
+        if voll and len(p) > 1 and sg.LineString(p).intersects(kreis): L.append(sg.LineString(p).intersection(kreis))
+    steig = [(-101, 6.3), (-74, 7.8), (-48, 6.2), (-27.5, 5.)]; X0, X1 = -119, 80; rechteck = lambda a, b, c, e: sg.Polygon([W(a, b), W(c, b), W(c, e), W(a, e)])
+    damm = so.unary_union([l.buffer(3.2, quad_segs=3) for l in L] + [rechteck(X0, -109, X1, -20)]).buffer(4, quad_segs=2).buffer(-4, quad_segs=2).difference(fuss.buffer(3.)).intersection(kreis); damm = sg.MultiPolygon([g for g in (damm.geoms if hasattr(damm, 'geoms') else [damm]) if g.area > 400]); st = so.unary_union([rechteck(X0, y - b, X1, y + b) for y, b in steig]); nah = sg.Point(d['cx'], d['cy']).buffer(170)
+    for g in damm.geoms:
+        for q in [g.exterior, *g.interiors]:
+            C = list(q.simplify(.5).coords)
+            for a, b in zip(C, C[1:]):
+                m = max(1, round(math.dist(a, b) / 8)) if nah.contains(sg.Point(a)) else 1; Q = np.linspace(a, b, m + 1)
+                for u, v in zip(Q, Q[1:]): net.face([(*u, 0), (*v, 0), (*v, H0), (*u, H0)], 'dh'); net.face([(*u, H0), (*v, H0), (*v, H0 + .5), (*u, H0 + .5)], 'dh')
+    bett = damm.difference(st); U.flaeche(net, bett.intersection(nah), H0, 'kie', 4.); U.flaeche(net, bett.difference(nah), H0, 'kie', 20.)
+    for l in L:
+        for g in (l.geoms if hasattr(l, 'geoms') else [l]):
+            g = g.difference(st)
+            for h in (g.geoms if hasattr(g, 'geoms') else [g]):
+                if h.geom_type != 'LineString' or h.length < 4: continue
+                for o in (-.75, .75):
+                    k = h.offset_curve(o)
+                    if k.geom_type == 'LineString' and len(k.coords) > 1: P = np.array(k.coords); [net.face([(*(a - n), H0 + .2), (*(b - n), H0 + .2), (*(b + n), H0 + .2), (*(a + n), H0 + .2)], 'schiene') for a, b in zip(P, P[1:]) if math.dist(a, b) > .05 for t in [(b - a) / math.dist(a, b)] for n in [np.array([-t[1], t[0]]) * .07]]
+    lat = []; f = lambda P, m: net.face([W(*p) for p in P], m); K4 = lambda a, b, c, e, z: [(a, b, z), (c, b, z), (c, e, z), (a, e, z)]
+    for y, b in steig:
+        n = 40; X = np.linspace(X0, X1, n + 1); z = H0 + .76; zd = z + 3.9
+        for u, v in zip(X, X[1:]):
+            f(K4(u, y - b, v, y + b, z), 'pave'); f(K4(u, y - b - .4, v, y, zd), 'hdf'); f(K4(u, y, v, y + b + .4, zd), 'hdf'); f(K4(u, y - b - .4, v, y + b + .4, zd - .35), 'hrm')
+            for s in (-1, 1): e = y + s * b; f([(u, e, H0), (v, e, H0), (v, e, z), (u, e, z)], 'dh'); f([(u, e + s * -.5, z + .01), (v, e + s * -.5, z + .01), (v, e + s * -.7, z + .01), (u, e + s * -.7, z + .01)], 'hrm'); e = y + s * (b + .4); f([(u, e, zd - .35), (v, e, zd - .35), (v, e, zd), (u, e, zd)], 'hdf')
+            m = (u + v) / 2; [f(K4(m - 1.6, y + s * b * .5 - .12, m + 1.6, y + s * b * .5 + .12, zd - .37), 'lampe') for s in (-1, 1)]
+        for x in X[::2][:-1] + 1.2:
+            for i in range(4): p, q = [(-.16, -.16), (.16, -.16), (.16, .16), (-.16, .16)][i], [(-.16, -.16), (.16, -.16), (.16, .16), (-.16, .16)][(i + 1) % 4]; f([(x + p[0], y + p[1], z), (x + q[0], y + q[1], z), (x + q[0], y + q[1], zd - .35), (x + p[0], y + p[1], zd - .35)], 'tm')
+        lat += [(*W(x, y, zd - .9), 1) for x in np.linspace(X0 + 8, X1 - 8, 12)]
+    for y, u, n, rot in ((-87.5, -110, 7, 1), (-37.6, -70, 5, 0), (-61, -20, 3, 1)):       # wartende Züge
+        for w in range(n):
+            a, b = u + w * 26, u + w * 26 + 25.3; m = 'zug1' if rot else 'zug2'; net.zz = .3
+            for s in (-1, 1): e = y + s * 1.45; f([(a, e, H0 + .5), (b, e, H0 + .5), (b, e, H0 + 2.05), (a, e, H0 + 2.05)], m); f([(a, e, H0 + 2.95), (b, e, H0 + 2.95), (b, e, H0 + 3.9), (a, e, H0 + 3.9)], m); net.face([W(*p) for p in ((a, e, H0 + 2.05), (b, e, H0 + 2.05), (b, e, H0 + 2.95), (a, e, H0 + 2.95))], 'wn', [(0, 0), (1, 0), (1, 1), (0, 1)], 1.3)
+            for x in (a, b): f([(x, y - 1.45, H0 + .5), (x, y + 1.45, H0 + .5), (x, y + 1.45, H0 + 3.9), (x, y - 1.45, H0 + 3.9)], m)
+            f(K4(a, y - 1.45, b, y + 1.45, H0 + 3.9), 'zugd')
+    return damm, lat
 def stadt(name, d, eigen):
     K = KONF[name]; D = mitte(); cx, cy = d['cx'], d['cy']; net = Netz('umwelt'); net.teile = []; r = random.Random(4); W = lokal(d); R, RN = K['weit'], K['nah']; kreis = sg.Point(cx, cy).buffer(R, quad_segs=32); nah = sg.Point(cx, cy).buffer(115)
     fuss = fussabdruck(eigen); frei = [sg.Polygon([W(a, b), W(c, b), W(c, e), W(a, e)]) for a, b, c, e in K.get('weg', [])]; sperr = so.unary_union([fuss] + frei); shapely.prepare(sperr)
@@ -74,6 +113,8 @@ def stadt(name, d, eigen):
     innen = fuss.buffer(-3); L += [(strasse, -.045, 'rf')]
     for G, z, m in L: G = G.difference(innen); U.flaeche(net, G.intersection(nah), z, m, 3.4); U.flaeche(net, G.difference(nah), z, m, 14. if RN > 0 else 30.)
     if not wasser.is_empty: U.flaeche(net, wasser, -.9, 'wasser', 0.)
+    steiglicht = []
+    if name == 'hauptbahnhof': damm, steiglicht = bahn(net, d, W, fuss, kreis, r); sperr = so.unary_union([sperr, damm]); H = [h for h in H if h[2].intersection(damm).area < .3 * h[2].area]; hz = so.unary_union([h[2] for h in H])
     # Straßenlaternen: nah als Mast mit Licht, weiter weg macht sie der Betrachter
     lat = []; glanz = []; tabu = so.unary_union([hz.buffer(.6), sperr.buffer(3.)]); shapely.prepare(tabu)
     for k, ab in (('a', 7.4), ('b', 5.4), ('c', 4.2), ('p', 3.6), ('d', 2.6)):
@@ -94,4 +135,4 @@ def stadt(name, d, eigen):
         f0 = len(net.f)
         if art == 'h': i, b, g, w = x; q = haus(net, b, random.Random(i * 7919 + 3), w < RN, w, d); c = g.centroid; net.teile.append((f0, len(net.f), c.x - cx, -(c.y - cy), float(b[1]) if len(b) < 4 or not b[3] else float(b[3][1] + b[3][2]), max(math.dist((c.x, c.y), p) for p in q)))
         else: _, t, w = x; U.baum(net, *t, r, .82, 170 if w < 70 else 80 if w < 130 else 30, 1. if w < 70 else 1.5 if w < 130 else 2.4); net.teile.append((f0, len(net.f), t[0] - cx, -(t[1] - cy), 13., 4.8))
-    print('Stadt', name, 'Häuser', len(H), 'Bäume', len(T), 'Laternen', len(lat), 'Flächen', len(net.f), flush=True); return net, glanz, [(x + .24, y + .24, 4.4) for x, y in lat]
+    print('Stadt', name, 'Häuser', len(H), 'Bäume', len(T), 'Laternen', len(lat), 'Flächen', len(net.f), flush=True); return net, glanz, [(x + .24, y + .24, 4.4) for x, y in lat] + steiglicht
