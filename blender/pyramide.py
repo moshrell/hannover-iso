@@ -85,7 +85,7 @@ for n, b in k.LB.items():
     schn[n] = [round(cx - w / 2, 2), round(cy - w / 2, 2), round(w, 2)]
 M = json.load(open(os.path.join(k.ROOT, 'tiles/meta.json'))); da = {l['name'] for l in M['labels']}
 for n in k.LB:       # Bauten ohne gezeichnetes Modul: Schild über der Gebäudemitte
-    if n not in da: d = json.load(open(f'{k.ROOT}/blender/out/{n}.json')); m = json.load(open(f'{k.ROOT}/landmarks/meta/{n}.json')); M['labels'].append({'name': n, 'label': m['title'], 'x': round((d['cx'] - d['cy']) * k.C30 - k.BX, 2), 'y': round((d['cx'] + d['cy']) / 2 - m['h'] - k.BY, 2)})
+    if n not in da: d = json.load(open(f'{k.ROOT}/blender/out/{n}.json')); m = json.load(open(f'{k.ROOT}/landmarks/meta/{n}.json')); sx, sy = m.get('schild', (0, 0)); c_, s_ = np.cos(d['phi']), np.sin(d['phi']); d['cx'] += sx * c_ - sy * s_; d['cy'] += sx * s_ + sy * c_; M['labels'].append({'name': n, 'label': m['title'], 'x': round((d['cx'] - d['cy']) * k.C30 - k.BX, 2), 'y': round((d['cx'] + d['cy']) / 2 - m['h'] - k.BY, 2)})
 core = [round(v, 1) for v in k.quad(k.BB['core']).bounds]
 LM = {n: {q: m.get(q) for q in ('title', 'fact', 'kat', 'year', 'arch', 'addr', 'rank')} for n, m in ((n, json.load(open(os.path.join(k.ROOT, 'landmarks/meta', n + '.json')))) for n in k.LB)}
 UB = json.load(open(os.path.join(k.ROOT, 'blender/box.json')))['uhren']; UHR = [{**u, 'm': [*u['m'][:4], round(u['m'][4] - k.BX, 2), round(u['m'][5] - k.BY, 2)]} for u in UB]
