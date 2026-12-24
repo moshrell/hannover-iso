@@ -81,6 +81,11 @@ def koerper(name, spp=96):
     # Außenseite: beide Seiten kurz bei Nacht (Himmelslicht) messen, die mit mehr Himmelsblau gilt (warmes Licht aus Fenstern im Inneren zählt kaum)
     modus(s, 0); s.cycles.samples = 12; b_ = []
     for si in (1, -1): o = fuehler(CE * si); q_ = backen(o, n); b_.append(np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)); bpy.data.objects.remove(o)
+    for t_ in (.3, .55, 1.):         # Ecken, die in anderen Steinen stecken, sagen nichts über die Seite: weiter innen auf der Fläche messen
+        d_ = np.where(np.maximum(*b_) < .012)[0]
+        if not len(d_): break
+        for j_, si in enumerate((1, -1)):
+            o = fuehler(CE[d_] * si, P[d_] + (MI[d_] - P[d_]) * t_, rz[d_]); q_ = backen(o, len(d_)); bpy.data.objects.remove(o); b_[j_][d_] = np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)
     um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp; o = fuehler(CE); modus(s, 1); L1 = backen(o, n); modus(s, 0); L0 = backen(o, n)
     # Ecken unter anstoßenden Steinen sind schwarz, obwohl die Fläche frei liegt: dort in der Flächenmitte nachmessen
     d_ = np.where((L0.sum(1) < .09) | (L1.sum(1) < .16))[0]
