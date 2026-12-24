@@ -84,9 +84,11 @@ def koerper(name, spp=96):
     um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp; o = fuehler(CE); modus(s, 1); L1 = backen(o, n); modus(s, 0); L0 = backen(o, n)
     # Ecken unter anstoßenden Steinen sind schwarz, obwohl die Fläche frei liegt: dort in der Flächenmitte nachmessen
     d_ = np.where((L0.sum(1) < .09) | (L1.sum(1) < .16))[0]
-    if len(d_):
-        bpy.data.objects.remove(o); o = fuehler(CE[d_], MI[d_], rz[d_]); m0 = backen(o, len(d_)); modus(s, 1); m1 = backen(o, len(d_)); modus(s, 0)
-        w0 = L0[d_].sum(1) < .45 * m0.sum(1); w1 = L1[d_].sum(1) < .45 * m1.sum(1); L0[d_[w0]] = m0[w0] * .72; L1[d_[w1]] = m1[w1] * .72; print('dunkle Ecken', len(d_), 'ersetzt', w0.sum(), w1.sum())
+    for t_ in (.3, .55, 1.) if len(d_) else ():       # auf dem Weg von der Ecke zur Flächenmitte, bis es hell wird
+        d_ = d_[(L0[d_].sum(1) < .09) | (L1[d_].sum(1) < .16)]
+        if not len(d_): break
+        bpy.data.objects.remove(o); o = fuehler(CE[d_], P[d_] + (MI[d_] - P[d_]) * t_, rz[d_]); m0 = backen(o, len(d_)); modus(s, 1); m1 = backen(o, len(d_)); modus(s, 0)
+        w0 = L0[d_].sum(1) < .45 * m0.sum(1); w1 = L1[d_].sum(1) < .45 * m1.sum(1); L0[d_[w0]] = m0[w0] * .75; L1[d_[w1]] = m1[w1] * .75; print('dunkle Ecken', t_, len(d_), 'ersetzt', w0.sum(), w1.sum())
     # Eckpunkte, die in einem anderen Bauteil stecken, sehen nichts (schwarz): Licht der Nachbarn übernehmen
     for _ in range(2):
         gut = L0.sum(1) > .006; S = np.zeros((n, 7)); 
