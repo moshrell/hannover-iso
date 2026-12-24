@@ -42,3 +42,10 @@
 
 ## Сайт
 `tools/site.py` собирает `public/vorschau/karte-3d` в kravets-site: `t/` плитки, `m/*.bin` модели (4 байта длины, JSON, gzip), `g/` картинки, `daten.js`, `lm.json`. Код страницы: `site/karte3d.{js,css}` (логика та же, что в `app.js`; правки просмотра делать в обоих), разметка в kravets-site `src/pages/hannover-karte.astro`. `pruef/wand.mjs <порт> <имена>` проверяет, что камера не проходит сквозь стены.
+
+## Gehrden (Zweig `lm/gehrden`)
+- Fünf Gebäude: `gmargarethen` (fertig), `gbonifatius`, `gburgbergturm`, `grathaus`, `gmuehle`. Kein Ratskeller (Entscheidung Stepan). Die Hannover-Karte wird nach Westen verlängert, der Gehrdener Berg bekommt echtes Gelände (DGM1).
+- Lage: `curl "https://www.openstreetmap.org/api/0.6/map.json?bbox=9.580,52.305,9.612,52.318" -o a.json`, dann `python3 tools/gehrden.py a.json` → `out/`. Eintrag in `data/mitte.js` erst beim Einbau.
+- Landesdaten (LGLN, offen): STAC `dgm|dom|dop|lod.stac.lgln.niedersachsen.de/search?bbox=…`, Kachel 540_5796; LoD2 liefert die Dachflächen.
+- Gehrden liegt 8 bis 9 km vom Kartenursprung: Musterkoordinaten geneigter Flächen werden in `koerper.py` deshalb auf die Gebäudemitte bezogen (float16).
+- Offen bei `gmargarethen`: Fenster der Nord- und Ostseite und der Sakristei ohne Foto-Beleg.

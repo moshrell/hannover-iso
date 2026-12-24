@@ -55,7 +55,7 @@ def koerper(name, spp=96):
                 nn = n if not sm else gl[v] / (np.linalg.norm(gl[v]) or 1)
                 if nm in ('wn', 'gwin'): uv = uv0[j]
                 elif sm: uv = uv0[j]
-                else: uv = (A[v] @ T - cc @ T, A[v] @ Bi - (cc @ Bi if lh <= .05 else 0))
+                else: uv = (A[v] @ T - cc @ T, A[v] @ Bi - (cc @ Bi if lh <= .05 else cc[:2] @ Bi[:2]))
                 k = (round(A[v][0], 3), round(A[v][1], 3), round(A[v][2], 3), round(nn[0], 2), round(nn[1], 2), round(nn[2], 2), m, round(uv[0], 2), round(uv[1], 2), round(li, 2), round(zz, 3))
                 i = key.get(k)
                 if i is None:
