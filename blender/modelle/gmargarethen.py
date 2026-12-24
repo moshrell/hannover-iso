@@ -106,7 +106,7 @@ def suedschiff(B):       # Querbau von 1909: zwei Walmdächer nebeneinander, daz
     for i in (0, 1): a = x0 + i * h; B.sattel(a, a + h, -.1, y1, zt, zf, D, .38, False, (0, 3.)); B.dreh(a + h / 2, y1 - 3., [(zf - .05, .16), (zf + .2, .13), (zf + .35, .18), (zf + .55, .03)], 'blei', 8)
     st = (zf - zt) / (h / 2); g = lambda z: (z - zt) / st; ya, zo, zv = 1.4, 11.55, 8.35; B.f([(m, 9.7, zv + .02), (m + g(zo) + .1, ya, zo), (m - g(zo) - .1, ya, zo)], 'glh')
     for t in np.linspace(-.8, .8, 7): B.leiste([(m + t * g(zo), ya, zo + .02), (m + t * g(zo) * abs(t), 9.7 - (9.7 - ya) * abs(t), zv + (zo - zv) * abs(t) + .03)], .06, .05, 'blei', (0, .4, 1))
-    B.kasten(x0 - .1, y1 - .05, zt - .34, x1 - x0 + .2, .22, .28, 'sg', 'sg', 'sg'); B.stab((m, y1 + 1.12, .1), (m, y1 + 1.12, 7.6), .06, 'kb', 7)
+    B.kasten(x0 - .1, y1 - .05, zt - .34, x1 - x0 + .2, .22, .28, 'sg', 'sg', 'sg')
     strebe2(B, m, y1, (0, 1), 6.2); strebe2(B, x0 + .1, y1 - .1, (-1, 1), 6.2); strebe2(B, x1 - .1, y1 - .1, (1, 1), 6.2)
 def sakristei(B):
     x0, x1, y0, y1 = 3.5, 10.3, -11., -6.9; zt, zo = 4.1, 6.7

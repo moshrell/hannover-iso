@@ -4,7 +4,7 @@ import json, math, os, sys
 import shapely.geometry as sg, shapely.affinity as sa
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); KX = math.cos(math.radians(52.3710)) * 111320; AL = -0.2757948
 # name: (OSM-Weg, Winkel der Längsachse gegen Ost in Grad, gegen den Uhrzeigersinn)
-G = {'gmargarethen': (262843619, 5.2), 'gbonifatius': (262843621, None), 'gburgbergturm': (229798634, None), 'grathaus': (268069126, None), 'gmuehle': (310132137, None)}
+G = {'gmargarethen': (262843619, 5.2), 'gbonifatius': (262843621, None), 'gburgbergturm': (229798634, -13.4), 'grathaus': (268069126, None), 'gmuehle': (310132137, 20.)}
 E = json.load(open(sys.argv[1]))['elements']; N = {e['id']: e for e in E if e['type'] == 'node'}; W = {e['id']: e for e in E if e['type'] == 'way'}
 def karte(p): x, y = (p['lon'] - 9.7375) * KX, -(p['lat'] - 52.3710) * 110540; return x * math.cos(AL) - y * math.sin(AL), x * math.sin(AL) + y * math.cos(AL)
 os.makedirs(R + '/blender/out', exist_ok=True)
