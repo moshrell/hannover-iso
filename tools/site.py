@@ -30,3 +30,5 @@ open(Z + '/.htaccess', 'w').write('''# Dateien der Hannover-Karte (Seite: /hanno
 </IfModule>
 ''')
 print(Z, aus['v'], round(sum(os.path.getsize(f) for f in glob.glob(Z + '/**/*', recursive=True) if os.path.isfile(f)) / 1e6), 'MB')
+
+sys.path.insert(0, R + '/tools'); import route; route.anwenden(Z)
