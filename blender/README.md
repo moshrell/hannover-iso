@@ -43,12 +43,15 @@
 ## Сайт
 `tools/site.py` собирает `public/vorschau/karte-3d` в kravets-site: `t/` плитки, `m/*.bin` модели (4 байта длины, JSON, gzip), `g/` картинки, `daten.js`, `lm.json`. Код страницы: `site/karte3d.{js,css}` (логика та же, что в `app.js`; правки просмотра делать в обоих), разметка в kravets-site `src/pages/hannover-karte.astro`. `pruef/wand.mjs <порт> <имена>` проверяет, что камера не проходит сквозь стены.
 
-## Gehrden (Zweig `lm/gehrden`)
-- Fünf Gebäude: `gmargarethen`, `gbonifatius`, `gburgbergturm`, `grathaus`, `gmuehle`: Modelle fertig, Einbau in die Karte und Gelände offen. Kein Ratskeller (Entscheidung Stepan). Die Hannover-Karte wird nach Westen verlängert, der Gehrdener Berg bekommt echtes Gelände (DGM1).
-- Lage: `curl "https://www.openstreetmap.org/api/0.6/map.json?bbox=9.580,52.305,9.612,52.318" -o a.json`, dann `python3 tools/gehrden.py a.json` → `out/`. Eintrag in `data/mitte.js` erst beim Einbau.
-- Landesdaten (LGLN, offen): STAC `dgm|dom|dop|lod.stac.lgln.niedersachsen.de/search?bbox=…`, Kachel 540_5796; LoD2 liefert die Dachflächen.
+## Gehrden
+- Fünf Gebäude: `gmargarethen`, `gbonifatius`, `gburgbergturm`, `grathaus`, `gmuehle`. Kein Ratskeller (Entscheidung Stepan). Auf der Karte schaltet „Hannover | Gehrden“ um (`ORT` in `site/karte3d.js`).
+- Daten: `data/gehrden.json` (Häuser, Straßen, Höhe der Wahrzeichen) und `data/gehrden.npz` (Gelände des Gehrdener Bergs, 18.900 Bäume), beide aus `tools/gehrden-daten.py` (OSM über BBBike, Höhen LGLN DGM1/DOM1). `bau.mitte()` hängt sie hinten an, `data/mitte.js` bleibt unverändert: Hausnummern steuern den Zufall, sonst passen neue Kacheln nicht zu den fertigen.
+- Gelände: `bau.gelaende(x, y)` ist außerhalb von Gehrden 0. Boden und Straßen folgen ihm, Häuser stehen waagerecht am Hang, Wahrzeichen und ihre Strahler werden um `bau.hoch(name)` gehoben. `freie_sicht` nimmt Bäume weg, die im Bild vor einem Wahrzeichen stehen.
+- Hausdächer in Gehrden kommen aus dem Laserscan, kleine Bauten unter Bäumen werden nach Grundfläche begrenzt (`kappen`).
+- Nur Gehrden neu rechnen (Hannover bleibt unberührt, etwa 45 Minuten ohne Grafikkarte): `python3 blender/einsatz.py offen`, `… rendern 4|1|5 3` bis nichts offen ist, dann in kravets-site den Stand von `public/vorschau/karte-3d` VOR Gehrden herstellen und `… bauen ../kravets-site/public/vorschau/karte-3d`. Standbilder vorher mit `bilder.mjs`.
+- Lage der Modelle: `tools/gehrden.py` (OSM-API) → `out/`. Fehlen `out/` und `web/pakete` der übrigen Gebäude, lassen sie sich aus `m/*.bin` der Website und `lm` in `data/mitte.js` zurückholen; `box.py` braucht alle.
 - Gehrden liegt 8 bis 9 km vom Kartenursprung: Musterkoordinaten geneigter Flächen werden in `koerper.py` deshalb auf die Gebäudemitte bezogen (float16).
-- Offen bei `gmargarethen`: Fenster der Nord- und Ostseite und der Sakristei ohne Foto-Beleg.
+- `gmargarethen`: Fenster der Nord- und Ostseite und der Sakristei ohne Foto-Beleg.
 - `grathaus`: Westseite ohne Foto; Nordseite im Zustand vor dem Anbau (Baustelle Sommer 2026), nach Fertigstellung nachziehen. Baujahr und Architekt nicht belegt, deshalb nicht in den Texten.
 - `gbonifatius`: Westseite und Flachbau ohne Foto. `gburgbergturm`: Brüstung 22,1 m über der Tür (DOM1), Schuppen in Wirklichkeit grün, auf Wunsch von Stepan neutral; Rückseite des Schuppens und Innenmauern der Ruine vereinfacht. `gmuehle`: Fensterverteilung nur auf der Türseite belegt.
 - Keine Fallrohre und freien Stangen: Stepan stören Teile, die in der Luft enden.

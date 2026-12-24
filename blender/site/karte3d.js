@@ -1,4 +1,4 @@
-/* karte3d.js — Karte von Hannover bei Nacht: fertige Kacheln auf einer Leinwand, 36 Gebäude als drehbares 3D-Modell (dreid.js).
+/* karte3d.js — Karte von Hannover bei Nacht: fertige Kacheln auf einer Leinwand, 41 Gebäude als drehbares 3D-Modell (dreid.js).
    Quelle: hannover-iso/blender/site (abgeleitet aus blender/app.js), kopiert von tools/site.py. Daten: window.K3D (daten.js). */
 {
   const D = window.K3D, $ = i => document.getElementById(i), map = $('map'), cv = $('cv'), cx = cv.getContext('2d', { alpha: false }), S = D.S, T = D.T;
@@ -25,7 +25,7 @@
     cx.globalAlpha = 1; zeiger();
     if (bm.size > 90) [...bm].filter(([, t]) => t.b && t.u < nr - 40).sort((a, b) => a[1].u - b[1].u).slice(0, bm.size - 70).forEach(([k, t]) => { t.b.close(); bm.delete(k); });
     const zs = []; pins.forEach(p => { const x = v.x + p.x * v.z, y = v.y + p.y * v.z - 14, ok = x > -10 && x < W + 10 && y > -10 && y < H + 10 && !zs.some(q => Math.hypot(q[0] - x, q[1] - y) < 40); if (ok) zs.push([x, y]); p.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; p.e.classList.toggle('aus', !ok); });
-    if (weiter) male();
+    ortWahl(); if (weiter) male();
   }
   /* ---- Turmuhren zeigen die echte Zeit ---- */
   let min = -1;
@@ -40,6 +40,11 @@
   const grenze = () => { v.z = Math.min(zMax, Math.max(zMin, v.z)); const [a, b, c, d] = D.box; v.x = Math.min(W * .6 - a * v.z, Math.max(W * .4 - c * v.z, v.x)); v.y = Math.min(H * .6 - b * v.z, Math.max(H * .4 - d * v.z, v.y)); };
   const zoom = (f, px, py) => { const z = v.z; v.z = Math.min(zMax, Math.max(zMin, z * f)); const k = v.z / z; v.x = px - (px - v.x) * k; v.y = py - (py - v.y) * k; grenze(); male(); };
   let flug = 0;
+  /* ---- Ort wählen: Hannover oder Gehrden; der Knopf folgt auch dem Ziehen von Hand ---- */
+  const ORT = { hannover: () => [...mitteVon('neuesRathaus'), Math.max(.9, Math.min(1.9, W / 330))], gehrden: () => W < 700 ? [3790, 12420, W / 1420] : [3950, 12430, Math.min(.72, W / 1720)] };
+  const orte = [...map.querySelectorAll('[data-ort]')]; let ort = '';
+  function ortWahl() { const g = (W / 2 - v.x) / v.z < 5600 && (H / 2 - v.y) / v.z > 10600 ? 'gehrden' : 'hannover'; if (g === ort) return; ort = g; orte.forEach(b => b.setAttribute('aria-pressed', b.dataset.ort === g)); }
+  orte.forEach(b => { b.onclick = () => { const [x, y, z] = ORT[b.dataset.ort](); vx = vy = 0; hin(x, y, z, 1900); }; });
   function hin(wx, wy, z, ms = 900) { cancelAnimationFrame(flug); const a = { ...v }, t0 = performance.now(), ca = [(W / 2 - a.x) / a.z, (H / 2 - a.y) / a.z]; if (matchMedia('(prefers-reduced-motion:reduce)').matches) ms = 1;
     const s = n => { const t = Math.min(1, (n - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; v.z = a.z * Math.pow(z / a.z, e); const g = Math.abs(z - a.z) < 1e-3 ? e : (1 / a.z - 1 / v.z) / (1 / a.z - 1 / z), X = ca[0] + (wx - ca[0]) * g, Y = ca[1] + (wy - ca[1]) * g; v.x = W / 2 - X * v.z; v.y = H / 2 - Y * v.z; bild(); if (t < 1) flug = requestAnimationFrame(s); else { grenze(); male(); } }; flug = requestAnimationFrame(s); }
   function groesse() { const w = W, h = H; W = map.clientWidth; H = map.clientHeight; R = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * R); cv.height = Math.round(H * R); zMin = Math.min(W / (D.box[2] - D.box[0]), H / (D.box[3] - D.box[1])) * .95; if (w) { v.x += (W - w) / 2; v.y += (H - h) / 2; grenze(); bild(); } }

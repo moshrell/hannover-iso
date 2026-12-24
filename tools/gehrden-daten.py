@@ -79,7 +79,13 @@ for i, b in enumerate(M['b']):       # Häuser am Ostrand Gehrdens stehen schon 
     if b[0][0] < -5000 and b[0][1] > 6000:
         la_, lo_ = geo(b[0][0], b[0][1])
         if lo_ < 9.6165 and la_ < 52.326: q = dach(b[0]); q and alt_.update({i: q})
-aus['ueber'] = alt_; print('Höhen aus dem Scan', z1, 'von', len(haus), '+', len(alt_), 'ältere; mit Satteldach', sum(len(b) > 3 for b in haus), 'Median', np.median([b[1] for b in haus]))
+aus['ueber'] = alt_
+def kappen(P_, h_, rf):       # kleine Bauten unter Baumkronen: Höhe nach Grundfläche begrenzen
+    A_ = P([P_]).area; m_ = 3.4 if A_ < 30 else 5. if A_ < 65 else 9.5 if A_ < 110 else 12.5 if A_ < 170 else 99
+    return (h_, rf) if h_ <= m_ * 1.12 else (m_, [rf[0], round(m_ - min(rf[2], m_ * .4), 1), round(min(rf[2], m_ * .4), 1), *rf[3:]] if rf else None)
+for b in haus: h_, rf = kappen(b[0], b[1], b[3] if len(b) > 3 else None); b[1] = h_; b[3:] = [rf] if rf else []
+for i in alt_: alt_[i] = list(kappen(M['b'][i][0], *alt_[i]))
+print('Höhen aus dem Scan', z1, 'von', len(haus), '+', len(alt_), 'ältere; mit Satteldach', sum(len(b) > 3 for b in haus), 'Median', np.median([b[1] for b in haus]))
 # Bäume: Gipfel im Kronenmodell, mindestens 5 m, Abstand etwa 7 m, nicht auf Häusern
 c = gaussian_filter(ck, 1.); g = (maximum_filter(c, 7) == c) & (c > 5) & (c < 42); vi, vj = np.nonzero(g); lo_, la_ = transform('EPSG:25832', 'EPSG:4326', (vj + .5 + ex * 1000).tolist(), (ny * 1000 - vi - .5).tolist()); q = np.array([karte(a, b) for a, b in zip(la_, lo_)]); h = c[vi, vj]
 dr = (q[:, 0] > X0) & (q[:, 0] < X1) & (q[:, 1] > Y0) & (q[:, 1] < Y1) & (np.array(lo_) < 9.6155) & (np.array(la_) < 52.3275); q, h = q[dr], h[dr]
