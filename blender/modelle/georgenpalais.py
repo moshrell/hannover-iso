@@ -45,6 +45,10 @@ def aedikula(B, x, y, s, z, mat='st'):       # Türrahmung: tiefe Laibung zwisch
     kranz(B, q, [(0, z + 3.72), (0, z + 4.02), (.06, z + 4.06), (.2, z + 4.18), (.2, z + 4.28), (-.95, z + 4.32)], mat, False); B.loch(F(-5, .85), F(5, .85), z + 4.28, [(3, 0), (7, 0), (5, .62)], [], .95, mat)
     B.leiste([(*F(-2.12, .8), z + 4.3), (*F(0, .8), z + 4.98), (*F(2.12, .8), z + 4.3)], .14, .25, mat, (0, s, 0)); [B.f([(*F(k * 2.18, -.05), z + 4.33), (*F(k * 2.18, 1.05), z + 4.33), (*F(0, 1.05), z + 5.03), (*F(0, -.05), z + 5.03)], 'blei') for k in (-1, 1)]
 def tuerblatt(u, z, w, h, W): return [*auf(u, z, w, h, W), *[q for k in (-1, 1) for q in fen(u + k * w * .24, z + h * .36, w * .36, h * .56, 'r', 1, 3, W, 'hi') + auf(u + k * w * .24, z + .22, w * .36, h * .25, W)]]
+def kern(B, x0, x1, y0, y1, z0, z1):       # lichtdichter Kern hinter den Fenstern: sonst leuchten ihre Rückseiten die Wände von innen an und das Einbrennen hält die Innenseite für außen (dunkle Felder)
+    Q = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]
+    for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; B.net.face([B.T(p) for p in ((*a, z0), (*b, z0), (*b, z1), (*a, z1))], 'dark')
+    for z in (z0, z1): B.net.face([B.T((*p, z)) for p in Q], 'dark')
 def bau(B):
     D, H, S = 'plg', 'st', 'tl'; W = 'ws'
     quad = lambda us, z1: [q for u in us for k, z in enumerate(np.arange(.5, z1 - .4, .55)) for q in auf(u, z, 1.05 - (k % 2) * .4, .42, H)]
@@ -73,7 +77,7 @@ def bau(B):
     # dreiseitiger Gartenrisalit mit Gartentür
     q = [(-4.6, m1), (-2.6, 8.7), (2.6, 8.7), (4.6, m1)]
     def ris(i, l): u = l / 2; return [*gem] + ([*tuerblatt(u, 1., 1.9, 3.25, W), *laden(u, 6.9, 1.4, 1.75), *auf(u, 6.6, 1.9, .2, H)] if i == 1 else [ges(.7), *grp([u])])
-    B.zug(q, 0, zh, D, ris, False); aedikula(B, 0, 8.7, 1, 1.); [B.kasten(k * 4.62 - .13, m1 - .1, z, .26, .4, .42, H, H, H) for k in (-1, 1) for z in (5.8, 9.2, .58)]; [B.dreh(k * 2.6, 8.7, [(z, .02), (z, .22), (z + .36, .22), (z + .36, .02)], H, 8) for k in (-1, 1) for z in (5.82, 9.22)]; [B.kasten(k * 5. - .45, m1 - .1, 10.25, .9, .95, .3, H, H, H) for k in (-1, 1)]
+    B.zug(q, 0, zh, D, ris, False); aedikula(B, 0, 8.7, 1, 1.); [B.kasten(k * 4.62 - .13, m1 - .1, z, .26, .4, .42, H, H, H) for k in (-1, 1) for z in (5.8, 9.2, .58)]; [B.dreh(k * 2.6, 8.7, [(z, .02), (z, .22), (z + .36, .22), (z + .36, .02)], H, 8) for k in (-1, 1) for z in (5.82, 9.22)]; [B.f([(k * x, y, 10.44) for x, y in ((5.7, m1 - .2), (5.7, m1 + .6), (5.25, m1 + .57), (2.95, 9.33), (0, 9.33), (0, 8.6), (2.6, 8.6), (4.6, m1 - .2))], H) for k in (-1, 1)]
     U = [(-X, m1), *q, (X, m1), (X, m0), (-X, m0)]; kranz(B, U, [(0, 9.72), (.14, 9.78), (.14, 9.94), (.5, 10.22), (.5, 10.42), (-.6, 10.62)], H)
     B.sattel(-X, X, m0, m1, zd, zr, S, .62, True, (7.6, 7.6)); o = [(-5.3, m1 + .55), (-2.95, 9.35), (2.95, 9.35), (5.3, m1 + .55)]; zo = 10.47; sp, hi = (0, 3.2, 13.3), (0, 2.2, 13.3); [B.f([(*o[i], zo), (*o[i + 1], zo), sp], S) for i in range(3)]; [B.f([(*p, zo), sp, hi], S) for p in (o[0], o[3])]; [B.leiste([(*p, zo), sp], .3, .1, S, (p[0], 3, 6)) for p in o[1:3]]; B.leiste([sp, hi], .3, .1, S); [B.leiste([(*p, zo - .06), (*r_, zo - .06)], .16, .14, 'kb', n) for p, r_, n in ((o[0], o[1], (-1, 1, 0)), (o[1], o[2], (0, 1, 0)), (o[2], o[3], (1, 1, 0)))]
     # Gartentreppe zwischen zwei Sphingen
@@ -88,3 +92,4 @@ def bau(B):
     # Hecken und Brunnen im Gartenparterre
     for s in (-1, 1): [B.kasten(min(s * a, s * b), y, 0, abs(b - a), .9, 1.1, 'grf') for a, b, y in ((6.4, 25., 8.4), (28.5, 39., 8.4))]; [B.kasten(s * x - .45, 9.3, 0, .9, 9.2, 1.1, 'grf') for x in (6.4, 24.6, 29., 38.6)]
     B.dreh(0, 14.6, [(0, 1.9), (.5, 1.95), (.55, 1.6), (.35, 1.5)], 'st', 24); B.dreh(0, 14.6, [(.3, 1.55), (.31, .02)], 'glh'); B.dreh(0, 14.6, [(.3, .3), (1.2, .18), (1.5, .8), (1.65, .85), (1.7, .1), (2.2, .08)], 'st', 16)
+    for q in [(-16, 16, -7.4, 5.4, 0.3, 10.3), (17.3, 39.3, -6.9, 4.9, 0.3, 6.4), (-39.7, -17.3, -6.9, 4.9, 0.3, 6.4)]: kern(B, *q)

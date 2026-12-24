@@ -8,6 +8,16 @@ def bau(B):
         for h in loch or []: G = G.difference(sg.Polygon(h))
         for V, T, _ in felder(G): [B.f([(*V[i], z1) for i in t], dach) for t in T]
         return P
+    def lochwand(P, z1, mat, teile, Z, raster, w, rahmen, bank, nachbarn, att=.8):          # Lochfassade: Rahmen, zwei Scheiben und Sohlbank je Fenster (schlank gebaut)
+        P = koerper(P, 0, z1, mat, teile, 'rf', att); G0 = sg.Polygon(P); frei = [sg.Polygon(q).buffer(.3) for q in nachbarn if not sg.Polygon(q).buffer(0).equals(G0)]
+        for a, b in zip(P, P[1:] + P[:1]):
+            a, b = np.array(a), np.array(b); L = math.dist(a, b); u = (b - a) / L; m = np.array([-u[1], u[0]]); k = max(1, int(L / raster)); m = -m if G0.contains(sg.Point((a + b) / 2 + m * .1)) else m
+            for c in range(k):
+                x = L * (c + .5) / k; v = any(g.contains(sg.Point(a + u * x + m * .4)) for g in frei)
+                for z in Z:
+                    if v and z < 14.7: continue
+                    F = lambda x0, x1, z0, z1_, o, mt: B.net.face([B.T((*(a + u * (x + e) + m * o), h)) for e, h in ((x0, z0), (x1, z0), (x1, z1_), (x0, z1_))], mt, [(0, 0), (1, 0), (1, 1), (0, 1)], _an(x + z) if mt == 'wn' else 0.)
+                    F(-w / 2, w / 2, z, z + 1.9, .05, rahmen); e = w / 4 - .02; [F(q * e - e + .06, q * e + e - .06, z + .08, z + 1.82, .09, 'wn') for q in (-1, 1)]; K_ = lambda e, o, h: B.T((*(a + u * (x + e) + m * o), h)); q = w / 2 + .1; B.net.face([K_(-q, 0, z), K_(-q, .2, z), K_(q, .2, z), K_(q, 0, z)], bank); B.net.face([K_(-q, 0, z - .12), K_(q, 0, z - .12), K_(q, .2, z), K_(-q, .2, z)], bank)
     def term(z, hell=.7):        # Terminalfassade: Betonbänder, umlaufende Verglasung
         def f(i, L):
             n = max(1, round(L / 3.)); w = L / n; t = [auf(L / 2, 0, L, .9, 'zugd'), ges(z + .4)]
@@ -25,7 +35,7 @@ def bau(B):
     for x, y in ((-80., 42.), (-20., 44.), (-66., 80.), (150., 56.), (226., 58.), (206., 92.), (-246., -60.), (-236., -14.), (-196., -28.)): B.kasten(x, y, zt, 3., 2.4, 1.3, 'zugs'); B.dreh(x + 5, y, [(zt, .5), (zt + 1.4, .5), (zt + 1.6, .1)], 'zugd', 10)
     # Verbindungsbauten
     zl = 9.6; koerper([(-160., -24.), (-122., -62.), (-96., -53.), (-94., 9.)], 0, zl, 'be', term(zl), 'mil', .5); [B.leiste([(-158. + 62 * k / 14, -26. + 34 * k / 14, zl + .1), (-122. + 27 * k / 14, -61. + 9 * k / 14 + (0 if k < 14 else 0), zl + 1.6)], .3, .3, R) for k in range(15)]
-    koerper([(-160., -27.), (-92., 5.), (-101., 27.), (-168., -7.)], 0, 24., 'be', lambda i, L: [t for z in np.arange(1.4, 22, 3.7) for k in range(max(1, int(L / 2.8))) for t in fen(L / max(1, int(L / 2.8)) * (k + .5), z, 2.3, 1.9, 'r', 2, 1, R)] + [ges(z) for z in (4.4, 8.1, 11.8, 15.5, 19.2, 22.9)]); koerper([(-152., -17.), (-104., 6.), (-107., 15.), (-155., -9.)], 24., 26.4, 'zugd', None, 'rf', .3)
+    lochwand([(-160., -27.), (-92., 5.), (-101., 27.), (-168., -7.)], 24., 'be', lambda i, L: [ges(z) for z in (4.4, 8.1, 11.8, 15.5, 19.2, 22.9)], np.arange(1.4, 22, 3.7), 2.8, 2.2, 'zugs', 'be', [TA, TB]); koerper([(-152., -17.), (-104., 6.), (-107., 15.), (-155., -9.)], 24., 26.4, 'zugd', None, 'rf', .3)
     koerper([(1., 17.), (84., 17.), (110., -18.), (134., -2.), (124., 34.), (105., 39.), (6., 37.)], 0, zl, 'be', term(zl)); koerper([(52., 24.), (92., 24.), (92., 38.), (52., 38.)], zl, 14.4, 'zugd', lambda i, L: [t for k in range(max(1, int(L / 3))) for t in fen(L / max(1, int(L / 3)) * (k + .5), 10.6, 2.6, 2.6, 'r', 2, 1, R)])
     # ---- Vorfahrten (obere Ebene) mit Schrift ----
     def oval(x, y, a, b, w): c, s = math.cos(w), math.sin(w); return [(x + u * c - v * s, y + u * s + v * c) for u, v in ([(a + b * math.cos(t), b * math.sin(t)) for t in np.linspace(-pi / 2, pi / 2, 7)] + [(-a + b * math.cos(t), b * math.sin(t)) for t in np.linspace(pi / 2, 3 * pi / 2, 7)])]
@@ -49,8 +59,9 @@ def bau(B):
         B.dreh(x, y, [(0, 11.6), (22.6, 11.6)], 'be', 40); B.dreh(x, y, [(22.6, 12.2), (23.4, 12.2), (23.5, 11.8), (23.2, 0.02)], 'pln', 40); [B.dreh(x, y, [(z, 11.65), (z + 1.5, 11.65)], 'court', 40) for z in np.arange(2.2, 21., 3.3)]; [B.stab((x + 11.7 * math.cos(a), y + 11.7 * math.sin(a), 0), (x + 11.7 * math.cos(a), y + 11.7 * math.sin(a), 22.6), .3, 'be', 6) for a in np.linspace(0, 2 * pi, 17)[:-1]]; B.schrift((x, y + 11.9, 16.), (0, 1), 3.4, 'P', 'lbl', 1., 'sans', .3)
     # ---- Hotel mit gläserner Passage ----
     zz = 22.; bog = lambda r, t: (76. + r * math.sin(t), 20. - r * math.cos(t)); T = np.linspace(-.46, .46, 13); H1 = [bog(180., t) for t in T] + [bog(163., t) for t in T[::-1]]
-    hf = lambda i, L: [t for z in np.arange(1.2, 20.5, 3.4) for k in range(max(1, int(L / 3.))) for t in fen(L / max(1, int(L / 3.)) * (k + .5), z, 1.6, 1.9, 'r', 1, 1, 'ws')] + [ges(z) for z in (4.2, 21.6)]
-    koerper(H1, 0, zz, 'pls', hf); koerper([(27., -98.), (125., -98.), (119., -80.), (37., -80.)], 0, zz, 'pls', hf); koerper([(26., -128.), (62., -132.), (62., -98.), (34., -98.)], 0, 9., 'pls', None, 'gras'); koerper([(90., -132.), (128., -128.), (120., -98.), (90., -98.)], 0, 9., 'pls', None, 'gras'); koerper([(62., -146.), (90., -146.), (90., -98.), (62., -98.)], 0, zz, 'pls', hf)
+    hf = lambda i, L: [ges(z) for z in (4.2, 21.6)]
+    HQ = [H1, [(27., -98.), (125., -98.), (119., -80.), (37., -80.)], [(62., -146.), (90., -146.), (90., -98.), (62., -98.)]]
+    [lochwand(q, zz, 'pls', hf, np.arange(1.2, 20.5, 3.4), 3., 1.7, 'ws', 'st', HQ) for q in HQ]; koerper([(26., -128.), (62., -132.), (62., -98.), (34., -98.)], 0, 9., 'pls', None, 'gras'); koerper([(90., -132.), (128., -128.), (120., -98.), (90., -98.)], 0, 9., 'pls', None, 'gras')
     y0, y1 = -160., -74.; n = 22; Q = [(76. + 6.6 * math.cos(t), zz + 1. + 5. * math.sin(t)) for t in np.linspace(pi, 0, 10)]
     for k in range(n): a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n; [B.f([(p[0], b, p[1]), (q[0], b, q[1]), (q[0], a, q[1]), (p[0], a, p[1])], 'glh', .4) for p, q in zip(Q, Q[1:])]; B.leiste([(p[0], a, p[1] + .05) for p in Q], .25, .2, R, (0, 0, 1))
     B.kasten(69.4, y0, 0, 13.2, y1 - y0, zz + 1., 'glb2', 'rf'); [B.f([(x, y, zz + 1.) for x, y in ()] or [(p[0], y, p[1]) for p in Q][::s], 'glh') for y, s in ((y0, 1), (y1, -1))]; B.kasten(74., -74., zv, 4., 38., 2.8, 'glh'); [B.stab((76., y, 0), (76., y, zv), .3, 'be', 8) for y in (-66., -54.)]
@@ -81,17 +92,23 @@ def bau(B):
         for k in range(12): B.prisma([q(L * .62 - .3 * k, -w) for w in (2.7, 1.9)] + [q(L * .62 - .3 * k + .32, -w) for w in (1.9, 2.7)], .36 * k, .36 * k + .07, 'zugd') if L * .62 - 3.6 > 1 else None
         if L * .62 - 3.6 > 1: [(B.stab((*q(L * .62 + .2, -w), .02), (*q(L * .62 - 3.45, -w), 4.4), .06, R, 5), B.stab((*q(L * .62 + .2, -w), 1.), (*q(L * .62 - 3.45, -w), 5.4), .035, 'gelb', 5)) for w in (1.9, 2.7)]; B.prisma([q(L * .62 - 3.3, -2.75), q(L * .62 - 4.7, -2.75), q(L * .62 - 4.7, -1.5), q(L * .62 - 3.3, -1.5)], 4.35, 4.5, 'zugd'); B.stab((*q(L * .62 - 4.5, -2.6), 0), (*q(L * .62 - 4.5, -2.6), 4.4), .08, R, 6)
         B.stab((*q(L * .1 + .6, 0), 0), (*q(L * .1 + .6, 0), 4.7), .5, 'be', 12); K(L * .1 + .1, L * .1 + 1.1, 1.5, 4.25, 4.65, 'be')
-    for x, y, d, f in ((-236., 40., (.35, -.94), 'fin-r'), (-136., 78., (.78, -.62), 'fin-a'), (101., 83., (.72, -.69), 'fin-c'), (136., 111., (.8, -.6), 'mag'), (192., 163., (.05, -1.), 'fin-b'), (241., 165., (-.5, -.87), 'fin-d'), (294., 96., (-.86, -.5), 'fin-r')): flieger(B, x, y, d, f)
+    for x, y, d, f in ((-246.0, 34.8, (0.968, -0.252), 'fin-r'), (-140.4, 59.8, (0.98, 0.2), 'fin-a'), (101.0, 83.0, (0.72, -0.69), 'fin-c'), (136.0, 111.0, (0.8, -0.6), 'mag'), (183.7, 158.3, (0.742, -0.671), 'fin-b'), (234.2, 162.4, (0.176, -0.984), 'fin-d'), (279.7, 100.0, (0.09, -0.996), 'fin-r')): flieger(B, x, y, d, f)
     # Vorfeldwagen, Lichtmasten
-    for i, (x, y) in enumerate(((-150., 26.), (-140., 30.), (-130., 35.), (-16., 118.), (-8., 118.), (62., 52.), (70., 52.), (78., 53.), (86., 53.), (118., 86.), (210., 142.), (258., 104.))): B.kasten(x, y, .5, 5., 2.2, 1.7, ('ws', 'gelb', 'zugs')[i % 3]); B.kasten(x + .4, y - .1, 0, 1., 2.4, .8, 'dark'); B.kasten(x + 3.6, y - .1, 0, 1., 2.4, .8, 'dark')
+    for i, (x, y) in enumerate(((-150., 26.), (-140., 30.), (-130., 35.), (-16., 118.), (-8., 118.), (62., 52.), (70., 52.), (78., 53.), (86., 53.), (118., 86.), (210., 142.), (258., 104.))): wagen(B, x, y, ('ws', 'gelb', 'zugs')[i % 3])
     for x, y in ((-200., 60.), (-104., 116.), (44., 112.), (120., 150.), (262., 140.)): B.stab((x, y, 0), (x, y, 26.), .25, R, 8); B.kasten(x - 2.4, y - .3, 26., 4.8, .6, .5, 'zugd'); [B.kasten(x - 2.2 + k * 1.2, y - .5, 25.6, .8, .5, .4, 'scheinw') for k in range(4)]
 def auto(B, x, y, z, w, i):
     c, s = math.cos(w), math.sin(w); P = lambda u, v: (x + u * c - v * s, y + u * s + v * c); m = ('auto1', 'auto2', 'auto3', 'ws', 'blau')[i % 5]; q = lambda a, b, d: [P(-a, d), P(b, d), P(b, -d), P(-a, -d)]
     B.prisma(q(2.1, 2.1, .88), z + .3, z + .85, m); A, C = q(1.5, .9, .82), q(1.1, .4, .7); [B.f([(*A[k], z + .85), (*A[(k + 1) % 4], z + .85), (*C[(k + 1) % 4], z + 1.42), (*C[k], z + 1.42)], 'dark') for k in range(4)]; B.f([(*p, z + 1.42) for p in C], m); [rad(B, lambda a, b, h: (*P(a, b), z + h), u, v, .31, .31, .2, 8) for u in (-1.3, 1.3) for v in (-.8, .8)]
+def _an(q): r = (math.sin(q * 91.7) * 4375.5) % 1; return 0. if r < .5 else .5 if r < .62 else 1. if r < .85 else 1.9
 def rad(B, P, l, q, z, r, b, n=12):        # Rad mit geschlossenen Flanken und Felge; P(längs, quer, hoch) → Modellpunkt
     W = np.linspace(0, 2 * pi, n + 1)[:-1]; K = lambda w, rr, o: P(l + rr * math.cos(w), q + o, z + rr * math.sin(w))
     for i in range(n): B.net.face([B.T(p) for p in (K(W[i], r, -b / 2), K(W[(i + 1) % n], r, -b / 2), K(W[(i + 1) % n], r, b / 2), K(W[i], r, b / 2))], 'dark')
     for o in (-1, 1): B.net.face([B.T(K(w, r, o * b / 2)) for w in W], 'dark'); B.net.face([B.T(K(w, r * .5, o * (b / 2 + .03))) for w in W], 'zugs')
+def wagen(B, x, y, m):        # Vorfeldlaster: Fahrgestell, Kofferaufbau, Fahrerhaus mit Scheiben, runde Räder
+    B.kasten(x, y + .2, .45, 5.2, 1.8, .3, 'dark', 'dark', 'dark'); B.kasten(x, y, .75, 3.6, 2.2, 1.75, m, m, m); B.kasten(x + 3.72, y + .1, .6, 1.5, 2., .75, m, m, m)
+    A = [(x + 3.76, y + .14), (x + 5.18, y + .14), (x + 5.18, y + 2.06), (x + 3.76, y + 2.06)]; C = [(x + 3.8, y + .24), (x + 4.8, y + .24), (x + 4.8, y + 1.96), (x + 3.8, y + 1.96)]
+    for k in range(4): B.f([(*A[k], 1.35), (*A[(k + 1) % 4], 1.35), (*C[(k + 1) % 4], 2.1), (*C[k], 2.1)], 'dark')
+    B.f([(*p, 2.1) for p in C], m); [B.f([(x + 5.23, y + v, .85), (x + 5.23, y + v + .3, .85), (x + 5.23, y + v + .3, 1.02), (x + 5.23, y + v, 1.02)], 'lant') for v in (.25, 1.65)]; [rad(B, lambda a, b, h: (x + a, y + b, h), u, v, .42, .42, .28, 10) for u in (.95, 4.35) for v in (.2, 2.)]
 def rundschrift(B, x, y, text, h, z0, rad_, n):      # Schrift liegt auf den schrägen Flächen eines n-eckigen Kegels (Mitte bei +x)
     from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
     G = sg.Polygon()
@@ -124,7 +141,7 @@ def flieger(B, x, y, d, fin):       # A320: 37,6 m lang, 35,8 m Spannweite; d = 
         e = s * 5.75; loft([(a, b, b, e, 1.8) for a, b in ((5.72, 1.04), (5.55, 1.13), (5.2, 1.18))], 'zugs'); loft([(a, b, b, e, 1.8) for a, b in ((5.2, 1.18), (4.2, 1.2), (3.2, 1.16), (2.2, .96))], W); loft([(a, b, b, e, 1.8) for a, b in ((5.72, 1.04), (5.5, .95), (4.7, .93))], 'zugs'); kappe(4.72, .93, .93, e, 1.8, 'dark'); loft([(4.7, .3, .3, e, 1.8), (5., .22, .22, e, 1.8), (5.2, .02, .02, e, 1.8)], 'zugs')
         for w in np.linspace(0, 2 * pi, 19)[:-1]: c1, s1, c2, s2 = math.cos(w), math.sin(w), math.cos(w + .16), math.sin(w + .16); fl([P(4.76, e + .28 * c1, 1.8 + .28 * s1), P(4.76, e + .28 * c2, 1.8 + .28 * s2), P(4.8, e + .9 * math.cos(w + .28), 1.8 + .9 * math.sin(w + .28)), P(4.8, e + .9 * math.cos(w + .14), 1.8 + .9 * math.sin(w + .14))], 'zugd')
         kappe(2.24, .97, .97, e, 1.8, 'zugd'); loft([(2.24, .62, .62, e, 1.8), (1.3, .46, .46, e, 1.8), (.6, .04, .04, e, 1.8)], 'zugd')
-        Fp = [(4.6, 2.85), (3.2, 3.6), (-.6, 3.4), (.4, 2.7), (2.2, 2.5)]; [fl([P(l, e + o * .16, z) for l, z in Fp], W) for o in (1, -1)]; [fl([P(a[0], e - .16, a[1]), P(a[0], e + .16, a[1]), P(b[0], e + .16, b[1]), P(b[0], e - .16, b[1])], W) for a, b in zip(Fp, Fp[1:] + Fp[:1])]
+        Fp = [(4.6, 2.85), (2.6, 3.1), (-.4, 3.02), (.4, 2.7), (2.2, 2.5)]; [fl([P(l, e + o * .16, z) for l, z in Fp], W) for o in (1, -1)]; [fl([P(a[0], e - .16, a[1]), P(a[0], e + .16, a[1]), P(b[0], e + .16, b[1]), P(b[0], e - .16, b[1])], W) for a, b in zip(Fp, Fp[1:] + Fp[:1])]
         for i in range(29):        # Kabinenfenster
             l = 12.5 - i * .8
             if l < -9.6: break

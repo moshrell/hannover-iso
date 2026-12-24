@@ -26,6 +26,10 @@ def saeule_k(B, x, y, z0, z1, r, mat, ion=False, quer=False):       # kanneliert
         for k in (-1, 1): c = (0, k * r * 1.12) if quer else (k * r * 1.12, 0); e = (r * 1.1, 0) if quer else (0, r * 1.1); B.stab((x + c[0] - e[0], y + c[1] - e[1], z1 - r * .72), (x + c[0] + e[0], y + c[1] + e[1], z1 - r * .72), r * .38, mat, 10); [B.f([(x + c[0] + v * e[0] + (0 if quer else r * .38 * math.cos(a)), y + c[1] + v * e[1] + (r * .38 * math.cos(a) if quer else 0), z1 - r * .72 + r * .38 * math.sin(a)) for a in np.linspace(0, 2 * pi, 11)[:-1]], mat) for v in (-1, 1)]
 def bogenloch(c, r, z0, zs, n=14): return [(c - r, z0)] + [(c - r * math.cos(a), zs + r * math.sin(a)) for a in np.linspace(0, pi, n + 1)] + [(c + r, z0)]
 def vase(B, x, y, z, h, mat): B.dreh(x, y, [(z, h * .2), (z + h * .08, h * .2), (z + h * .14, h * .09), (z + h * .28, h * .08), (z + h * .38, h * .2), (z + h * .55, h * .36), (z + h * .78, h * .37), (z + h * .84, h * .33), (z + h * .92, h * .42), (z + h, h * .44), (z + h, h * .34), (z + h * .85, .02)], mat, 14)
+def kern(B, x0, x1, y0, y1, z0, z1):       # lichtdichter Kern hinter den Fenstern: sonst leuchten ihre Rückseiten die Wände von innen an und das Einbrennen hält die Innenseite für außen (dunkle Felder)
+    Q = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]
+    for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; B.net.face([B.T(p) for p in ((*a, z0), (*b, z0), (*b, z1), (*a, z1))], 'dark')
+    for z in (z0, z1): B.net.face([B.T((*p, z)) for p in Q], 'dark')
 def bau(B):
     D, H, S, K, R = 'sg', 'st', 'sl', 'cu', 'gru'
     zt = 17.8
@@ -136,3 +140,4 @@ def bau(B):
     q0 = [(*p, zn + .3) for p in E]; g = 4.; q1 = [(x0 + g, y1 - g, 23.), (x1 - g, y1 - g, 23.), (x1 - g, y0 + g, 23.), (x0 + g, y0 + g, 23.)]; [B.f([q0[i], q0[(i + 1) % 4], q1[(i + 1) % 4], q1[i]], S) for i in range(4)]; [B.f([q1[i], q1[(i + 1) % 4], (cx, cy, 25.4)], 'mil', .5) for i in range(4)]; [B.leiste([q0[i], q1[i], (cx, cy, 25.4)], .25, .12, 'blei', (q0[i][0] - cx, q0[i][1] - cy, 12)) for i in range(4)]
     # Hofanbau Ost
     B.kasten(13.6, -11., 0, 8.6, 24.6, 4.6, 'be', 'rf')
+    for q in [(-10.4, 9, 13.8, 31.7, 0.3, 25), (-31, -12, 14.1, 29.5, 0.3, 17.5), (10.6, 30.8, 14.1, 29.5, 0.3, 17.5), (-31.2, -9.6, -28.9, -14.1, 0.3, 17.5), (9.4, 30.8, -28.9, -14.1, 0.3, 17.5), (22.7, 38.7, -12.6, 12.2, 0.3, 17.5), (-39.7, -24.1, -12.6, 12.2, 0.3, 17.5), (-40.8, -32.6, 13.6, 30.6, 0.3, 20.4), (32.2, 39.8, 13.6, 30.6, 0.3, 20.4), (-40.8, -32.6, -30, -14, 0.3, 20.4), (32.2, 39.8, -30, -14, 0.3, 20.4), (-8, 7.8, -32.2, -14.2, 0.3, 19.2)]: kern(B, *q)

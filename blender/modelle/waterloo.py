@@ -18,10 +18,10 @@ def viktoria(h):       # Siegesgöttin als Plastik: weiche Vereinigung runder Ke
     band = [k((.27 * math.cos(a), .22 * math.sin(a) + .02, 2.0), (.27 * math.cos(b), .22 * math.sin(b) + .02, 2.0), .035, .035) for a, b in zip(np.linspace(0, 2 * pi, 13), np.linspace(0, 2 * pi, 13)[1:])]
     flug = []
     for s in (1, -1):
-        W = [np.array(p) for p in ((s * .12, -.2, 2.42), (s * .5, -.42, 2.75), (s * .72, -.62, 3.35), (s * .82, -.78, 3.95))]; flug += [k(W[0], W[1], .1, .085), k(W[1], W[2], .085, .065), k(W[2], W[3], .065, .04)]
-        for i in range(11): t = i / 10 * 2.9; j = min(2, int(t)); p = W[j] + (W[j + 1] - W[j]) * (t - j); a = -.75 + 2.1 * (i / 10) ** .9; l = .62 + .16 * math.sin(i / 10 * pi); flug.append(k(p, p + np.array([s * l * math.cos(a), -.24, l * math.sin(a)]), .07, .045))
+        W = [np.array(p) for p in ((s * .12, -.2, 2.42), (s * .5, -.42, 2.75), (s * .72, -.6, 3.18), (s * .84, -.76, 3.62))]; flug += [k(W[0], W[1], .1, .085), k(W[1], W[2], .085, .065), k(W[2], W[3], .065, .04)]
+        for i in range(19): i /= 1.8; t = i / 10 * 2.9; j = min(2, int(t)); p = W[j] + (W[j + 1] - W[j]) * (t - j); a = -.75 + 2.1 * (i / 10) ** .9; l = .62 + .16 * math.sin(i / 10 * pi); flug.append(k(p, p + np.array([s * l * math.cos(a), -.24, l * math.sin(a)]), .085, .06))
     d = weich([weich(rock, .06), weich(leib, .09)], .08); d = weich([d, weich(beine, .05)], .05); d = weich([d, weich(kopf, .05)], .05); d = weich([d, weich(arme, .06)], .05); d = np.minimum(d, weich(band, .02)); d = weich([d, weich(flug, .045)], .04)
-    d = np.minimum(d, np.minimum(kranz((.62, .24, 3.72), .25, .055, (.25, 1, 0)), kranz((-.86, .24, 1.4), .25, .055, (.5, 1, 0)))); v, f, n, _ = measure.marching_cubes(d, 0., spacing=(h,) * 3); return v + lo, f
+    d = np.minimum(d, np.minimum(kranz((.62, .24, 3.72), .25, .065, (.25, 1, 0)), kranz((-.86, .24, 1.4), .25, .065, (.5, 1, 0)))); v, f, n, _ = measure.marching_cubes(d, 0., spacing=(h,) * 3); return v + lo, f
 def bau(B):
     D, H, K = 'sg', 'st', 'cu'; Q = lambda r, z: [(-r, r, z), (r, r, z), (r, -r, z), (-r, -r, z)]
     def prof(P, mat=H):
@@ -33,20 +33,20 @@ def bau(B):
     G = [(-8.9, 8.9), (8.9, 8.9), (8.9, -8.9), (-8.9, -8.9)]; L = 17.8
     for i in range(4):
         a, b = np.array(G[i]), np.array(G[(i + 1) % 4]); u = (b - a) / L
-        for k in range(8): p = a + u * L * k / 8; B.kasten(p[0] - .11, p[1] - .11, .68, .22, .22, .16, 'iron'); B.dreh(*p, [(.82, .075), (1.95, .07), (1.98, .12), (2.05, .12), (2.08, .05), (2.16, .1), (2.26, .1), (2.36, .02)], 'iron', 8)
+        for k in range(7): p = a + u * L * k / 7; B.kasten(p[0] - .11, p[1] - .11, .68, .22, .22, .16, 'iron'); B.dreh(*p, [(.82, .075), (1.95, .07), (1.98, .12), (2.05, .12), (2.08, .05), (2.16, .1), (2.26, .1), (2.36, .02)], 'iron', 8)
         [B.leiste([(*a, z), (*b, z)], .05, .05, 'iron') for z in (.86, 1.62, 1.8)]; [B.leiste([(*a, z - .002), (*b, z - .002)], .05, .05, 'iron', (0, 0, -1)) for z in (.86, 1.62, 1.8)]
-        [B.stab((*(a + u * L * k / 88), .8), (*(a + u * L * k / 88), 1.95), .016, 'iron', 4) for k in range(88) if k % 11]
+        [B.stab((*(a + u * L * k / 84), .8), (*(a + u * L * k / 84), 1.95), .016, 'iron', 4) for k in range(84) if k % 12]
     # ---- Sockelblock mit Karnies, auf der Türseite (Süden) für den Eingang unterbrochen ----
     tb = 1.05; ps = 3.32; hd = 2.72; N = [(-tb, hd - .1), (-tb, ps), (-ps, ps), (-ps, -ps), (ps, -ps), (ps, ps), (tb, ps), (tb, hd - .1)]
-    B.prisma(N, .66, 2.1, 'dh', H); B.f([(-tb - .1, hd - .15, .7), (tb + .1, hd - .15, .7), (tb + .1, hd - .15, 2.7), (-tb - .1, hd - .15, 2.7)], D)
+    B.prisma(N, .66, 2.1, 'dh', H); B.f([(-tb - .1, hd - .15, .7), (tb + .1, hd - .15, .7), (tb + .1, hd - .15, 3.1), (-tb - .1, hd - .15, 3.1)], D)
     W = [(tb, ps), (ps, ps), (ps, -ps), (-ps, -ps), (-ps, ps), (-tb, ps)]; I = lambda d: [(tb, ps - d), (ps - d, ps - d), (ps - d, -ps + d), (-ps + d, -ps + d), (-ps + d, ps - d), (-tb, ps - d)]; KP = [(0., 2.02), (-.07, 2.02), (-.07, 2.12), (.02, 2.2), (.10, 2.27), (.26, 2.36), (.42, 2.52), (.62, 2.6), (.75, 2.6)]
     for (d, z), (e, y) in zip(KP, KP[1:]):
         A, C = I(d), I(e); [B.f([(*A[i], z), (*A[i + 1], z), (*C[i + 1], y), (*C[i], y)], H) for i in range(5)]
-    for s in (0, -1): B.f([(*I(d)[s], z) for d, z in KP], H)
+    for s in (0, -1): B.f([(*I(d)[s], z) for d, z in KP + [(.75, 2.02)]], H)
     # ---- Postament: Nischen mit Kanonenrohren, Tafeln, Tür mit Verdachung ----
     z0, z1 = 2.55, 6.95; no = lambda w, h, k=12: [(-w / 2, 0), (w / 2, 0)] + [(w / 2 * math.cos(pi * i / k), h - w / 2 + w / 2 * math.sin(pi * i / k)) for i in range(k + 1)]; zn = 2.95; P = no(.72, 2.6)
     for i, n in enumerate(((0, 1), (1, 0), (0, -1), (-1, 0))):
-        n = np.array(n, float); u = np.array([n[1], -n[0]]); X = lambda x, z, d=0.: (*(n * (hd + d) + u * x), z); g = sg.box(-hd, z0, hd, z1)
+        n = np.array(n, float); u = np.array([n[1], -n[0]]); X = lambda x, z, d=0.: (*(n * (hd + d) + u * x), z); g = sg.box(-hd, z0, hd, z1) if i else sg.box(-hd, z0, hd, z1).difference(sg.box(-.54, 0, .54, 3.))
         def pl(q, mat, d0, d1):       # aufgesetzte Platte mit Rändern
             B.platte(X(0, 0, d1), (*u, 0), (0, 0, 1), q, mat, 0., (*n, 0))
             for R in [q.exterior, *q.interiors]: C = list(R.coords); [B.f([X(*p, d0), X(*r, d0), X(*r, d1), X(*p, d1)], mat) for p, r in zip(C, C[1:])]
@@ -57,7 +57,7 @@ def bau(B):
             zt = zn + 1.16; B.stab(tuple(np.array([*c, zt]) - [*(u * .25), 0]), tuple(np.array([*c, zt]) + [*(u * .25), 0]), .055, 'brr', 8)
         B.platte(X(0, 0), (*u, 0), (0, 0, 1), g, D, 0., (*n, 0))
         if i:       # Namenstafel: gerahmt, Zeilen
-            a, b = sg.box(-1.42, 3., 1.42, 5.62), sg.box(-1.3, 3.12, 1.3, 5.5); pl(a.difference(b), H, -.02, .09); pl(b, 'pl', -.02, .035); B.schrift(X(0, 5.29), n, .1, 'KÖNIGLICH HANNOVERSCHE TRUPPEN' if i < 3 else 'KÖNIGLICH DEUTSCHE LEGION', 'dh', 0., 'serif', .06)
+            a, b = sg.box(-1.42, 3., 1.42, 5.62), sg.box(-1.3, 3.12, 1.3, 5.5); pl(a.difference(b), H, -.02, .09); pl(b, 'pl', -.02, .035); B.schrift(X(0, 5.31), n, .072, 'KÖNIGLICH HANNOVERSCHE TRUPPEN' if i < 3 else 'KÖNIGLICH DEUTSCHE LEGION', 'dh', 0., 'serif', .06)
             r = np.random.default_rng(i)
             for k in range(19):
                 z = 5.13 - .102 * k; kurz = k % 5 == 0; x = -.55 if kurz else -1.16
@@ -73,7 +73,7 @@ def bau(B):
     prof([(7.55, 2.56), (8.36, 2.56), (8.38, 2.6), (8.46, 2.6)]); B.f(Q(2.6, 8.46), H)
     TW = [(8.44, 2.2), (8.5, 2.36), (8.64, 2.46), (8.78, 2.42), (8.9, 2.26), (8.94, 2.14), (9.02, 2.16), (9.12, 2.1), (9.27, 1.95), (9.3, 1.9)]; B.dreh(0, 0, TW, H)      # Wulst als Eichenlaubkranz
     for i in range(48):
-        for j, (z, r) in enumerate(((8.55, 2.42), (8.68, 2.47), (8.8, 2.41))): a = 2 * pi * (i + .5 * (j % 2)) / 48; c = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-c[1], c[0], 0]); p = c * r + [0, 0, z]; B.f([tuple(p - t * .15), tuple(p + c * .06 - [0, 0, .06]), tuple(p + t * .15)], H); B.f([tuple(p + t * .15), tuple(p + c * .06 - [0, 0, .06]), tuple(p + c * .05 + [0, 0, .06]), tuple(p + [0, 0, .07])], H); B.f([tuple(p - t * .15), tuple(p + [0, 0, .07]), tuple(p + c * .05 + [0, 0, .06]), tuple(p + c * .06 - [0, 0, .06])], H)
+        for j, (z, r) in enumerate(((8.55, 2.42), (8.68, 2.47), (8.8, 2.41))): a = 2 * pi * (i + .5 * (j % 2)) / 48; c = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-c[1], c[0], 0]); p = c * r + [0, 0, z]; B.f([tuple(p - t * .15), tuple(p + c * .035 - [0, 0, .06]), tuple(p + t * .15)], H); B.f([tuple(p + t * .15), tuple(p + c * .035 - [0, 0, .06]), tuple(p + c * .05 + [0, 0, .06]), tuple(p + [0, 0, .07])], H); B.f([tuple(p - t * .15), tuple(p + [0, 0, .07]), tuple(p + c * .05 + [0, 0, .06]), tuple(p + c * .035 - [0, 0, .06])], H)
     # ---- dorischer Schaft mit Kanneluren ----
     z0, z1 = 9.25, 34.6; R = lambda z: 1.93 - .33 * ((z - z0) / (z1 - z0)) ** 1.6; n = 20; T = np.linspace(z0, z1, 14)
     for za, zb in zip(T, T[1:]):

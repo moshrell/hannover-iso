@@ -26,6 +26,10 @@ def saeule_k(B, x, y, z0, z1, r, mat, ion=False, quer=False):       # kanneliert
         for k in (-1, 1): c = (0, k * r * 1.12) if quer else (k * r * 1.12, 0); e = (r * 1.1, 0) if quer else (0, r * 1.1); B.stab((x + c[0] - e[0], y + c[1] - e[1], z1 - r * .72), (x + c[0] + e[0], y + c[1] + e[1], z1 - r * .72), r * .38, mat, 10); [B.f([(x + c[0] + v * e[0] + (0 if quer else r * .38 * math.cos(a)), y + c[1] + v * e[1] + (r * .38 * math.cos(a) if quer else 0), z1 - r * .72 + r * .38 * math.sin(a)) for a in np.linspace(0, 2 * pi, 11)[:-1]], mat) for v in (-1, 1)]
 def silhouette(B, x, y, z, P, d, mat, u=(1, 0)):       # flache Plastik aus Umriss: Mitte (x, y), Fuß z, Dicke d, Richtung u
     u = np.array(u, float); m = np.array([-u[1], u[0]]); c = np.array([x, y]) + m * d / 2; B.loch(c - u * 5, c + u * 5, z, [(5 + a, b) for a, b in P], [], d, mat)
+def kern(B, x0, x1, y0, y1, z0, z1):       # lichtdichter Kern hinter den Fenstern: sonst leuchten ihre Rückseiten die Wände von innen an und das Einbrennen hält die Innenseite für außen (dunkle Felder)
+    Q = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]
+    for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; B.net.face([B.T(p) for p in ((*a, z0), (*b, z0), (*b, z1), (*a, z1))], 'dark')
+    for z in (z0, z1): B.net.face([B.T((*p, z)) for p in Q], 'dark')
 def bau(B):
     D, H = 'plg', 'st'; X, y0, y1 = 25.4, -9.4, 9.; zt, zf = 16.4, 21.2; x0 = -25.8; F = 'gru'
     AX = [2.55 + i * 4.05 for i in range(4)]; L0 = X - x0; m = L0 / 2
@@ -89,3 +93,4 @@ def bau(B):
     O = [(x0 - 5.3 * math.sin(t), cy - 5.3 * math.cos(t), 11.4) for t in np.linspace(0, pi, 16)]; B.leiste(O, .5, .3, H); kranz(B, [p[:2] for p in O], [(-.75, 11.34), (.2, 11.34), (.28, 11.4), (.28, 11.72), (-.3, 11.76)], H, False); [B.f([O[i], O[i + 1], (x0, cy, 12.1)], 'blei') for i in range(15)]
     # Verbindungsbau Nord (gekürzt)
     q = [(-5.2, -10.3), (-5.2, -18.), (3.2, -18.), (3.2, -10.3)][::-1]; B.zug(q, 0, 7.2, D, lambda i, L: [ges(.9), ges(3.8), *[t for z in (1.4, 4.5) for t in reihe(3 if L < 8 else 3, z, 1.2, 1.8, r=F)(L)]], False); kranz(B, q, [(0, 6.85), (.1, 6.9), (.3, 7.1), (.3, 7.3), (-.4, 7.35)], H, False); B.f([(*p, 7.3) for p in q], 'rf')
+    for q in [(-25, 24.7, -8.6, 8.3, 0.3, 16.2)]: kern(B, *q)

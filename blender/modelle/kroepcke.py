@@ -43,7 +43,7 @@ def bau(B):
     for i, (nx, ny) in enumerate(N):
         n = np.array([nx, ny, 0.]); u = np.array([ny, -nx, 0.]); P = lambda s, z, e=0.: tuple(n * (a + .1 + e) + u * s + [0, 0, z]); f = lambda s0, s1, za, zb, e, m, l=0.: (B.f([P(s0, za, e), P(s1, za, e), P(s1, zb, e), P(s0, zb, e)], m, l), B.f([P(s0, zb, e), P(s1, zb, e), P(s1, za, e), P(s0, za, e)], m, l))
         for k in range(5): z = 2.2 + k * .465; q = lambda s, h, e=0.: tuple(n * (.34 + e) + u * s + [0, 0, h]); B.f([q(-.34, z), q(.34, z), q(.34, z + .42), q(-.34, z + .42)], farb[i % 2][k], 1.); B.f([q(-.3, z - .05), q(.3, z - .05), q(.3, z, -.04), q(-.3, z, -.04)], 'dark'); B.schrift(q(0, z + .335), n, .05, wort[i % 2][k], 'dark', 0., 'sans', .008); B.platte(q(0, z + .16, .008), u, (0, 0, 1), bild[i % 2][k], 'dark', 0., n)
-        for s0, s1 in ((-.84, -.6), (.6, .84)): f(s0, s1, 1.95, 4.75, -.02, D); B.f([P(s0 if s0 > 0 else s1, 1.95, -.02), P(s0 if s0 > 0 else s1, 1.95, -.2), P(s0 if s0 > 0 else s1, 4.75, -.2), P(s0 if s0 > 0 else s1, 4.75, -.02)], D)
+        for s0, s1 in ((-.84, -.6), (.6, .84)): B.prisma([tuple(P(v, 0, e)[:2]) for v, e in ((s0, -.02), (s1, -.02), (s1, -.3), (s0, -.3))], 1.95, 4.75, D)
         B.leiste([P(-.64, 2.1, .03), P(.64, 2.1, .03), P(.64, 4.42, .03), P(.5, 4.6, .03), P(-.5, 4.6, .03), P(-.64, 4.42, .03)], .13, .06, D, n, True); B.leiste([P(-.57, 2.17, .05), P(.57, 2.17, .05), P(.57, 4.4, .05), P(.46, 4.54, .05), P(-.46, 4.54, .05), P(-.57, 4.4, .05)], .03, .03, G, n, True)
         for s in (-.82, .82):      # Rosetten und Sterne auf den Pfeilern
             for k, z in enumerate(np.linspace(2.2, 4.5, 7)):

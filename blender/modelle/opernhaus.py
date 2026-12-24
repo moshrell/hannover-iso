@@ -31,6 +31,10 @@ def silhouette(B, x, y, z, P, d, mat, u=(1, 0)):       # flache Plastik aus Umri
 def leuchter(B, x, y, z):       # gusseiserner Kandelaber mit drei Laternen
     G = 'patd'; B.dreh(x, y, [(z, .42), (z + .12, .42), (z + .2, .3), (z + .5, .2), (z + .62, .26), (z + .75, .14), (z + 1.1, .11), (z + 1.2, .15), (z + 1.3, .08), (z + 3.1, .06), (z + 3.2, .13), (z + 3.35, .07), (z + 4.1, .05)], G, 10)
     for i in range(3): a = 2 * pi * i / 3 + .5; c, q = x + .75 * math.cos(a), y + .75 * math.sin(a); B.leiste([(x, y, z + 3.25), (x + .4 * math.cos(a), y + .4 * math.sin(a), z + 3.1), (c, q, z + 3.4)], .07, .07, G); B.dreh(c, q, [(z + 3.38, .12), (z + 3.45, .16)], G, 8); B.dreh(c, q, [(z + 3.45, .15), (z + 3.75, .27), (z + 3.95, .27)], 'lant', 8); B.dreh(c, q, [(z + 3.93, .32), (z + 4.05, .24), (z + 4.2, .08), (z + 4.35, .02)], G, 8)
+def kern(B, x0, x1, y0, y1, z0, z1):       # lichtdichter Kern hinter den Fenstern: sonst leuchten ihre Rückseiten die Wände von innen an und das Einbrennen hält die Innenseite für außen (dunkle Felder)
+    Q = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]
+    for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; B.net.face([B.T(p) for p in ((*a, z0), (*b, z0), (*b, z1), (*a, z1))], 'dark')
+    for z in (z0, z1): B.net.face([B.T((*p, z)) for p in Q], 'dark')
 def bau(B):
     D, H, P, K = 'sg', 'st', 'pls', 'cu'
     def zahn(pts, z, n, mat=H, a=.62, h=.32, t=.42):       # Zahnschnitt/Konsolen unter dem Hauptgesims
@@ -128,3 +132,4 @@ def bau(B):
     B.leiste([(0, y0 - .6, zr + .75), (0, y1 + .6, zr + .75)], .5, .16, K)
     for x, y, a, b in ((-7, -18, 4., 7.), (5, -14, 5., 3.), (-10, 10, 2.4, 2.4), (8, 14, 2.4, 2.4), (6, -26, 4., 2.)): z = zr - abs(x) / X * (zr - zh); B.kasten(x - a / 2, y - b / 2, z - .8, a, b, 1.9, K)
     B.stab((0, y1 - .5, zr + 3), (0, y1 - .5, zr + 9), .06, 'ws')
+    for q in [(-15, 15, -30.4, 24.8, 0.3, 30), (16.2, 23.4, -30.4, 24.8, 0.3, 18.6), (32.6, 41.4, -30.4, 24.8, 0.3, 18.6), (-41.4, -34.6, -30.4, 24.8, 0.3, 18.6), (-21.4, -16.2, -30.4, 24.8, 0.3, 18.6), (-14.4, 14.4, 25.9, 32.9, 0.3, 18), (-15, 15, -39.8, -31.4, 0.3, 19)]: kern(B, *q)
