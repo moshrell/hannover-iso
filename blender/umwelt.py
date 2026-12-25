@@ -53,10 +53,10 @@ def neuesRathaus(d):
     return net, G, [(x + .22, y + .22, 4.0) for x, y in L]
 def umwelt(name, d, net=None):
     if name == 'neuesRathaus': return neuesRathaus(d)
-    import stadtbild; return stadtbild.stadt(name, d, net)
+    import stadtbild; return stadtbild.grund(name, d, net)
 def stadtlichter(name, d, weit=5200.):       # Straßenlaternen entlang der echten Straßen (OSM) und einzelne Fenster ringsum: base64 von int16 [x, y, z in dm, Art]; y wie im Betrachter gespiegelt
     import base64
-    ab0, fe0 = (175, 230) if name == 'neuesRathaus' else (136, 150)
+    import stadtbild; ab0, fe0 = (175, 230) if name == 'neuesRathaus' else (stadtbild.KONF[name]['stadt'],) * 2
     D = mitte(); cx, cy = d['cx'], d['cy']; r = random.Random(9); Q = []
     for k, schritt, ab in (('a', 34, 11), ('b', 34, 8), ('c', 38, 6), ('d', 46, 4), ('f', 90, 2)):
         for l in D['rd'].get(k, []):

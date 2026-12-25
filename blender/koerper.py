@@ -27,26 +27,6 @@ def flicken(P, Nn, L1, L0, r=2.6):      # schwarze Stellen (Fühler steckt in ei
         d = dk[a:a + 20000]; w, j = T.query(F(d), k=10, distance_upper_bound=r); ok = np.isfinite(w); n = ok.sum(1); m = n >= 5; j = np.where(ok, j, 0); g = gt[j]; W = np.where(ok, 1 / (w + .25), 0)[..., None]; f_ = W.sum(1); f_[f_ == 0] = 1
         L1[d[m]] = np.maximum(L1[d], (L1[g] * W).sum(1) / f_ * .8)[m]; L0[d[m]] = np.maximum(L0[d], (L0[g] * W).sum(1) / f_ * .8)[m]
     return L1, L0
-def nachbarhaus(P, Nn, namen, L1, L0):      # Häuser ringsum: Rauschen auf den Wänden mitteln, Fensterrahmen (von der Scheibe verdeckt gemessen) nehmen das Licht der Wand dahinter
-    from scipy.spatial import cKDTree
-    wand = np.flatnonzero(np.isin(namen, ('hwa', 'hwb', 'hwc', 'hwz'))); ra = np.flatnonzero(namen == 'hrm')
-    if not len(wand): return L1, L0
-    F = lambda i, s=1: np.concatenate([P[i], Nn[i] * 9. * s], 1); T = cKDTree(F(wand)); L1, L0 = L1.copy(), L0.copy()
-    nz = L0[wand].sum(1); dk = wand[nz < .012]; he = wand[nz > .03]       # ganze Wände ohne Licht (Seite falsch erkannt): Himmels- und Straßenlicht gleich gerichteter Wände in der Nähe
-    if len(dk) and len(he) > 40:
-        T2 = cKDTree(F(he)); w, j = T2.query(F(dk, 1), k=24); w2, j2 = T2.query(F(dk, -1), k=24); nm_ = np.where((w2.mean(1) < w.mean(1))[:, None], j2, j)
-        for L in (L1, L0): L[dk] = np.median(L[he[nm_]], 1)
-        print('Nachbarwände ohne Licht', len(dk), 'von', len(wand))
-    A, B = L1[wand], L0[wand]
-    for z, k, weit, si in ((wand, 14, 5.5, 1), (ra, 6, 4., 1), (ra, 6, 4., -1)):      # Rahmen, deren Seite falsch erkannt wurde, stehen verkehrt herum
-        if not len(z): continue
-        w, j = T.query(F(z, si), k=k, distance_upper_bound=weit); ok = np.isfinite(w); g = np.where(ok, np.exp(-np.where(ok, w, 0) ** 2 / 8), 0)[..., None]; j = np.where(ok, j, 0); s = g.sum(1); m = s[:, 0] > 0
-        for L, Q in ((L1, A), (L0, B)): v = np.sort((np.minimum(Q[j], np.median(Q[j], 1, keepdims=True) * 4 + .02) * g), 1).sum(1) / np.maximum(s, 1e-6); L[z[m]] = v[m]
-    fl = np.flatnonzero(np.isin(namen, ('pave', 'kie')) & (P[:, 2] > 4.4) & (P[:, 2] < 5.5))       # Bahnsteige und Gleisbett: Lichtpunkte der Dachleuchten weich verteilen
-    if len(fl) > 200:
-        w, j = cKDTree(P[fl]).query(P[fl], k=40, distance_upper_bound=7.); ok = np.isfinite(w); g = np.where(ok, np.exp(-np.where(ok, w, 0) ** 2 / 14), 0)[..., None]; j = np.where(ok, j, 0)
-        for L in (L1, L0): Q = L[fl]; L[fl] = (np.minimum(Q[j], np.median(Q[j], 1, keepdims=True) * 3 + .03) * g).sum(1) / g.sum(1)
-    return L1, L0
 def koerper(name, spp=96):
     t0 = time.time(); s = szene(); bau.FEIN = 2.6; c = s.collection; import licht, modell; alt_ = modell._lit; modell._lit = (licht.fensterlicht(name) if licht.lichter(name) else None) or alt_; d, net = wahrzeichen(name, c); modell._lit = alt_; V = np.array(net.v); mx, my = d['cx'], d['cy']
     import umwelt as um_, lichtkarte as lk; plan = licht.lichter(name); glanz = None; NETZE = [net]
@@ -57,7 +37,7 @@ def koerper(name, spp=96):
         hh = float(V[:, 2].max()); rr = gr * 1.25; k_ = 7      # gleichmäßiges Grundlicht: große weiche Leuchten im Kreis
         for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), {'heizkraftwerklinden': .22, 'herrenhausen': 2.8, 'neuesRathaus': .95}.get(name, 1.7) * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
     # ---- Eckpunkte: Lage, Normale, Muster-Koordinaten, Material ----
-    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = [], [], [], [], [], [], [], [], [], []; FI = []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
+    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = [], [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
     NR = []
     for ni, N_ in enumerate(NETZE):
         A = np.array(N_.v, float); nam = {i: n for n, i in N_.mats.items()}; gl = {}
@@ -73,7 +53,7 @@ def koerper(name, spp=96):
             f = list(f); uv0 = N_.uv[off:off + len(f)]; off += len(f); n = FN[fi]
             if n is None: continue
             nm = nam[mi]
-            if nm not in ('wn', 'gwin') and not (ni and nm[:2] == 'hw'): li = zz = 0.
+            if nm not in ('wn', 'gwin'): li = zz = 0.
             if nm not in mats: mats.append(nm)
             m = mats.index(nm); q = A[f]; mid = q.mean(0); h = np.array([n[1], -n[0], 0]); lh = np.linalg.norm(h); T = h / lh if lh > .05 else ax; Bi = np.cross(n, T); Bi = -Bi if Bi[2] < -1e-6 else Bi
             idx = []
@@ -87,8 +67,8 @@ def koerper(name, spp=96):
                 if i is None:
                     i = key[k] = len(P); NR.append(ni); P.append(A[v]); Nn.append(nn); UV.append(uv); M.append(m); Lt.append(li); Z.append(zz); e = mid - A[v]; le = np.linalg.norm(e); W.append(A[v] + (e / le * min(.5, le * .35) if le > 1e-6 else 0)); CE.append(n); MI.append(mid)
                 idx.append(i)
-            for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1])); FI.append(fi if ni else -1)
-    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE, MI)); n = len(P); NR = np.array(NR); FI = np.array(FI); teile = getattr(NETZE[1], 'teile', []); eckig = getattr(NETZE[1], 'eckig', (0, 0)); LKU = np.zeros((n, 2), np.float32); LKF = np.zeros(n, bool); karten = None
+            for a in range(1, len(idx) - 1): IX.append((idx[0], idx[a], idx[a + 1]))
+    P, Nn, UV, M, Lt, Z, IX, W, CE, MI = (np.array(x) for x in (P, Nn, UV, M, Lt, Z, IX, W, CE, MI)); n = len(P); NR = np.array(NR); LKU = np.zeros((n, 2), np.float32); LKF = np.zeros(n, bool); karten = None
     if spp == 0: L1 = np.clip(.42 + .20 * (Nn @ [.5, .62, .3]), .05, 1)[:, None] * [1, .9, .75] * .8; L0 = L1 * .1 * [.6, .8, 1.5]; karten = (np.full((8, 8, 3), .3),) * 2 if plan else None; return ablegen(locals())
     # ---- Fühler: je Eckpunkt ein winziges Dreieck knapp über der Fläche; darauf wird gebacken. Zwei Seiten: Flächen dürfen verkehrt herum liegen ----
     rz = np.random.default_rng(3).random((n, 3))
@@ -119,7 +99,7 @@ def koerper(name, spp=96):
                 o = fuehler(CE[d_] * si, P[d_] + (MI[d_] - P[d_]) * t_, rz[d_]); q_ = backen(o, len(d_)); bpy.data.objects.remove(o); b_[j_][d_] = np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)
         for o_ in weg: o_.hide_render = False
         np.savez(ha, b=np.stack(b_).astype(np.float32))
-    um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True; um[(NR == 1) & np.isin(np.array(mats)[M], ('hwa', 'hwb', 'hwc', 'hwz', 'hrm'))] = False;      # Nachbarhäuser zeigen immer nach außen
+    um = np.zeros(n, bool); um[IX[b_[1][IX].sum(1) > b_[0][IX].sum(1) * 1.08].ravel()] = True;
     Nn = np.where(um[:, None], -Nn, Nn); CE = np.where(um[:, None], -CE, CE); s.cycles.samples = spp
     if plan:         # große ebene Flächen: eigene Eckpunkte mit Bildkoordinaten, Licht als Bild
         def seite(p_, n_):
@@ -128,7 +108,7 @@ def koerper(name, spp=96):
             for si in (1, -1): o = fuehler(n_ * si, p_, z_); q_ = backen(o, len(p_)); r_.append(np.maximum(q_[:, 2] - .3 * q_[:, 0], 0) + .02 * q_.sum(1)); bpy.data.objects.remove(o)
             for o_, h_ in zip(weg, st_): o_.hide_render = h_
             s.cycles.samples = spp; s.cycles.max_bounces = bo_; return r_
-        TI, TU, TN, LB_, LH_, GI = lk.teile(P, IX, M, CE, Nn, mats, seite=seite, fern=(np.hypot(*(P[IX].mean(1)[:, :2] - [mx, my]).T) > 125) | (FI >= (teile[0][0] if teile else 1 << 40)) | ((FI >= eckig[0]) & (FI < eckig[1])))      # eckig: Bahnsteige bekommen Licht je Eckpunkt, sonst wird das Bild zu groß
+        TI, TU, TN, LB_, LH_, GI = lk.teile(P, IX, M, CE, Nn, mats, seite=seite, fern=np.hypot(*(P[IX].mean(1)[:, :2] - [mx, my]).T) > 125)
         alt_ = IX[TI].ravel(); u_ = TU.reshape(-1, 2); _, eins, inv = np.unique(np.column_stack([alt_, np.round(u_ * [LB_ * 8, LH_ * 8]).astype(np.int64)]), axis=0, return_index=True, return_inverse=True); nv = alt_[eins]; IX = IX.copy(); IX[TI] = (n + inv.ravel()).reshape(-1, 3)
         P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz = (np.concatenate([x, x[nv]]) for x in (P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz)); Nn[-len(nv):] = CE[-len(nv):] = np.repeat(TN, 3, 0)[eins]; LKU = np.concatenate([LKU, u_[eins]]); g_ = np.repeat(GI, 3)[eins]; pe = np.array([SCHICHT.get(m_, (0, 1.))[1] for m_ in mats])[M[-len(nv):]]; zl = np.maximum(np.bincount(g_), 1); mi_ = np.stack([np.bincount(g_, UV[-len(nv):, k_]) / zl for k_ in (0, 1)], 1)[g_]; UV[-len(nv):] -= np.round(mi_ / pe[:, None]) * pe[:, None]; LKF = np.concatenate([LKF, np.ones(len(nv), bool)]); be = np.unique(IX); w_ = np.zeros(len(P), np.int64); w_[be] = np.arange(len(be)); IX = w_[IX]
         P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz, LKU, LKF = (x[be] for x in (P, Nn, UV, M, Lt, Z, W, CE, MI, NR, rz, LKU, LKF)); n = len(P); o, im = lk.objekt(c, P, IX, TI, TU, TN, LB_, LH_); lsp = int(os.environ.get('LSPP', spp * 4)); modus(s, 1); K1 = lk.rechnen(s, o, im, lsp); modus(s, 0); K0 = lk.rechnen(s, o, im, max(16, lsp // 2)); bpy.data.objects.remove(o); karten = (K1, K0)
@@ -160,10 +140,10 @@ def koerper(name, spp=96):
             for b in range(3):
                 if a != b: np.add.at(S, I2[:, a], np.concatenate([L1[I2[:, b]], L0[I2[:, b]], np.ones((len(I2), 1))], 1))
         k_ = np.maximum(S[:, 6:], 1); g_ = bo & (S[:, 6] > 0); L1[g_] = .4 * L1[g_] + .6 * (S[:, :3] / k_)[g_]; L0[g_] = .4 * L0[g_] + .6 * (S[:, 3:6] / k_)[g_]
-    L1, L0 = flicken(P, Nn, L1, L0); L1, L0 = nachbarhaus(P, Nn, np.array(mats)[M], L1, L0) if teile else (L1, L0); return ablegen(locals())
+    L1, L0 = flicken(P, Nn, L1, L0); return ablegen(locals())
 def ablegen(x):
     import lichtkarte as lk, umwelt as um_
-    P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split()); NR, LKU, LKF, karten, glanz = (x[k] for k in 'NR LKU LKF karten glanz'.split()); FI, teile = x['FI'], x['teile']; maxi = 4. if karten else MAXI; um = None
+    P, Nn, UV, M, Lt, Z, IX, L1, L0, V, mx, my, gx, gy, gr, d, mats, name, n, t0 = (x[k] for k in 'P Nn UV M Lt Z IX L1 L0 V mx my gx gy gr d mats name n t0'.split()); NR, LKU, LKF, karten, glanz = (x[k] for k in 'NR LKU LKF karten glanz'.split()); maxi = 4. if karten else MAXI; um = None
     # ---- ablegen ----
     P = P - [mx, my, 0]; P[:, 1] *= -1; Nn = Nn * [1, -1, 1]
     enc = lambda L: np.round(np.sqrt(np.clip(L, 0, maxi) / maxi) * 255).astype(np.uint8); E1, E0 = enc(L1), enc(L0)
@@ -171,7 +151,7 @@ def ablegen(x):
     MB = np.stack([M, np.clip(Lt / 2 * 255, 0, 255), Z % 1 * 255], 1).astype(np.uint8); MB[LKF, 0] |= 128
     if karten:        # Umgebung als zweites Netz mit eigenem Maß
         ua = NR == 1; ti = ua[IX[:, 0]]; P2, I2 = P[ua], IX[ti]; w_ = np.cumsum(ua) - 1; lo2 = P2.min(0); sk2 = float((P2.max(0) - lo2).max()); hl = lambda s_, p_, l_, k_, i_: [np.round((p_ - l_) / k_ * 65535).astype(np.uint16).tobytes(), np.round(Nn[s_] * 127).astype(np.int8).tobytes(), UV[s_].astype(np.float16).tobytes(), E1[s_].tobytes(), E0[s_].tobytes(), MB[s_].tobytes(), i_.astype(np.uint32).tobytes()]
-        um = {'n': int(ua.sum()), 'i': int(ti.sum() * 3), 'lo': [round(float(v), 3) for v in lo2], 'sk': round(sk2, 4)}; ubuf = hl(ua, P2, lo2, sk2, w_[I2]); fu = FI[ti]; stuecke = [[int(np.searchsorted(fu, a)) * 3, int(np.searchsorted(fu, b)) * 3, round(px, 1), round(py, 1), round(h_, 1), round(r_, 1)] for a, b, px, py, h_, r_ in teile]; na = ~ua; w_ = np.cumsum(na) - 1; IX = w_[IX[~ti]]; P, Nn, UV, E1, E0, MB = (v[na] for v in (P, Nn, UV, E1, E0, MB)); n = len(P)
+        um = {'n': int(ua.sum()), 'i': int(ti.sum() * 3), 'lo': [round(float(v), 3) for v in lo2], 'sk': round(sk2, 4)}; ubuf = hl(ua, P2, lo2, sk2, w_[I2]); na = ~ua; w_ = np.cumsum(na) - 1; IX = w_[IX[~ti]]; P, Nn, UV, E1, E0, MB = (v[na] for v in (P, Nn, UV, E1, E0, MB)); n = len(P)
     lo, hi = P.min(0), P.max(0); sk = float((hi - lo).max()); q16 = np.round((P - lo) / sk * 65535).astype(np.uint16)
     nb = np.round(Nn * 127).astype(np.int8); uvh = UV.astype(np.float16)
     buf = [q16.tobytes(), nb.tobytes(), uvh.tobytes(), E1.tobytes(), E0.tobytes(), MB.tobytes(), IX.astype(np.uint32).tobytes()]
@@ -184,7 +164,7 @@ def ablegen(x):
     H = V[:, 2]; ks = []
     import licht
     for m in mats: a, b, c_, e = farbe(m); a = licht.FARBE.get(name, {}).get(m, a); sc = SCHICHT.get(m, (0, 1.)); ks.append([m, [round(x, 4) for x in a], b, c_, e, sc[0], sc[1]])
-    kopf = {'n': n, 'i': len(IX) * 3, 'lo': [round(float(x), 3) for x in lo], 'sk': round(sk, 4), 'mats': ks, 'boden': [round(gx - mx, 2), round(-(gy - my), 2), round(gr, 2)], 'h': round(float(H.max()), 2), 'bb': [round(float(V[:, 0].max() - mx), 2), round(float(-(V[:, 1].min() - my)), 2), round(float(H.max()), 2)], 'lob': [round(float(V[:, 0].min() - mx), 2), round(float(-(V[:, 1].max() - my)), 2), 0], 'mitte': [round(float((V[:, 0].min() + V[:, 0].max()) / 2 - mx), 2), round(float(-((V[:, 1].min() + V[:, 1].max()) / 2 - my)), 2), round(float((max(0, H.min()) + H.max()) / 2), 2)], 'r': round(float(np.linalg.norm(V.max(0) - V.min(0)) / 2), 2), 'phi': d['phi'], 'uhr': uhr, 'kirche': d.get('kirche', 0), **({'satt': d['satt']} if d.get('satt') else {}), **({'blick': d['blick']} if d.get('blick') is not None else {}), **({'rahmen': rahmen(d)} if d.get('rahmen') else {}), 'maxi': maxi, **({'um': um, 'glanz': [[round(v, 2) for v in (g_[0], -g_[1], *g_[2:])] for g_ in glanz] + (um_.leuchten(P[np.isin(np.array(mats)[MB[:, 0] & 127], ('lant', 'lampe'))]) if teile else []), 'lk': 1, **({'exp': licht.EXP[name]} if name in licht.EXP else {}), **({'teile_um': stuecke, 'weit': 600 if name != 'herrenhausen' else 500} if teile else {}), 'stadt': um_.stadtlichter(name, d)} if karten else {})}
+    kopf = {'n': n, 'i': len(IX) * 3, 'lo': [round(float(x), 3) for x in lo], 'sk': round(sk, 4), 'mats': ks, 'boden': [round(gx - mx, 2), round(-(gy - my), 2), round(gr, 2)], 'h': round(float(H.max()), 2), 'bb': [round(float(V[:, 0].max() - mx), 2), round(float(-(V[:, 1].min() - my)), 2), round(float(H.max()), 2)], 'lob': [round(float(V[:, 0].min() - mx), 2), round(float(-(V[:, 1].max() - my)), 2), 0], 'mitte': [round(float((V[:, 0].min() + V[:, 0].max()) / 2 - mx), 2), round(float(-((V[:, 1].min() + V[:, 1].max()) / 2 - my)), 2), round(float((max(0, H.min()) + H.max()) / 2), 2)], 'r': round(float(np.linalg.norm(V.max(0) - V.min(0)) / 2), 2), 'phi': d['phi'], 'uhr': uhr, 'kirche': d.get('kirche', 0), **({'satt': d['satt']} if d.get('satt') else {}), **({'blick': d['blick']} if d.get('blick') is not None else {}), **({'rahmen': rahmen(d)} if d.get('rahmen') else {}), 'maxi': maxi, **({'um': um, 'glanz': [[round(v, 2) for v in (g_[0], -g_[1], *g_[2:])] for g_ in glanz] + (um_.leuchten(P[np.isin(np.array(mats)[MB[:, 0] & 127], ('lant', 'lampe'))]) if name != 'neuesRathaus' else []), 'lk': 1, **({'exp': licht.EXP[name]} if name in licht.EXP else {}), **({'weit': __import__('stadtbild').KONF[name]['r']} if name != 'neuesRathaus' else {}), 'stadt': um_.stadtlichter(name, d)} if karten else {})}
     buf += ubuf if karten else []; z = gzip.compress(b''.join(buf), 9); os.makedirs(WEB + '/pakete', exist_ok=True); json.dump({'kopf': kopf, 'b': base64.b64encode(z).decode(), **({'l': [base64.b64encode(lk.bild(k_, maxi)).decode() for k_ in karten]} if karten else {})}, open(f'{WEB}/pakete/k_{name}.json', 'w'), separators=(',', ':'))
     import sperre; sperre.schreibe(name)
     print('KÖRPER', name, 'Punkte', n, 'Dreiecke', len(IX), 'MB %.2f' % (len(z) * 4 / 3 / 1e6), '%.0f s' % (time.time() - t0), 'Licht max', round(float(L1.max()), 2), 'mittel', L1.mean(0).round(3), L0.mean(0).round(3), flush=True)
