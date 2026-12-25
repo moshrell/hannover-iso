@@ -78,6 +78,7 @@ def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: a
     return f
 FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'opernhaus': {'cu': (.36, .55, .36)}, 'herrenhausen': {'hrw': (.95, .84, .66), 'hrd': (.80, .69, .53)}}
 EXP = {'herrenhausen': 2.7, 'marktkirche': 2.6}       # Belichtung im Betrachter, sonst 2,05       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
+KARTE = {'neuesRathaus': .34, 'opernhaus': .55, 'herrenhausen': .7, 'hauptbahnhof': .55}       # Stärke der Strahler auf der Karte (karte.py), sonst 0,4
 def himmel(z):       # Farbe nach Höhe z = sin(Winkel): oben tiefblau, zum Horizont heller und violetter; dieselben Werte in dreid.js (himmel)
     q = max(0., min(1., z / .9)) ** .55; a, b = np.array((.070, .096, .240)), np.array((.012, .044, .225)); return a + (b - a) * q
 def welt(s):

@@ -2,7 +2,7 @@
 Aufruf: python3 blender/karte.py <kern|nah|stadt|karten> [höchstens n Stücke]     (Raster = wie karte.js: Ursprung aus data/bbox.json → frame)
 Stufen (CSS-Pixel je Einheit, Bilder doppelt so fein): 0 .09375 · 1 .1875 ganze Stadt · 2 .375 · 3 .75 · 4 1.5 Kern + Zusatzzonen · 5 3 rund um die Wahrzeichen; 0, 2, 3 werden in pyramide.py verkleinert."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bau import *; import bau
+from bau import *; import bau, licht, modell
 import cv2
 S = [.09375, .1875, .375, .75, 1.5, 3]; T = 512; ROH = os.path.join(ROOT, 'blender/roh'); BB = json.load(open(os.path.join(ROOT, 'data/bbox.json'))); X0, X1, Y0, Y1 = BB['frame']
 ec = [((x - y) * C30, (x + y) / 2) for x in (X0, X1) for y in (Y0, Y1)]; BX, BY = min(p[0] for p in ec), min(p[1] for p in ec) - 120
@@ -28,7 +28,14 @@ def stueck(rect, ppu, spp, ziel, rand=48, abend_=1, pad=60, klein=False):       
     umgebung(c, box); R = sg.box(x0 - 60, y0 - 60, x1 + 60, y1 + 60)
     for n, b in LB.items():
         if R.intersects(sg.box(*b)):
-            vor = set(bpy.data.objects); d, _ = wahrzeichen(n, c); anstrahlen(c, d)
+            vor = set(bpy.data.objects); L_ = licht.lichter(n); alt_ = modell._lit
+            if L_: modell._lit = licht.fensterlicht(n) or alt_       # mit Lichtplan: gleiche Strahler und Fenster wie in der 3D-Ansicht
+            d, _ = wahrzeichen(n, c); modell._lit = alt_
+            if L_:
+                da = set(bpy.data.objects); L_(c, d)
+                for o in set(bpy.data.objects) - da:
+                    if o.type == 'LIGHT': o.data.energy *= licht.KARTE.get(n, .4)       # die Karte ist heller belichtet als der Betrachter
+            else: anstrahlen(c, d)
             for o in set(bpy.data.objects) - vor if hoch(n) else (): o.location.z += hoch(n)       # Modell und Strahler auf Geländehöhe
     blick(s, bx, by, bw, bh, ppu); out = []
     for md, f in ([(abend_, ziel)] if not isinstance(ziel, list) else [(1, ziel[0]), (0, ziel[1])]):
