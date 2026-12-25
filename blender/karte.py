@@ -32,7 +32,7 @@ def stueck(rect, ppu, spp, ziel, rand=48, abend_=1, pad=60, klein=False):       
             if L_: modell._lit = licht.fensterlicht(n) or alt_       # mit Lichtplan: gleiche Strahler und Fenster wie in der 3D-Ansicht
             d, _ = wahrzeichen(n, c); modell._lit = alt_
             if L_:
-                da = set(bpy.data.objects); L_(c, d)
+                da = set(bpy.data.objects); L_(c, d); licht.kartenplus(n, c, d)
                 for o in set(bpy.data.objects) - da:
                     if o.type == 'LIGHT': o.data.energy *= licht.KARTE.get(n, .4)       # die Karte ist heller belichtet als der Betrachter
             else: anstrahlen(c, d)

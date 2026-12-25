@@ -22,5 +22,7 @@ def bild(n):
         f = tuple(map(int, c['c'][4:-1].split(',')))
         for t_, l_, w_ in ((8 + 10 / 60) / 6 * math.pi, c['h'], c['w']), (10 / 30 * math.pi, c['l'], c['w'] * .7): g.line([p(0, 0), p(l_ * math.sin(t_), -l_ * math.cos(t_))], fill=f, width=max(2, round(w_ * z * S)))
     O = O.resize((W, H), Image.LANCZOS); B.paste(O, (0, 0), O); g = ImageDraw.Draw(B); s = '© OpenStreetMap-Mitwirkende · LGLN'; g.text((W - 16, H - 14), s, fill='#c9ccd0', font=FONT, anchor='rs', stroke_width=2, stroke_fill='#0b1420'); return B
-for n, m in D['lm'].items(): bild(n).save(f"{OG}/{m['slug']}.jpg", quality=86, subsampling=0, progressive=False)
+for n, m in D['lm'].items():
+    if n not in k.LB: print('ohne blender/out, altes Bild bleibt:', n); continue
+    bild(n).save(f"{OG}/{m['slug']}.jpg", quality=86, subsampling=0, progressive=False)
 print('Vorschaubilder', len(D['lm']), round(sum(os.path.getsize(f'{OG}/{f}') for f in os.listdir(OG)) / 1e3), 'KB')
