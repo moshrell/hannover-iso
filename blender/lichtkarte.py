@@ -15,8 +15,13 @@ def teile(P, IX, M, CE, Nn, mats, mm=.2, breit=2048, minf=1.3, seite=None, fern=
     v, h = (x.reshape(-1, K) for x in seite(np.concatenate(pt), np.concatenate(pn))); gut = np.maximum((v > .012).sum(1), (h > .012).sum(1)) >= 2; um = h.sum(1) > v.sum(1)
     sg = np.where((CE[IX].sum(1) * n).sum(1) > 0, 1, 2); streit = np.array([i for i, (a, b) in enumerate(zip(gr, en)) if min(A[T[a:b]][sg[T[a:b]] == q].sum() for q in (1, 2)) > minf], int)       # zwei Mauern in einer Ebene, die nach verschiedenen Seiten außen sind (CE zeigt je Dreieck schon nach außen): trennen
     if len(streit) and trenn is None:
-        tr = np.zeros(len(IX), np.int64)
-        for i in streit: tr[T[gr[i]:en[i]]] = sg[T[gr[i]:en[i]]]
+        from scipy.spatial import cKDTree
+        tr = np.zeros(len(IX), np.int64); J = np.concatenate([T[gr[i]:en[i]] for i in streit]); w = np.repeat(streit, en[streit] - gr[streit]); u = z.random((len(J), 12, 2)); u = np.where(u.sum(2, keepdims=True) > 1, 1 - u, u) * .94 + .02; q = t[J][:, None]       # Himmel je Dreieck an 12 Stellen messen: Ecken allein täuschen, wenn sie in anderen Steinen stecken
+        a_, b_ = (x.reshape(-1, 12) for x in seite((q[:, :, 0] + (q[:, :, 1] - q[:, :, 0]) * u[..., :1] + (q[:, :, 2] - q[:, :, 0]) * u[..., 1:]).reshape(-1, 3), np.repeat(n[J], 12, 0))); a_, b_ = np.sort(a_, 1)[:, -4:].sum(1), np.sort(b_, 1)[:, -4:].sum(1); si = np.where(np.maximum(a_, b_) < .03, 0, np.where(a_ > 1.25 * b_, 1, np.where(b_ > 1.25 * a_, 2, 0)))
+        for i in streit:       # Verdecktes und Unentschiedenes folgt dem nächsten entschiedenen Dreieck
+            k_ = np.flatnonzero(w == i); g_ = si[k_] > 0
+            if g_.any() and not g_.all(): m_ = t[J[k_]].mean(1); si[k_[~g_]] = si[k_[g_]][cKDTree(m_[g_]).query(m_[~g_])[1]]
+            tr[J[k_]] = np.maximum(si[k_], 1 if not g_.any() else 0)
         print('Lichtkarte: getrennt', len(streit), 'Flächen, %.0f m²' % sum(A[T[gr[i]:en[i]]].sum() for i in streit), flush=True); return teile(P, IX, M, CE, Nn, mats, mm, breit, minf, seite, fern, tr)
     if trenn is not None: g_ = trenn[T[gr]] > 0; um[g_] = trenn[T[gr]][g_] == 2       # getrennte Stücke: Seite steht schon fest
     import os
