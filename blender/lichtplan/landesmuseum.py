@@ -3,7 +3,7 @@ from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
 import math
 KONF = {'r': 110, 'boden': 'nass', 'stadt': 190}
 AN = (.62, .78, .92)
-FARBE = {'cu': (.30, .57, .44)}
+FARBE = {'cu': (.30, .57, .44), 'sl': (.105, .098, .095)}
 EXP = None
 KARTE = .9
 def plan(c, d):

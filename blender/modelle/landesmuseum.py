@@ -36,6 +36,27 @@ def kern(B, x0, x1, y0, y1, z0, z1):       # lichtdichter Kern hinter den Fenste
     Q = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]
     for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; B.net.face([B.T(p) for p in ((*a, z0), (*b, z0), (*b, z1), (*a, z1))], 'dark')
     for z in (z0, z1): B.net.face([B.T((*p, z)) for p in Q], 'dark')
+def hoehenbild(w, h, saat, nx, nz):       # Hochrelief als Höhenfeld: bewegte Gruppe von Gewandfiguren (eigene Erfindung, angelehnt an Anordnung und Dichte der Friesfelder)
+    r = np.random.default_rng(saat); X, Z = np.meshgrid(np.linspace(-w / 2, w / 2, nx), np.linspace(0, h, nz)); E = np.zeros_like(X)
+    def ell(cx, cz, a, b, t, w_=0.):       # gerundeter Körper: Halbachsen a, b, Tiefe t, Neigung w_
+        x, z = X - cx, Z - cz; u, v = x * math.cos(w_) + z * math.sin(w_), -x * math.sin(w_) + z * math.cos(w_); q = 1 - (u / a) ** 2 - (v / b) ** 2; return np.where(q > 0, t * np.sqrt(np.maximum(q, 0)), 0)
+    def glied(p, q, d, t):       # Arm oder Bein
+        p, q = np.array(p), np.array(q); e = q - p; k = np.clip(((X - p[0]) * e[0] + (Z - p[1]) * e[1]) / (e @ e), 0, 1); g = 1 - (((X - p[0] - k * e[0]) ** 2 + (Z - p[1] - k * e[1]) ** 2) / d ** 2); return np.where(g > 0, t * np.sqrt(np.maximum(g, 0)), 0)
+    n = max(3, round(w / .5)); e = w / n
+    for tief, zahl, vers in ((.07, n - 1, .5), (.15, n, 0.)):       # hintere Reihe flacher, vordere voll
+        for i in range(zahl):
+            c = -w / 2 + e * (i + .5 + vers) + r.uniform(-.07, .07); sitzt = vers == 0 and r.random() < .3; H = h * (r.uniform(.60, .70) if sitzt else r.uniform(.84, .93)); nei = r.uniform(-.13, .13); b = e * .42; ob = c + nei * H * .5; F = np.zeros_like(X)
+            falten = 1 + .20 * np.sin((X - c - nei * Z * .6) * r.uniform(34, 44) + 2.2 * np.sin(Z * 3 + i))
+            F = np.maximum(F, ell(c, H * .27, b * 1.05, H * .33, tief, -nei) * falten); F = np.maximum(F, ell(ob, H * .62, b * .82, H * .20, tief * 1.05, -nei)); F = np.maximum(F, ell(ob + nei * .12, H * .915, H * .062, H * .080, tief * 1.15))
+            for sd in (-1, 1):
+                a0 = (ob + sd * b * .62, H * .74); w1 = r.uniform(-1.2, .9); a1 = (a0[0] + sd * .17 * math.cos(w1), a0[1] + .24 * math.sin(w1)); w2 = w1 + r.uniform(-.2, 1.5); a2 = (a1[0] + sd * .20 * math.cos(w2) * r.choice((1, 1, -.6)), a1[1] + .22 * math.sin(w2)); F = np.maximum(F, np.maximum(glied(a0, a1, .062, tief * 1.05), glied(a1, a2, .050, tief)))
+            if sitzt: F = np.maximum(F, glied((c, H * .42), (c + .28, H * .40), .10, tief * 1.1)); F = np.maximum(F, glied((c + .28, H * .40), (c + .30, .05), .085, tief))
+            else: F = np.maximum(F, glied((c + .08, H * .4), (c + .12 + nei * .3, .06), .075, tief * .95))
+            E = np.maximum(E, F)
+    E = np.maximum(E, np.where(Z < .07, .06, 0)); rd = np.minimum(np.minimum(X + w / 2, w / 2 - X), np.minimum(Z, h - Z)); return X, Z, E * np.clip(rd / .05, 0, 1)
+def fries(B, a, b, u, z, w, h, saat, mat='hex:C2AF93', e=.07):       # Friesfeld vor der Wand a→b, Mitte u, Unterkante z
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / math.dist(a, b); m = np.array([-d[1], d[0]]); nx, nz = (max(12, int(w / .062)), max(12, int(h / .070))) if not B.karte else (max(8, int(w / .16)), max(8, int(h / .16))); X, Z, E = hoehenbild(w, h, saat, nx, nz)
+    P = [tuple(a + d * (u + x) + m * (e + t)) + (z + y,) for x, y, t in zip(X.ravel(), Z.ravel(), E.ravel())]; B.net.grid([tuple(B.T(p)) for p in P], [[j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i] for j in range(nz - 1) for i in range(nx - 1)], mat, [(float(x), float(y)) for x, y in zip(X.ravel(), Z.ravel())], 0, True)
 def bau(B):
     D, H, S, K, R = 'sg', 'st', 'sl', 'cu', 'gru'
     zt = 17.8
@@ -44,7 +65,7 @@ def bau(B):
         kranz(B, pts, [(-.02, z + .05), (-.02, z + .25), (-.1, z + .3), (-.1, z + .85), (.02, z + .92), (.02, z + 1.08), (-.45, z + 1.08), (-.45, z + .05)], H, zu); q = pts + (pts[:1] if zu else [])
         for a, b in zip(q, q[1:]):
             L = math.dist(a, b); u = (np.array(b) - a) / L; m = np.array([-u[1], u[0]]); n = max(1, round(L / ab))
-            for i in range(n + 1): p = np.array(a) + u * min(max(L * i / n, .36), L - .36) - m * .22; B.kasten(p[0] - .35, p[1] - .35, z, .7, .7, 1.25, H); B.kasten(p[0] - .42, p[1] - .42, z + 1.2, .84, .84, .14, H); vase(B, p[0], p[1], z + 1.32, 1.05, 'dh') if v else 0
+            for i in range(n + 1): p = np.array(a) + u * min(max(L * i / n, .36), L - .36) - m * .22; B.kasten(p[0] - .35, p[1] - .35, z, .7, .7, 1.25, H); B.kasten(p[0] - .42, p[1] - .42, z + 1.2, .84, .84, .14, H); vase(B, p[0], p[1], z + 1.32, 1.05, 'sd') if v else 0
     def front(n, rand=1.2, gross=False, z1=17.6, stuck=True):
         def f(L):
             e = (L - 2 * rand) / n; t = [ges(.9)] + (fugen((1.8, 2.7, 3.6), L, [(rand + e * (i + .5), min(2.2, e * .52) * .8 + .55) for i in range(n)]) if stuck else []) + [ges(5.5), ges(6.1), ges(12.7), ges(z1 - 1.2)]
@@ -58,7 +79,7 @@ def bau(B):
         return f
     def bild(u, w=2.9, r_=0):       # Bogenfenster mit Schlussstein und Kartusche, darüber Relief (Zementguss) oder Medaillon
         s = 2.1; l = licht_(); q = [*fen(u, 5.7, s, 2.95, 'r', 3, 3, R, l), *fen(u, 8.65, s, s / 2, 'b', 3, 1, R, l), *bogen(u, 5.7, s, 4., .22), *bogen(u, 5.7, s, 4., .48), *auf(u, 9.6, .55, .95, H), *auf(u, 10.55, 1.3, .3, H), *auf(u, 5.35, s + .9, .25, H)]
-        return q + (auf(u, 11.7, 3., 3., H) + auf(u, 11.8, 2.8, 2.8, 'sb', 'o') + relief_(u, 12.05, 1.7, 2.35, H, H, 5)[2:] if r_ else tafel(u, 11.75, w, 2.75, H, H, int(u * 3)))
+        return q + (auf(u, 11.7, 3., 3., H) + auf(u, 11.8, 2.8, 2.8, 'sb', 'o') if r_ else tafel(u, 11.75, w, 2.75))
     def bog(u): l = licht_(); return [*fen(u, 5.7, 2.1, 2.95, 'r', 3, 3, R, l), *fen(u, 8.65, 2.1, 1.05, 'b', 3, 1, R, l), *bogen(u, 5.7, 2.1, 4., .36), *auf(u, 9.6, .55, .95, H), *auf(u, 10.55, 1.3, .3, H), *auf(u, 5.35, 3., .25, H)]
     def achse(u, dopp=False):       # Rück- und Seitenfronten: Bogenfenster, darüber hohes Rechteckfenster zwischen kleinen Pilastern
         w = 4.2 if dopp else 2.; q = [y for v in ((-1.08, 1.08) if dopp else (0,)) for y in fen(u + v, 12.1, 1.55 if dopp else 2., 3.05, 'r', 2 if dopp else 3, 3, R)]
@@ -69,7 +90,7 @@ def bau(B):
             e = L / n; us = [e * (i + .5) for i in range(n)]
             return sockel(L, us, (1.9, 2.8, 3.7)) + [ges(4.2), ges(11.55), ges(15.85), ges(16.3)] + [q for u in us for q in achse(u)] + [q for u in us[:-1] for q in kart(u + e / 2)]
         return f
-    def tafel(*a): q = relief_(*a); q[0] = {**q[0], 'c': 'sb'}; return q      # Figurenfries vor dunklerem Grund
+    def tafel(u, z, w, h, *_): return auf(u, z, w, h, 'sb') + lin([(u - w / 2, z), (u + w / 2, z), (u + w / 2, z + h), (u - w / 2, z + h)], True)      # Figurenfries vor dunklerem Grund
     def sockel(L, us, fu=(1.65, 2.4, 3.15, 3.9)): return [ges(.9), *fugen(fu, L, [(u, 2.6) for u in us])] + [q for u in us for q in fen(u, 1.45, 2.1, 2.2, 'r', 3, 2, R)]
     def stuetze(x, y, z0=4.2):       # Postament mit ionischer Säule
         B.kasten(x - .62, y - .55, z0, 1.24, 1.12, 1.85, D); B.kasten(x - .7, y - .55, z0, 1.4, 1.2, .3, H); B.kasten(x - .7, y - .55, z0 + 1.7, 1.4, 1.2, .2, H); saeule_k(B, x, y, z0 + 1.88, 15., .44, H, True)
@@ -81,7 +102,7 @@ def bau(B):
         L = math.dist(a, b)
         if j > 1: B.wand(a, b, 0, zt, D, [fluegel(n)]); att([a, b], zt, L / n / 1); continue
         e = (L - 1.8) / n; us = [.9 + e * (i + .5) for i in range(n)]; y = a[1]; yb = y + 1.; ab = [(a[0] - .1, yb), (b[0] + .1, yb)]       # Südflügel: Sockelgeschoss tritt vor, darauf Postamente und Säulen
-        B.wand(*ab, 0, 4.2, D, [lambda l: sockel(l, [u + .1 for u in us])]); kranz(B, ab, [(0, 3.95), (.16, 4.), (.16, 4.2), (-1.05, 4.3)], H, False); B.wand(a, b, 4.1, zt, D, [ges(11.2), ges(14.85), *[q for u in us for q in bild(u, e * .62)]])
+        B.wand(*ab, 0, 4.2, D, [lambda l: sockel(l, [u + .1 for u in us])]); kranz(B, ab, [(0, 3.95), (.16, 4.), (.16, 4.2), (-1.05, 4.3)], H, False); B.wand(a, b, 4.1, zt, D, [ges(11.2), ges(14.85), *[q for u in us for q in bild(u, e * .62)]]); [fries(B, a, b, u, 11.87, e * .62 - .24, 2.51, int(u * 7) + round(a[0]) + 100) for u in us]
         for i in range(n + 1): stuetze(a[0] + .9 + e * i, y + .5) if 0 < i < n else pilaster(a[0] + (.75 if i == 0 else L - .75), y, 4.2, 15.)
         kranz(B, [a, b], [(0, 14.95), (.95, 14.95), (.95, 15.4), (1.02, 15.45), (1.02, 15.62), (.95, 15.66), (.95, zt - .9)], H, False); att([(a[0], y + .95), (b[0], y + .95)], zt, tief=-1.05)
     # Hofwände
@@ -136,6 +157,7 @@ def bau(B):
         if i == 0: return [*ges(22.4)(L), *q, *[t for k in AX for t in [*fen(m + k, 12.75, 3.1, 5.35, 'r', 4, 5, R, ''), *fen(m + k, 18.1, 3.1, 1.55, 'b', 4, 1, R, ''), *bogen(m + k, 12.75, 3.1, 6.9, .22), *bogen(m + k, 12.75, 3.1, 6.9, .5), *auf(m + k, 19.5, .6, 1., H), *tafel(m + k, 20.55, 4.1, 1.7, H, H, int(k) + 9)]]]
         return [ges(20.6), ges(22.4)] + ([*q, *front(3 if L < 21 else 4, 1.4)(L)] + [t for k in range(int(L / 2.6)) for t in fen(1.3 + (L - 2.6) * (k + .5) / int(L / 2.6), 20.9, 1.2, 1.3, 'r', 2, 2, R)] if i != 2 else [])
     [B.wand(E[i], E[(i + 1) % 4], 10.9 if i == 0 else 0, zm, D, [(lambda L, i=i: [q for q in mit(i, L) if i or min(b for g in q['s'] for a, b in g['p']) > 10.95])]) for i in range(4)]; [B.wand((a, y1), (b, y1), 0, 11., D, [lambda L: [ges(.9), *[q for z in np.arange(1.05, 10.2, .75) for q in auf(.63, z, 1.1, .64, D)]]]) for a, b in ((x0, cx - 9.1), (cx + 9.1, x1))]
+    [fries(B, E[0], E[1], (x1 - x0) / 2 + k, 20.67, 3.86, 1.46, 40 + j) for j, k in enumerate(AX)]
     # vorgezogenes Quadergeschoss mit drei tiefen Rundbögen, Tür in der Mitte
     xa, xb, yv, z0 = cx - 9.2, cx + 9.2, 34.2, .9; V = [(xa, y1 - .1), (xa, yv), (xb, yv), (xb, y1 - .1)]; rr, zs = 1.7, 6.9; m = xb - cx
     B.loch(V[1], V[2], 0, [(0, 0), (2 * m, 0), (2 * m, 11.), (0, 11.)], [bogenloch(m + k, rr, z0 - .06, zs) for k in AX], 1.15, D); [B.wand(V[a], V[a + 1], 0, 11., D, [q for z in np.arange(1.05, 10., .75) for q in auf(.63, z, 1.2, .64, D)]) for a in (0, 2)]
@@ -156,7 +178,7 @@ def bau(B):
     A = [(x0 + .1, y1 + .55), (x1 - .1, y1 + .55), (x1 - .1, y0 + .1), (x0 + .1, y0 + .1)]; kranz(B, A, [(0, 25.4), (0, 25.8), (-.1, 25.85), (-.1, 26.75), (.05, 26.85), (.05, 27.05), (-.5, 27.05), (-.5, 25.4)], H)
     for (ax, ay), (bx, by) in zip(A, A[1:] + A[:1]):
         L = math.dist((ax, ay), (bx, by)); u = np.array([bx - ax, by - ay]) / L; w = np.array([-u[1], u[0]])
-        for t in (.12, .31, .5, .69, .88): p = np.array([ax, ay]) + u * L * t - w * .24; B.kasten(p[0] - .42, p[1] - .42, 25.45, .84, .84, 1.8, H); vase(B, p[0], p[1], 27.23, 1.1 if t in (.31, .69) else .75, 'dh')
+        for t in (.12, .31, .5, .69, .88): p = np.array([ax, ay]) + u * L * t - w * .24; B.kasten(p[0] - .42, p[1] - .42, 25.45, .84, .84, 1.8, H); vase(B, p[0], p[1], 27.23, 1.1 if t in (.31, .69) else .75, 'sd')
     for px, py in A:        # Ecktürmchen
         px, py = px + (1.25 if px < cx else -1.25), py + (1.25 if py < cy else -1.25); B.kasten(px - .95, py - .95, 25.4, 1.9, 1.9, 2.5, D); B.kasten(px - 1.05, py - 1.05, 27.8, 2.1, 2.1, .22, H); B.dreh(px, py, [(28., .85), (28.2, .9), (28.4, .62), (29.5, .55), (29.7, .7), (29.9, 1.), (30.15, 1.02), (30.35, .6), (30.6, .72), (30.95, .7), (31.25, .4), (31.4, .2), (31.6, .27), (31.8, .2), (32.05, .03)], H, 12); [B.kasten(px + .78 * k - .16, py + .78 * l - .16, 28., .32, .32, 1.1, H) for k in (-1, 1) for l in (-1, 1)]
     Q = [(x0 + .9, y1 - .1), (x1 - .9, y1 - .1), (x1 - .9, y0 + .9), (x0 + .9, y0 + .9)]; B.pyramide(Q, 25.5, (cx, cy, 31.1), S, 0); B.dreh(cx, cy, [(30.7, .5), (31.3, .35), (31.6, .15), (33., .02)], K, 8)

@@ -5,7 +5,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def lies(n):
     k=json.load(open(f'{R}blender/web/pakete/k_{n}.json')); h=k['kopf']; d=gzip.decompress(base64.b64decode(k['b'])); N=h['n']; q=np.frombuffer(d,np.uint16,N*3).reshape(-1,3).astype(float)/65535*h['sk']+h['lo']; o=N*6
     # Normalen 3 B, UV 4 B, Licht 3+3, Material 3
-    nb=3*N; uv=4*N; mo=o+nb+uv+6*N; M=np.frombuffer(d,np.uint8,N*3,mo).reshape(-1,3)[:,0]; IX=np.frombuffer(d,np.uint32,h['i'],mo+3*N).reshape(-1,3); return h,q,M,IX
+    nb=3*N; uv=4*N; mo=o+nb+uv+6*N; M=np.frombuffer(d,np.uint8,N*3,mo).reshape(-1,3)[:,0]&127; IX=np.frombuffer(d,np.uint32,h['i'],mo+3*N).reshape(-1,3); return h,q,M,IX
 if __name__=='__main__':
     import bau
     m=bau.mitte(); C30=math.cos(math.radians(30)); box={}; H=[]; weg=[]; uhren=[]

@@ -4,7 +4,7 @@ from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
 import math
 KONF = {'r': 80, 'boden': 'nass', 'stadt': 150}
 AN = (.66, .78, .9)
-FARBE = {'cu': (.40, .66, .53), 'kl': (.155, .078, .062)}
+FARBE = {'cu': (.24, .46, .36), 'kl': (.155, .078, .062), 'ltr': (1, .36, .015), 'neon': (.14, .80, 1)}
 EXP = 2.5
 KARTE = 1.0
 def plan(c, d):
