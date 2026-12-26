@@ -62,7 +62,7 @@ def bau(B):
         for i, (x, (z, h)) in enumerate(J): F += [oeff(f(x) + L / 2, z, 2.5, h), oeff(f(x) + L / 2, 13.2, .8, 1.7, 'g' if i == 4 else 'r')] + ([oeff(f(x) + L / 2, 0, *tore[i])] if i in tore else [])
         B.loch(E.P(-L / 2, 0, 0)[:2], E.P(L / 2, 0, 0)[:2], 0, o, F, d, D, IN); rand(E, band([(x, z + .02) for x, z in Z], .07), .07, -d - .07, 'blei')
         for i, (x, (z, h)) in enumerate(J):
-            rand(E, sa.translate(rest(2.5, h, False), f(x), z), -.4, -.62, H); G = sg.Polygon(_bo(2.94, h + .24, 'g')).difference(sg.Polygon(_bo(2.5, h, 'g'))).difference(sg.box(-3, -1, 3, 0)); rand(E, sa.translate(G, f(x), z), .1, -.05, H); E.strang(f(x) - 1.5, f(x) + 1.5, [(-.05, z - .22), (.2, z - .22), (.2, z - .1), (-.05, z + .06)], H)
+            rand(E, sa.translate(rest(2.5, h, False), f(x), z), -.4, -.62, H); G = sg.Polygon(_bo(2.94, h + .24, 'g')).difference(sg.Polygon(_bo(2.46, h - .025, 'g'))).difference(sg.box(-3, -1, 3, 0)); rand(E, sa.translate(G, f(x), z), .1, -.05, H); E.strang(f(x) - 1.5, f(x) + 1.5, [(-.05, z - .22), (.2, z - .22), (.2, z - .1), (-.05, z + .06)], H)
             B.dreh(*E.P(f(x), -d / 2, 0)[:2], [(hz[i] - .1, .3), (hz[i] + .15, .24), (hz[i] + .95, .06), (hz[i] + 1., .01)], 'dh', 4); E.strang(f(x) - (.95 if i == 4 else .75), f(x) + (.95 if i == 4 else .75), [(-.05, 12.95), (.12, 12.95), (.12, 13.05), (-.05, 13.15)], H)
             if i == 4: rand(E, sg.Polygon([(f(x) - .42, 16.1), (f(x), 15.5), (f(x) + .42, 16.1), (f(x), 16.7)]), .05, -.05, H); rand(E, sg.Polygon([(f(x) - .25, 16.1), (f(x), 15.74), (f(x) + .25, 16.1), (f(x), 16.46)]), .07, -.03, 'dark')
             if i in tore:
@@ -78,10 +78,10 @@ def bau(B):
     lang(1); lang(-1)
     # Ostseite: Stirnwände und fünfseitiger Chor ohne Dach
     for a, b, o in (((xE, yS), (xE, 4.6), [(0, 0), (5., 0), (5., 11.6), (2.5, 16.4), (0, 11.5)]), ((xE, -4.2), (xE, yN), [(0, 0), (5., 0), (5., 11.5), (2.5, 16.), (0, 11.6)])):
-        E = Eb(B, np.mean([a, b], 0), np.array(b) - a); B.loch(a, b, 0, o, [oeff(2.5, 3., 1.7, 7.), oeff(2.5, 13., .6, .65, 'r')], d, CH_, IN); rand(E, band([(x - 2.5, z + .02) for x, z in o[2:]], .07), .07, -d - .07, 'blei'); B.dreh(*E.P(0, -d / 2, 0)[:2], [(o[3][1] - .1, .3), (o[3][1] + .15, .24), (o[3][1] + .95, .06), (o[3][1] + 1., .01)], 'dh', 4); rand(E, sa.translate(rest(1.7, 7., False), 0, 3.), -.4, -.6, H); rand(E, sa.translate(sg.Polygon(_bo(2.1, 7.22, 'g')).difference(sg.Polygon(_bo(1.7, 7., 'g'))), 0, 3.), .1, -.05, H); E.strang(-2.5, 2.5, SOCK, H); E.strang(-2.5, 2.5, KAFF, H)
+        E = Eb(B, np.mean([a, b], 0), np.array(b) - a); B.loch(a, b, 0, o, [oeff(2.5, 3., 1.7, 7.), oeff(2.5, 13., .6, .65, 'r')], d, CH_, IN); rand(E, band([(x - 2.5, z + .02) for x, z in o[2:]], .07), .07, -d - .07, 'blei'); B.dreh(*E.P(0, -d / 2, 0)[:2], [(o[3][1] - .1, .3), (o[3][1] + .15, .24), (o[3][1] + .95, .06), (o[3][1] + 1., .01)], 'dh', 4); rand(E, sa.translate(rest(1.7, 7., False), 0, 3.), -.4, -.6, H); rand(E, sa.translate(sg.Polygon(_bo(2.1, 7.22, 'g')).difference(sg.Polygon(_bo(1.66, 6.975, 'g'))), 0, 3.), .1, -.05, H); E.strang(-2.5, 2.5, SOCK, H); E.strang(-2.5, 2.5, KAFF, H)
     CH = [(xE - .3, 4.6), (22.6, 4.4), (25.4, 2.), (25.4, -1.8), (22.6, -4.1), (xE - .3, -4.2)]
     for i, (a, b) in enumerate(zip(CH, CH[1:])):
-        l = math.dist(a, b); E = Eb(B, np.mean([a, b], 0), np.array(b) - a); B.loch(a, b, 0, [(0, 0), (l, 0), (l, 12.3), (0, 12.3)], [oeff(l / 2, 3.1, 1.8, 7.5)], .9, CH_, IN); rand(E, sa.translate(rest(1.8, 7.5, False), 0, 3.1), -.35, -.55, H); rand(E, sa.translate(sg.Polygon(_bo(2.2, 7.72, 'g')).difference(sg.Polygon(_bo(1.8, 7.5, 'g'))), 0, 3.1), .1, -.05, H)
+        l = math.dist(a, b); E = Eb(B, np.mean([a, b], 0), np.array(b) - a); B.loch(a, b, 0, [(0, 0), (l, 0), (l, 12.3), (0, 12.3)], [oeff(l / 2, 3.1, 1.8, 7.5)], .9, CH_, IN); rand(E, sa.translate(rest(1.8, 7.5, False), 0, 3.1), -.35, -.55, H); rand(E, sa.translate(sg.Polygon(_bo(2.2, 7.72, 'g')).difference(sg.Polygon(_bo(1.76, 7.475, 'g'))), 0, 3.1), .1, -.05, H)
         x0, x1 = -l / 2 - (.09 if i else 0), l / 2 + (.09 if i < 4 else 0); [E.strang(x0, x1, p, H) for p in (SOCK, KAFF)]
     krone(B, [(15., 4.6)] + CH[1:-1] + [(15., -4.2)], .2, 1., 12.15, 12.45, H, xE - .25)
     for p in CH[1:-1]: B.strebe(*p, np.array(p) - [20., 0], .9, [(0, 4., 1.4), (4., 10., .9)], CH_, H)
@@ -108,7 +108,7 @@ def bau(B):
     q = h - .9; l = 2 * q; mq = l / 2; Q4 = E4(q); ring(q, (28., 28.5, .25, None), (35.6, 36., .15, None), (36., 36.3, .3, None), (36.3, 36.55, .55, None), (36.55, 36.85, .85, 'dh'), (36.85, 37.3, .35, None))
     for i in range(4):       # vier offene Schallfenster, innen beleuchtet (Nachtfoto)
         e_ = .96 if i % 2 else 0.; p_, r_ = np.array(Q4[i]), np.array(Q4[(i + 1) % 4]); n_ = (r_ - p_) / l; B.loch(p_ + n_ * e_, r_ - n_ * e_, 28.4, [(0, 0), (l - 2 * e_, 0), (l - 2 * e_, 7.3), (0, 7.3)], [oeff(mq - e_, 1.9, 1.9, 4.5, 'b')], 1., W, 'dh'); G = Eb(B, np.mean([Q4[i], Q4[(i + 1) % 4]], 0), np.array(Q4[(i + 1) % 4]) - Q4[i])
-        rand(G, sa.translate(sg.Polygon(_bo(2.7, 4.95, 'b')).difference(sg.Polygon(_bo(1.9, 4.5, 'b'))), 0, 30.3), .12, -.05, TP); G.kasten(-1.6, 1.6, -.4, .22, 30.02, 30.34, 'dh'); G.kasten(-.22, .22, -.05, .22, 34.7, 35.4, 'dh');
+        rand(G, sa.translate(sg.Polygon(_bo(2.7, 4.95, 'b')).difference(sg.Polygon(_bo(1.86, 4.48, 'b'))), 0, 30.3), .12, -.05, TP); G.kasten(-1.6, 1.6, -.4, .22, 30.02, 30.34, 'dh'); G.kasten(-.22, .22, -.05, .22, 34.7, 35.4, 'dh');
         for v in (-1, 1):
             for x in (.75, 2.2): u = v * (mq - x); G.kasten(u - .47, u + .47, -.05, .1, 28.5, 35.6, TP); G.kasten(u - .56, u + .56, -.05, .17, 35.05, 35.35, 'dh'); G.kasten(u - .56, u + .56, -.05, .17, 28.5, 28.85, 'dh')
     q = h - 1.5; B.zug(E4(q), 37.2, 43.4, W, lambda i, l: [auf(v, 37.9, .8, 4.9, TP) for v in (.5, l - .5)] + [auf(l / 2, 37.75, 1., 1., 'st'), auf(l / 2, 37.9, .55, .65, 'dark')]); ring(q, (37.2, 37.8, .2, None), (43., 43.25, .15, None), (43.25, 43.5, .45, None), (43.5, 43.8, .65, None)); B.balustrade(E4(q + .35), 43.8, 1., TP, .62)
