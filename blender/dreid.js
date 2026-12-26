@@ -8,6 +8,7 @@ class Drei {
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.weg = true; });
   }
   bau() {
+    // vE und vL sind centroid: sonst holt die Kantenglättung das Licht neben der Fläche, und Kanten funkeln beim Drehen
     // Himmel der blauen Stunde (gleiche Farben wie licht.himmel in Blender), Dunst am Rand der Umgebung
     const HIMMEL = `vec3 blau(vec3 r,float a){float q=pow(clamp(r.z/.9,0.,1.),.55);vec3 c=mix(vec3(.066,.100,.270),vec3(.012,.056,.290),q);c+=vec3(.10,.055,.03)*exp(-max(r.z,0.)*16.)*.55;return c*mix(.34,1.,a);}
 vec3 dunst(float a){return vec3(.024,.027,.046)*mix(.4,1.,a);}
@@ -17,9 +18,9 @@ vec3 stadt(vec2 p,vec3 d,float w,float a){float n=nz(p*.035)*.6+nz(p*.11)*.4,f=e
     const gl = this.gl, P = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, '#version 300 es\nprecision highp float;precision highp int;\n' + s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
     this.haupt = P(`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec3 aE;layout(location=4) in vec3 aD;layout(location=5) in vec3 aM;
 uniform mat4 uV;uniform vec3 uLo;uniform float uSk,uA,uMax;uniform vec4 uC[48],uQ[48];uniform float uRg[48];uniform float uNa,uSpg,uRf,uHb;
-out vec3 vP,vN,vE,vL;out vec2 vU;flat out vec4 fC,fQ;flat out vec2 fL;flat out int fI;
+out vec3 vP,vN;centroid out vec3 vE,vL;out vec2 vU;flat out vec4 fC,fQ;flat out vec2 fL;flat out int fI;
 void main(){vP=uLo+aP*uSk;vec3 q=vP;if(uSpg>-90.)q.z=2.*uSpg-q.z;vN=aN;vU=aU;vec3 e=mix(aD*aD,aE*aE,uA)*uMax;vE=e;int i=int(aM.x*255.+.5);bool lk=i>127;i&=127;vL=vec3((aE.x*65280.+aE.y*255.)/65535.,(aE.z*65280.+aD.x*255.)/65535.,lk?1.:0.);fI=i;fC=uC[i];fQ=uQ[i];fL=aM.yz;gl_Position=uV*vec4(q,1.);float hb=lk?.55:dot(aE*aE,vec3(1.));hb=hb/(hb+.12);gl_Position.z-=(uRg[i]*uRf+hb*uHb)*uNa*gl_Position.w;}`,
-`in vec3 vP,vN,vE,vL;in vec2 vU;flat in vec4 fC,fQ;flat in vec2 fL;flat in int fI;out vec4 o;
+`in vec3 vP,vN;centroid in vec3 vE,vL;in vec2 vU;flat in vec4 fC,fQ;flat in vec2 fL;flat in int fI;out vec4 o;
 uniform vec3 uAuge,uB,uBg;uniform float uA,uPhi,uExp,uSat;uniform int uFe,uKi,uBo,uFA;uniform highp sampler2DArray uT,uM;uniform float uMs[16];uniform int uNeu,uWa,uNs;uniform float uMax,uSpg,uWeit;uniform sampler2D uL1,uL0,uSp;uniform vec2 uRes;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 ${HIMMEL}

@@ -36,6 +36,7 @@ def koerper(name, spp=96):
         g = Netz('platte'); gx, gy, gr = boden(g, d, V); g.build(c); NETZE.append(g); anstrahlen(c, d, .75)
         hh = float(V[:, 2].max()); rr = gr * 1.25; k_ = 7      # gleichmäßiges Grundlicht: große weiche Leuchten im Kreis
         for i in range(k_): a = (i + .35) / k_ * 2 * math.pi; q_ = math.hypot(rr, hh * .5); lampe(c, 'AREA', (gx + rr * math.cos(a), gy + rr * math.sin(a), max(2.5, hh * .22)), (gx, gy, hh * .52), {'heizkraftwerklinden': .22, 'herrenhausen': 2.8, 'neuesRathaus': .95}.get(name, 1.7) * q_ * q_ * (.8 + .4 * ((i * 5) % 3) / 2), (1, .70, .40), rr * .22)
+    if plan: import schnitt; print('Schnitt: %d Flächen, %.1f m² doppelt' % schnitt.schneide(net), flush=True)       # nichts liegt mehr doppelt in einer Ebene (Flimmern)
     # ---- Eckpunkte: Lage, Normale, Muster-Koordinaten, Material ----
     P, Nn, UV, M, Lt, Z, IX, W, CE, MI = [], [], [], [], [], [], [], [], [], []; mats = []; ph = d['phi']; ax = np.array([math.cos(ph), math.sin(ph), 0]); key = {}
     NR = []
