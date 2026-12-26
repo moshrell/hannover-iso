@@ -17,7 +17,7 @@ def plan(c, d):
     for i in range(56): t = 2 * math.pi * (i + .5) / 56; x, y = P(75., 56.5, t, 2.7); rx, ry = P(77.5, 59.3, t, 2.6); F('SPOT', (x, y, 40.5 + 2.6 * abs(math.sin(t)) ** 1.5), (rx, ry, 27), 1150, W, 1.6, 92)
     # Lichtstreifen unter der Dachkante und Umgang darunter
     for i in range(44):
-        t = 2 * math.pi * (i + .5) / 44; x, y = P(105., 88., t); F('POINT', (x, y, 21.7), None, 420, N, .3)
+        t = 2 * math.pi * (i + .5) / 44; x, y = P(106., 89., t); ix, iy = P(96., 79., t); F('SPOT', (x, y, 21.7), (ix, iy, 5.), 900, N, .4, 100)
         if not (13 <= (t / (2 * math.pi) * 96) <= 35): x, y = P(105., 88., t); F('POINT', (x, y, 5.6), None, 190, N, .25); F('POINT', (x, y, 10.4), None, 170, N, .25)
     # Ostseite: Vorplatz und Eingang
     for x in (-62, -44, -26, 26, 44, 62): yy = P(118, 101, math.acos(max(-1, min(1, x / 118))))[1]; F('SPOT', (cx + x, yy + 12, 5.), (cx + x * .97, yy - 7, 9), 1500, N, .4, 92)

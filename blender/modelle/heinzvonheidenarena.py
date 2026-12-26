@@ -93,7 +93,7 @@ def bau(B):
     # ---- Dach: äußere Membran, innerer Folienring, Fachwerke ----
     zo = lambda t: 22.4 + .8 * abs(math.sin(t)) + 1.4 * nord(t) * .5; zm = lambda t: 25.4 + 2.6 * abs(math.sin(t)) ** 1.5 + 1.2 * nord(t); zi = lambda t: 26.6 + 3. * abs(math.sin(t)) ** 1.5 + 1.6 * nord(t)
     A, M, I = K(114., 97., zo), K(88., 71., zm, 2.35), K(66.6, 47.2, zi, 2.8)
-    ring(A, M, 'mem', 0., True); ring(M, I, 'glm', 0., True); ring(lambda t: tuple(np.array(M(t)) - [0, 0, .35]), lambda t: tuple(np.array(A(t)) - [0, 0, .35]), 'rf', 0., True)       # Untersicht: dunkles Trapezblech
+    ring(A, M, 'mem', 0., True); ring(M, I, 'glm', 0., True); ring(lambda t: tuple(np.array(I(t)) - [0, 0, .2]), lambda t: tuple(np.array(M(t)) - [0, 0, .2]), 'rf', 0., True); ring(lambda t: tuple(np.array(M(t)) - [0, 0, .35]), lambda t: tuple(np.array(A(t)) - [0, 0, .35]), 'rf', 0., True)       # Untersicht: dunkles Trapezblech
     ring(lambda t: tuple(np.array(A(t)) + [0, 0, .5]), lambda t: tuple(np.array(A(t)) - [0, 0, 1.]), 'zugs', 0., True)
     mix_ = lambda f, g, s: (lambda t: tuple(np.array(f(t)) * (1 - s) + np.array(g(t)) * s + [0, 0, .06]))
     for s in np.linspace(0, 1, 8): f = mix_(M, I, s); rohr([f(t) for t in T[:-1]], .13, R, 3)
