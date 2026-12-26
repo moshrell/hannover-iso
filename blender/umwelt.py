@@ -49,7 +49,7 @@ def neuesRathaus(d):
     for x, y in T: q = math.hypot(x - cx, y - cy); baum(net, x, y, r, 1., 210 if q < 85 else 95 if q < 135 else 40, 1. if q < 85 else 1.4 if q < 135 else 2.1)
     for s in (-1, 1): strauch(net, cx + s * 24.5, cy + 79, 8.6, 6.2, 7.4, r)
     L = [(cx + x, cy + y) for x, y in ((-39, 66), (39, 66), (-66, 74), (66, 74), (-84, -40), (84, -40), (-48, -56), (48, -56), (-20, -62), (20, -62), (-86, 20), (86, 20))]; L = [p for p in L if not teich.buffer(1).contains(sg.Point(p))]; [laterne(net, *p) for p in L]
-    G = [(x - cx, y - cy, 4.35, 1., .72, .38, 2.6) for x, y in L] + [(s * 15, 76, .9, 1., .80, .50, 6.5) for s in (-1, 1)] + [(s * 33.8, 34.2, 39.2, 1., .80, .52, 3.6) for s in (-1, 1)]
+    G = [(x - cx, y - cy, 4.35, 1., .72, .38, 2.6) for x, y in L] + [(s * 15, 76, .25, 1., .80, .50, 6.5) for s in (-1, 1)]
     return net, G, [(x + .22, y + .22, 4.0) for x, y in L]
 def umwelt(name, d, net=None):
     if name == 'neuesRathaus': return neuesRathaus(d)
