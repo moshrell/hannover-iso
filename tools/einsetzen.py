@@ -13,7 +13,7 @@ if __name__ == '__main__':
         for n in N:
             paket(f'{W}/pakete/k_{n}.json', f'{Z}/m/{n}.bin')
             for a, q in (('abend', 84), ('nacht', 82)): cv2.imwrite(f'{Z}/g/{n}-{a}.webp', cv2.imread(f'{R}/blender/bilder/{n}-{a}.png'), [cv2.IMWRITE_WEBP_QUALITY, q])
-        shutil.copy(R + '/blender/dreid.js', Z)
+        shutil.copy(R + '/blender/dreid.js', Z); [shutil.copy(f'{W}/{f}', Z) for f in ('tex_d.webp', 'tex_n.webp')]
     else:
         import karte as k, shapely.geometry as sg
         for l in range(6):

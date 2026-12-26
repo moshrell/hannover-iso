@@ -165,9 +165,9 @@ def turm(B):
             for z in (.55, 1.45, 2.3):
                 E.linie([(v * .92, z), (v * .16, z)], e + .03, .055, .03, EI)
                 for q in (-1, 1): E.linie([(v * (.62 - .22 * math.sin(t) * (1 - t / 9)), z + q * (.2 - .2 * math.cos(t) * (1 - t / 9)) * .9) for t in np.linspace(0, 4.6, 9)], e + .03, .035, .028, EI)
-            E.kasten(v * .1 - .03, v * .1 + .03, e + .03, e + .1, 1.1, 1.35, 'brz')
+            E.kasten(v * .1 - .03, v * .1 + .03, e + .03, e + .1, 1.1, 1.35, EI)
         E.kasten(-1.75, 1.75, -1., e0 + .35, 0, .1, 'dq'); r = .62; zr = 6.6; E.linie([(r * math.cos(t), zr + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 25)[:-1]], e0 - .02, .14, .1, D, True); E.platte(sg.Point(0, zr).buffer(r, 6), e0 + .012, TI); [E.linie([(.38 * math.cos(a) + .13 * math.cos(b), zr + .38 * math.sin(a) + .13 * math.sin(b)) for b in np.linspace(0, 2 * pi, 9)[:-1]], e0, .05, .07, D, True) for a in np.arange(8) * pi / 4]; E.linie([(.17 * math.cos(b), zr + .17 * math.sin(b)) for b in np.linspace(0, 2 * pi, 9)[:-1]], e0, .05, .07, D, True)
-        gitter(E, -2.05, 2.05, 7.0, 8.78, .01, .4, D, sg.box(-2.05, 7., 2.05, 8.78).difference(sg.Polygon([(-2.2, zw(2.2)), (2.2, zw(2.2)), (0, 8.7)]))); E.kasten(-.08, .08, -.9, -.6, 4.62, 4.84, 'iron'); E.kasten(-.065, .065, -.88, -.64, 4.5, 4.63, 'lampe')
+        gitter(E, -2.05, 2.05, 7.0, 8.78, .01, .4, D, sg.box(-2.05, 7., 2.05, 8.78).difference(sg.Polygon([(-2.2, zw(2.2)), (2.2, zw(2.2)), (0, 8.7)]))); E.kasten(-.08, .08, -.9, -.6, 4.62, 4.84, EI); E.kasten(-.065, .065, -.88, -.64, 4.5, 4.63, 'lampe')
     B.kasten(CX - 2.9, -2.9, 24.3, 5.8, 5.8, .32, KL)
     # ---- Strebepfeiler und Ecktürmchen ----
     def pfeiler(x, y, n, ganz):
