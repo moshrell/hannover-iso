@@ -2,6 +2,7 @@
 Turm von unten warmweiß angestrahlt, nach oben auslaufend, Dach dunkel; helle Lichtzeilen unter der Traufe der Zeughausmauer, Doppelfenster hell, Mauer selbst nur im Widerschein; Rückseite: Streiflicht an den Pfeilern, Loggia warm.
 Haupthaus des Museums ohne Nachtfoto: nur Straßenlicht, geschätzt."""
 import numpy as np, math
+import bau
 from licht import werkzeug, WWS, MIL
 KONF = {'r': 105, 'boden': 'nass', 'stadt': 170}
 AN = (.62, .8, .92)
@@ -23,6 +24,7 @@ def plan(c, d):
     d1 = np.array((17.6, -6.1)); d1 /= np.linalg.norm(d1); n = np.array((d1[1], -d1[0])); P = lambda u, a, z: (4.4 + d1[0] * u + n[0] * a, -2.1 + d1[1] * u + n[1] * a, z)
     for u in np.arange(3, 28, 2.4): F('SPOT', P(u, .75, 10.5), P(u, 0, 9.2), 120, L, .25, 150)
     for u in (4, 12, 20, 27): F('SPOT', P(u, 9, 1.), P(u, 0, 6), 900, A, .4, 95)
+    if not bau.FEIN: return       # Karte: das Museum ist dort ein gewöhnliches OSM-Haus ohne eigenes Licht
     # Museum: Straßenlicht und Licht unter der Auskragung
     reihe((-1, 14), (.6, 61), (-1, 0), 9, 4.5, 6, 1500, MIL, 9., 105); reihe((3, 64.5), (19, 67), (-.15, 1), 9, 4.5, 6, 1500, MIL, 9., 105); reihe((19, 67), (38, 58.5), (.4, .9), 9, 4.5, 6, 1500, MIL, 9., 105); reihe((39, 57), (66, 28), (.7, .7), 9, 4.5, 6, 1500, MIL, 10., 105); reihe((65, 27), (47, -2), (.84, -.54), 9, 4.5, 6, 1300, MIL, 11., 105)
     for x, y in ((28, 24), (32, 33)): F('POINT', (x, y, 5.), None, 420, WWS, .5)       # Innenhof
