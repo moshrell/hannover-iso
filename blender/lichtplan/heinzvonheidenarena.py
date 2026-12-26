@@ -3,7 +3,7 @@ import math
 from licht import werkzeug
 KONF = {'r': 185, 'boden': 'nass', 'stadt': 300}
 AN = (.5, .7, .88)
-FARBE = {'mem': (.34, .325, .29), 'glm': (.42, .45, .46), 'be': (.44, .42, .38), 'dbr': (1, .03, .02), 'scw': (.022, .024, .026)}
+FARBE = {'mem': (.27, .225, .155), 'glm': (.33, .37, .38), 'dark': (.026, .028, .030), 'be': (.44, .42, .38), 'dbr': (1, .03, .02), 'scw': (.022, .024, .026)}
 EXP = 2.1
 KARTE = .8
 def plan(c, d):
@@ -14,7 +14,7 @@ def plan(c, d):
         t = 2 * math.pi * (i + .5) / 20; x, y = P(66., 46.6, t, 2.8); h = 25.2 + 3 * abs(math.sin(t)) ** 1.5; ex, ey = P(25, 16, t); F('SPOT', (x, y, h), (ex, ey, 0), 15000, W, .5, 82)
         rx, ry = P(88, 71, t, 2.6); F('SPOT', (cx + (x - cx) * .74, cy + (y - cy) * .74, 24.5), (rx, ry, 11.5), 8500, W, .6, 84)
     # Folienring von oben gestreift, damit er wie von innen beleuchtet wirkt
-    for i in range(24): t = 2 * math.pi * (i + .5) / 24; x, y = P(62., 43., t, 2.8); rx, ry = P(78, 59.5, t, 2.6); F('SPOT', (x, y, 36.5 + 3 * abs(math.sin(t))), (rx, ry, 27), 1500, W, .8, 74)
+    for i in range(24): t = 2 * math.pi * (i + .5) / 24; x, y = P(62., 43., t, 2.8); rx, ry = P(78, 59.5, t, 2.6); F('SPOT', (x, y, 36.5 + 3 * abs(math.sin(t))), (rx, ry, 27), 2700, W, .8, 74)
     # Lichtstreifen unter der Dachkante und Umgang darunter
     for i in range(44):
         t = 2 * math.pi * (i + .5) / 44; x, y = P(105., 88., t); F('POINT', (x, y, 21.7), None, 420, N, .3)
