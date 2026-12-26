@@ -1,10 +1,10 @@
 # Nach Nachtfotos (Commons, nur angesehen): Linden_power_plant_…_02.jpg, Linden_power_plant_night_illumination_Spinnereistrasse.jpg, Heizkraftwerk_Linden_farbig_angestrahlt.jpg, Heizkraftwerk_von_der_Seite.jpg
 # Ziegelfelder der Breitseiten rot, Schmalseiten violett mit einzelnen roten Flecken; Hauben und Schornsteine weiß vom Dach aus, nach oben auslaufend; Maschinenhaus dunkel mit Lampenreihe am Ziegelsockel. Die Seite zum Hof (Südwest) ist auf keinem Nachtfoto zu sehen: wie die Ihmeseite angenommen
 from licht import werkzeug
-import math
+import math, bau
 KONF = {'r': 135, 'boden': 'nass', 'stadt': 200}
 AN = (.55, .8, .93)
-FARBE = {'lant': (1, .80, .42), 'fli': (.20, .10, .13), 'gbh': (.92, .040, .022), 'glm': (.40, .035, .80), 'zugs': (.34, .34, .35)}
+FARBE = {'lant': (1, .80, .42), 'glf': (.17, .085, .115), 'gbh': (.92, .020, .020), 'glm': (.60, .030, .76), 'zugs': (.34, .34, .35)}
 EXP = 2.3
 KARTE = .9
 def plan(c, d):
@@ -24,6 +24,8 @@ def plan(c, d):
         for t in (.5, 2.1, 3.7, 5.3): p = (cx + 3.4 * math.cos(t), yc + 3.4 * math.sin(t), 74.6) if i != 1 else (cx + 4.4 * math.cos(t), yc + 5.6 * math.sin(t), 75.); F('SPOT', p, (cx, yc, 86.), 3600, W, .2, 60); F('SPOT', p, (cx, yc, 112.), 17000, W, .2, 22)
         F('SPOT', (cx, 13.5, 66.9), (cx, yc, 70), 420, W, .2, 90) if i != 1 else None
     for k in range(14): F('SPOT', (50.8 - 9. * k + .45, -25.9, 3.15), (50.8 - 9. * k + .45, -25.5, .8), 260, (1, .74, .34), .1, 150)
+    if not bau.FEIN:       # nur auf der Karte: dort verdeckt der Nachbarbau die unteren Strahler, das Rot käme nicht oben an
+        for i, cx in enumerate((-24.3, 11.5, 47.2)): [F('SPOT', (cx + 19., y, 27.), (cx + 7.8, y, 36.), 21000, R, .6, 112) for y in (8.4, 17.4)]
     # Straßenlicht, sehr zurückhaltend
     reihe((57, -26.6), (-73, -26.6), (0, -1), 24, 4., 15, 900, (1, .80, .60), 22., 95); F('SPOT', (-98, -14, 4), (-73, -14, 14), 4200, (1, .80, .60), .5, 85); F('SPOT', (96, -13, 4), (72, -13, 11), 3600, (1, .76, .50), .5, 85); F('SPOT', (92, 14, 4), (72, 10, 8), 1800, (1, .76, .50), .5, 85)
     for x in (-60, -39, -7, 29, 66): F('POINT', (x, 23.5, 4.6), None, 260, (1, .74, .44), .3)

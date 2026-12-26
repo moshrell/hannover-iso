@@ -13,7 +13,7 @@ def bau(B):
     r = SR(1.4); B.kasten(-.72, r - .5, .32, 1.44, .56, 2.5, 'zugd'); B.kasten(-.6, r - .4, .34, 1.2, .5, 2.36, 'zugs'); B.kasten(.4, r + .1, 1.3, .06, .05, .22, 'dark'); B.kasten(-.78, r - .4, 2.82, 1.56, .52, .07, 'zugd')
     for z in (4.7, 6.3): q = SR(z); B.kasten(-.2, q - .3, z, .4, .36, .34, 'zugs'); [B.kasten(-.17, q + .06, z + .05 + k * .07, .34, .02, .035, 'dark') for k in range(4)]
     B.dreh(0, 0, [(0, 5.3), (.14, 5.3), (.15, 4.95), (.29, 4.95), (.3, 3.4)], 'st', 32)
-    for q0, q1 in ((5.2, 7.), (7., 9.), (9., 10.7)): [B.net.face([B.T((q * math.cos(w), q * math.sin(w), 0.)) for q, w in ((q0, a), (q0, b), (q1, b), (q1, a))], 'nass') for a, b in zip(np.linspace(0, 2 * pi, 33), np.linspace(0, 2 * pi, 33)[1:])]      # Pflaster unter der Kanzel: stadtbild.py spart den Boden unter allem Auskragenden aus
+    for q0, q1 in () if B.karte else ((5.2, 7.), (7., 9.), (9., 10.7)): [B.net.face([B.T((q * math.cos(w), q * math.sin(w), 0.)) for q, w in ((q0, a), (q0, b), (q1, b), (q1, a))], 'nass') for a, b in zip(np.linspace(0, 2 * pi, 33), np.linspace(0, 2 * pi, 33)[1:])]      # Pflaster unter der Kanzel: stadtbild.py spart den Boden unter allem Auskragenden aus
     # ---- Kanzel: dunkle Schale, Fensterband mit blauem Licht, Rippen, Rand ----
     B.dreh(0, 0, [(69.9, 3.05), (70.3, 3.9), (71., 6.), (72.2, 8.3), (73.7, 10.1), (75.2, 11.05)], 'patd', n)
     for i in range(24): a = 2 * pi * (i + .5) / 24; Q = [((r + .02) * math.cos(a), (r + .02) * math.sin(a), z) for z, r in ((70.3, 3.9), (71., 6.), (72.2, 8.3), (73.7, 10.1), (75.2, 11.05))]; B.leiste(Q, .12, .1, 'zugd', (math.cos(a), math.sin(a), -1.2))

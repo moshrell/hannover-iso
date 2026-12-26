@@ -2,7 +2,7 @@
 from modell import *
 BLICK = .42; SATT = 1.5      # SATT wirkt nur ohne Lichtplan; die Nachtfarben stehen in lichtplan/heizkraftwerklinden.py (gbh = Ziegelfelder, glm = Schmalseiten)
 def bau(B):
-    BL, OR, S, G = 'fli', 'gb', 'zugs', 'zugd'; hw, y0, y1, ht = 6.7, -4., 26., 66.
+    BL, OR, S, G = 'glf', 'gb', 'zugs', 'zugd'; hw, y0, y1, ht = 6.7, -4., 26., 66.
     def raster(a, b, z0, z1, nu, dz, mat=S, w=.09, h=.05, frei=()):       # Sprossennetz der Glashaut; frei = [(u0, u1, z1)…] ohne Sprossen (Ziegelfeld)
         a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); u = (b - a) / L; m = (-u[1], u[0], 0)
         for k in range(nu + 1):
