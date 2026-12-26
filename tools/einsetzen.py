@@ -10,6 +10,8 @@ if __name__ == '__main__':
     Z, was, N = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3:]
     if was == 'modelle':
         import cv2
+        schwer = [n for n in N if (h := json.load(open(f'{W}/pakete/k_{n}.json'))['kopf'])['i'] > 1.2e6 and 'lod' not in h]      # über 400 000 Dreiecke ruckelt es auf dem Handy: gröbere Fassung für die Ferne dazulegen
+        if schwer: import subprocess; subprocess.run(['node', R + '/tools/leicht.mjs', *schwer], check=True)
         for n in N:
             paket(f'{W}/pakete/k_{n}.json', f'{Z}/m/{n}.bin')
             for a, q in (('abend', 84), ('nacht', 82)): cv2.imwrite(f'{Z}/g/{n}-{a}.webp', cv2.imread(f'{R}/blender/bilder/{n}-{a}.png'), [cv2.IMWRITE_WEBP_QUALITY, q])
