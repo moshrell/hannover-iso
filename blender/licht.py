@@ -69,16 +69,25 @@ def bahnhof(c, d):       # nach Nachtfotos: Ziegel im milden Platzlicht, die dre
     for x in (-10.6, 0, 10.6): F('SPOT', (x, 20.5, 5.6), (x, 15.2, 14.5), 1500, (1, .72, .38), .3, 100); F('POINT', (x, 18.4, 3.6), None, 240, (1, .84, .62), .3)
     for x in np.arange(-64, 65, 8.): F('POINT', (x, 17.6, 3.4), None, 150, (.96, 1, .92), .3) if abs(x) > 18 else None
     F('SPOT', (-6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60); F('SPOT', (6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60)
-def lichter(name): return {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof}.get(name)
+def erloeser(c, d):       # Backstein im warmen Flutlicht, Turm von allen Seiten bis in den Helm; plausibel, Nachtfotos mit freier Lizenz fehlen
+    F, reihe = werkzeug(c, d); O = (1, .60, .28); O2 = (1, .66, .36)
+    for s in (-1, 1):
+        reihe((-12, s * 7.4), (1, s * 7.4), (0, s), 8.5, .6, 6, 1500, O, 4.4, 100); F('SPOT', (5, s * 22, .6), (5, s * 11, 8), 3600, O, .4, 75); F('SPOT', (-24, s * 14, .6), (-15, s * 5.5, 6), 2600, O, .4, 80)
+        F('SPOT', (-16.4, s * 34, 1.), (-16.4, s * 3, 21), 21000, O, .7, 44); F('SPOT', (-16.4, s * 40, 9), (-16.4, 0, 33), 15000, O2, .7, 32)
+    F('SPOT', (-46, -5, 1.), (-19.4, 0, 19), 19000, O, .7, 46); F('SPOT', (-46, 5, 1.), (-19.4, 0, 19), 9000, O, .7, 46); F('SPOT', (-52, 0, 9), (-16.4, 0, 33), 15000, O2, .7, 32); F('SPOT', (-31, 0, .5), (-20, 0, 5), 1500, O, .3, 70)
+    F('SPOT', (1, 0, 18.6), (-13.4, 0, 22), 2600, O2, .3, 90); F('SPOT', (4, 0, 18.4), (-16.4, 0, 33), 7000, O2, .4, 50)
+    for y in (-11, 0, 11): F('SPOT', (31, y, .6), (15, y * .5, 6), 3600, O, .4, 75)
+    F('SPOT', (-20.9, 0, 4.2), (-17.6, 0, 1.2), 120, (1, .78, .48), .12, 130)
+def lichter(name): return {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof, 'erloeserkirche': erloeser}.get(name)
 AN = {'altesRathaus': (.62, .76, .9), 'opernhaus': (.35, .6, .85), 'herrenhausen': (.55, .75, .9)}       # Anteil dunkler, gedimmter, normaler Fenster (Rest hell)
 def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: abends sind die meisten Fenster dunkel
     if name not in AN: return None
     z = [31]; a, b, c = AN[name]
     def f(): z[0] = z[0] * 16807 % 2147483647; q = z[0] / 2147483647; return ' off' if q < a else ' dim' if q < b else '' if q < c else ' hi'
     return f
-FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'opernhaus': {'cu': (.36, .55, .36)}, 'herrenhausen': {'hrw': (.95, .84, .66), 'hrd': (.80, .69, .53)}}
-EXP = {'herrenhausen': 2.7, 'marktkirche': 2.6}       # Belichtung im Betrachter, sonst 2,05       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
-KARTE = {'neuesRathaus': .34, 'marktkirche': .85, 'opernhaus': .75, 'altesRathaus': 1.1, 'herrenhausen': 1.8, 'hauptbahnhof': 1.0}       # Stärke der Strahler auf der Karte (karte.py), sonst 0,4
+FARBE = {'neuesRathaus': {'cu': (.32, .60, .46), 'st': (.60, .445, .275), 'sg': (.66, .47, .26), 'dh': (.42, .31, .185), 'tl': (.46, .115, .045)}, 'marktkirche': {'brz': (.23, .145, .075), 'cu': (.30, .57, .44)}, 'erloeserkirche': {'rz2': (.27, .15, .095), 'cu': (.30, .55, .42)}, 'opernhaus': {'cu': (.36, .55, .36)}, 'herrenhausen': {'hrw': (.95, .84, .66), 'hrd': (.80, .69, .53)}}
+EXP = {'erloeserkirche': 2.6, 'herrenhausen': 2.7, 'marktkirche': 2.6}       # Belichtung im Betrachter, sonst 2,05       # nur im Betrachter: Kupfer und Ziegel wirken im kühlen und im orangen Licht heller
+KARTE = {'erloeserkirche': .85, 'neuesRathaus': .34, 'marktkirche': .85, 'opernhaus': .75, 'altesRathaus': 1.1, 'herrenhausen': 1.8, 'hauptbahnhof': 1.0}       # Stärke der Strahler auf der Karte (karte.py), sonst 0,4
 def kartenplus(name, c, d):       # nur auf der Karte: das vergoldete Zifferblatt am Südgiebel, aus der Ferne sonst dunkel
     if name == 'marktkirche': F, _ = werkzeug(c, d); F('SPOT', (-17, 34, 40), (-25, 9, 53), 22000, (1, .74, .44), 1.2, 30)
 def himmel(z):       # Farbe nach Höhe z = sin(Winkel): oben tiefblau, zum Horizont heller und violetter; dieselben Werte in dreid.js (himmel)
