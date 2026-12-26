@@ -181,7 +181,7 @@ def bau(B):
         zu = max([f[2] for f in gross if f[3].contains(P.centroid)] + [H0]);
         if z1 - zu < .8: continue
         if id_[-4:] in ('2064', '2065', '2066', '2067', '1882', '1883', '1884'):       # Treppentürme der Straßenreihe: helles Wellblech und Schiefer, stehen vor dem Sockel bis auf den Gehweg
-            n = np.array([-.259, .966]); c = np.array(P.centroid.coords[0]); d = next(e for e in np.arange(1., 30., .25) if not alle.contains(sg.Point(c + n * e))) + 1.75 - (.3 if id_[-4] == '1' else 0.); Q = so.unary_union([P, *[__import__('shapely.affinity', fromlist=['x']).translate(P, *(n * e)) for e in np.linspace(0, max(.1, d - 3.), 8)]]).convex_hull; Q = sg.polygon.orient(Q.simplify(.05), 1.); q = list(Q.exterior.coords)[:-1]; m = 'sf' if id_[-4] == '1' else 'be'; B.prisma(q, 0, z1, m, 'rf')
+            n = np.array([-.259, .966]); c = np.array(P.centroid.coords[0]); d = next(e for e in np.arange(1., 30., .25) if not alle.contains(sg.Point(c + n * e))) + 1.75 - (.12 if id_[-4] == '1' else 0.); Q = so.unary_union([P, *[__import__('shapely.affinity', fromlist=['x']).translate(P, *(n * e)) for e in np.linspace(0, max(.1, d - 3.), 8)]]).convex_hull; Q = sg.polygon.orient(Q.simplify(.05), 1.); q = list(Q.exterior.coords)[:-1]; m = 'sf' if id_[-4] == '1' else 'be'; B.prisma(q, 0, z1, m, 'rf')
             if m == 'be':
                 for a, b in zip(q, q[1:] + q[:1]):
                     a, b = np.array(a), np.array(b); L = math.dist(a, b); u, o = aus(a, b, 0)
