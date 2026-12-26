@@ -4,7 +4,7 @@ import numpy as np, math
 from licht import werkzeug, WWS, MIL
 KONF = {'r': 160, 'boden': 'nass', 'stadt': 230}
 AN = (.60, .77, .9)
-FARBE = {'glh': (.10, .30, .28), 'blei': (.17, .18, .19), 'sl': (.06, .068, .085), 'cu': (.24, .52, .42), 'bk': (.40, .15, .085)}
+FARBE = {'glh': (.22, .56, .50), 'blei': (.17, .18, .19), 'sl': (.075, .073, .080), 'cu': (.24, .52, .42), 'bk': (.40, .15, .085)}
 EXP = 2.4
 KARTE = 1.
 def plan(c, d):

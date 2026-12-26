@@ -1,6 +1,7 @@
 # Welfenschloss (1857–66, Tramm): Rundbogenstil, heller Sandstein; Grundriss/Höhen LGLN, Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
 BLICK = -1.75
+RAHMEN = (26.7, 36., 15., 40.)       # Karte öffnet auf Hauptfront und Portal
 D, H, S, F = 'sg', 'st', 'sl', 'holz'
 def versatz(pts, d, zu=True):       # Zug um d nach außen (Umlauf W-S-O-N), Ecken auf Gehrung
     P = [np.array(p, float) for p in pts]; n = len(P); r = []

@@ -1,6 +1,7 @@
 # Georgenpalais (Museum Wilhelm Busch, 1796): Grundriss/Höhen LGLN, Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
-BLICK = 1.2
+BLICK = 1.3
+RAHMEN = (0., -4., 6.5, 25.)       # Karte öffnet auf Mittelbau und Freitreppe
 def versatz(pts, e, zu):       # Grundriss-Zug parallel nach außen (rechts der Laufrichtung Westen → Süden → Osten → Norden), Ecken auf Gehrung
     n = len(pts); r = []
     for i in range(n):
@@ -101,8 +102,8 @@ def bau(B):
         B.dreh(x, y, [(1.74, .2), (1.9, .2), (2., .09), (2.5, .06), (4.3, .045), (4.36, .1), (4.45, .12)], 'iron', 10); B.dreh(x, y, [(4.44, .13), (4.95, .22)], 'lant', 6, None, 1.); B.dreh(x, y, [(4.93, .27), (5., .27), (5.18, .1), (5.24, .05), (5.4, .02)], 'iron', 6); [B.stab((x + .15 * math.cos(w), y + .15 * math.sin(w), 4.42), (x + .255 * math.cos(w), y + .255 * math.sin(w), 4.96), .014, 'iron', 4) for w in (2 * pi * (j + 0.) / 6 for j in range(6))]
     for k in (-1, 1): B.prisma([(k * .98, m0 + .05), (k * 2.02, m0 + .05), (k * 2.02, m0 - .32), (k * .98, m0 - .32)], .98, 4.35, H); [B.prisma([(k * .95, m0 + .05), (k * 2.05, m0 + .05), (k * 2.05, m0 - .37), (k * .95, m0 - .37)], z, z + .42, H, H, H) for z in np.arange(1.1, 4.2, .53)]       # Quaderpfeiler des Portals
     B.prisma([(-2.05, m0 + .05), (2.05, m0 + .05), (2.05, m0 - .34), (-2.05, m0 - .34)], 4.33, 4.75, H, H, H); B.prisma([(-2.3, m0 + .05), (2.3, m0 + .05), (2.3, m0 - .6), (-2.3, m0 - .6)], 4.75, 4.93, H, H, H); B.loch((2.2, m0 - .5), (-2.2, m0 - .5), 4.93, [(0, 0), (4.4, 0), (2.2, .82)], [], .5, H); [B.f([(k * 2.36, m0 + .05, 4.95), (k * 2.36, m0 - .66, 4.95), (0, m0 - .66, 5.86), (0, m0 + .05, 5.86)][::k], 'blei') for k in (-1, 1)]; B.leiste([(-2.34, m0 - .58, 4.92), (0, m0 - .58, 5.8), (2.34, m0 - .58, 4.92)], .12, .1, H, (0, -1, 0))
-    # niedriger Anbau am Ostende: Pultdach, Blendbögen zum Garten (nur die Gartenseite ist auf Fotos zu sehen)
-    B.wand((39.9, 4.3), (49.5, 4.3), 0, 2.9, D, [lambda l: [t for i in range(4) for t in auf(1.35 + 2.3 * i, .5, 1.7, 1.9, 'pl', 'b') + bogen(1.35 + 2.3 * i, .5, 1.7, 1.9, .12)]]); B.giebel((49.5, 4.3), (49.5, -1.2), 0, 2.9, 4.05, D, (), 1.); B.wand((49.5, -1.2), (39.9, -1.2), 0, 4.05, D); B.f([(39.9, 4.6, 2.86), (49.75, 4.6, 2.86), (49.75, -1.35, 4.12), (39.9, -1.35, 4.12)], 'rf'); B.f([(39.9, 4.6, 2.74), (49.75, 4.6, 2.74), (49.75, 4.6, 2.86), (39.9, 4.6, 2.86)], 'blei'); B.f([(49.75, 4.6, 2.74), (49.75, -1.35, 4.), (49.75, -1.35, 4.12), (49.75, 4.6, 2.86)], 'blei'); B.f([(49.75, 4.6, 2.74), (49.75, 4.3, 2.8), (49.75, -1.2, 3.97), (49.75, -1.35, 4.)], 'blei')
+    # niedriger Anbau am Ostende (Grundriss OSM): Pultdach, Blendbögen zum Garten; nur die Gartenseite ist auf Fotos zu sehen
+    ax, bx, ys, yn = 39.9, 47.4, 1.8, -4.5; B.wand((ax, ys), (bx, ys), 0, 2.9, D, [lambda l: [t for i in range(3) for t in auf(1.35 + 2.4 * i, .5, 1.75, 1.9, 'pl', 'b') + bogen(1.35 + 2.4 * i, .5, 1.75, 1.9, .12)]]); B.giebel((bx, ys), (bx, yn), 0, 2.9, 4.15, D, (), 1.); B.wand((bx, yn), (ax, yn), 0, 4.15, D); o = [(ax, ys + .3, 2.86), (bx + .25, ys + .3, 2.86), (bx + .25, yn - .15, 4.22), (ax, yn - .15, 4.22)]; u = [(x, y, z - .12) for x, y, z in o]; B.f(o, 'rf'); [B.f([u[i], u[j], o[j], o[i]], 'blei') for i, j in ((0, 1), (1, 2), (2, 3))]; B.f(u[::-1], 'blei')
     # Dachfenster der Gartenseite
     for x in (-8.6, 7.4):
         g = lambda y: zd + (m1 + .1 - y) * st; q = [(x - .6, 3.4), (x + .6, 3.4), (x + .6, 2.3), (x - .6, 2.3)]; B.f([(*p, g(p[1]) + .14) for p in q], 'glh'); [B.f([(*a, g(a[1]) - .1), (*b, g(b[1]) - .1), (*b, g(b[1]) + .14), (*a, g(a[1]) + .14)], 'tl') for a, b in zip(q, q[1:] + q[:1])]

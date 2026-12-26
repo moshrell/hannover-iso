@@ -67,7 +67,7 @@ def museum(B, D, H):
     def stein(P, z0, z1): [B.wand(a, c, z0, z1, 'rz2') for q in ringe(P) for a, c in zip(q, q[1:] + q[:1])]
     band(ein(1.5), 0, 3.4, 3.1, 3.2); lage(K, 3.3, 4.3, 'be'); stein(ein(.18), 4.25, 6.4); band(ein(.45), 6.35, 7.5, .95, 1.9); B.platte((0, 0, 6.4), (1, 0, 0), (0, 1, 0), ein(.165).difference(ein(.5)), 'be', 0., (0, 0, 1)); lage(K, 7.4, 8.4, 'be'); stein(ein(.18), 8.35, 11.); B.platte((0, 0, 11.), (1, 0, 0), (0, 1, 0), ein(.165).difference(ein(.5)), 'be', 0., (0, 0, 1)); band(ein(.45), 10.95, 12.1, .95, 1.9)
     turm = sg.box(-5.9, -7., 5.72, 5.1); dach = G.buffer(.45, **mj).difference(turm); dach = gross(dach); innen = gross(dach.buffer(-.55, **mj))
-    lage(dach, 12., 12.85, 'be', 'ter'); lage(dach.buffer(.04, **mj).difference(innen), 12.8, 13.1, 'kc'); B.platte((0, 0, 12.9), (1, 0, 0), (0, 1, 0), innen.buffer(.05), 'rk', 0., (0, 0, 1))      # rotes Sedumdach mit heller Attika
+    lage(dach, 12., 12.85, 'be', 'ter'); lage(dach.buffer(.04, **mj).difference(innen), 12.8, 13.1, 'kc'); B.platte((0, 0, 12.9), (1, 0, 0), (0, 1, 0), innen.buffer(.05), 'grf', 0., (0, 0, 1))      # rotes Sedumdach mit heller Attika
     # Eckverglasung im ersten Stock (Pferdestraße) und Rundstützen im Erdgeschoss
     e = ringe(ein(.10))[0]; i0 = min(range(len(e)), key=lambda i: math.dist(e[i], (.4, 12.9)))
     for a, b, t0 in ((e[i0], e[i0 - 1], .35), ):
