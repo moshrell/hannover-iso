@@ -6,7 +6,7 @@ KONF = {'r': 60, 'boden': 'nass', 'stadt': 130}
 AN = (.35, .65, .9)
 FARBE = {'rst': (.52, .405, .245), 'hs': (.40, .305, .20), 'plg': (.66, .53, .30), 'kbr': (.20, .125, .085)}
 EXP = 2.4
-KARTE = .9
+KARTE = 1.6
 def plan(c, d):
     F, reihe = werkzeug(c, d); G, O, W = (1, .66, .26), (1, .64, .30), (1, .78, .48); tx, ty = -11.95, -1.7
     # Giebel West und Ost, Dachflächen, Dachreiter: Fernstrahler von den Häusern am Markt
