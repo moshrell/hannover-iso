@@ -6,7 +6,7 @@ KONF = {'r': 95, 'boden': 'nass', 'stadt': 170}
 AN = (.8, .92, .97)
 FARBE = {'glh': (.028, .040, .052), 'kl': (.115, .068, .045), 'sl': (.088, .070, .056), 'bk': (.315, .108, .052), 'bkd': (.215, .072, .038), 'dh': (.27, .235, .165), 'blei': (.135, .118, .10)}
 EXP = 2.45
-KARTE = 1.
+KARTE = .5
 def plan(c, d):
     F, reihe = werkzeug(c, d); O, N, T = (1, .56, .20), (1, .64, .32), (1, .80, .54); x0, y0 = -18.9, -.5
     # Platzlaternen im Süden und Westen: unten hell, nach oben auslaufend
