@@ -25,16 +25,16 @@ def bau(B):
                     e = i
                     while e < n and S[e] == S[i] and (S[i] in (0, None) or e - i < 3): e += 1
                     c, br = w * (i + e) / 2, w * (e - i)
-                    if S[i] == 0: t += auf(c, y0, br, y1 - y0, 'gls1' if (i * 3 + j) % 4 else 'gls2') + auf(c, y0 + .85, br, .06, R)
+                    if S[i] == 0: t += auf(c, y0, br, y1 - y0, 'gls1' if (i * 3 + j) % 4 else 'gls2') + auf(c, y0 + .85, br, .06, 'tm')
                     elif S[i] is not None: t += fen(c, y0 + .025, br - .08, y1 - y0 - .05, 'r', e - i, 1, R, {1: 'dim', 2: '', 3: 'hi'}[S[i]], .05)
                     i = e
-                t += [q for i in range(1, n) if S[i] == 0 and S[i - 1] == 0 for q in auf(w * i, y0, .07, y1 - y0, R)]
+                t += [q for i in range(1, n) if S[i] == 0 and S[i - 1] == 0 for q in auf(w * i, y0, .07, y1 - y0, 'tm')]       # Pfosten in 'tm': kommt nicht in die Lichtkarte (sonst wird sie höher als 4096), Farbe im Lichtplan
                 if 'l' in art: t += [q for v in np.arange(.75, g - .2, .42) for q in auf(L / 2, z + v, L - .1, .1, 'zugd')]
             return t
         return f
     def block(P, z0, z1, *k, **kw): P = um(P); BL.append((P, z0, z1, k, kw)); merke(P, z0, z1)
     def block_(P, z0, z1, dach=SED, unten='sof', h=3.5, att=.45, art='', gel=True, seiten=None):
-        c = np.mean(P, 0); B.zug(P, z0, z1, 'glb2', lambda i, L: glas(z0, z1, h, (seiten or {}).get(i, art))(L, P[i], P[(i + 1) % len(P)])); B.zug(P, z1, z1 + att, 'bru2'); G = sg.Polygon(P)
+        c = np.mean(P, 0); B.zug(P, z0, z1, 'dark', lambda i, L: glas(z0, z1, h, (seiten or {}).get(i, art))(L, P[i], P[(i + 1) % len(P)])); B.zug(P, z1, z1 + att, 'bru2'); G = sg.Polygon(P)
         B.platte((0, 0, z1 + att - .01), (1, 0, 0), (0, 1, 0), G, 'kc' if dach != 'glh' else 'glh', 0., (0, 0, 1))
         if dach == SED: I = G.buffer(-.9, join_style='mitre'); I.is_empty or B.platte((0, 0, z1 + att + .06), (1, 0, 0), (0, 1, 0), I, SED, 0., (0, 0, 1))
         if unten: B.platte((0, 0, z0), (1, 0, 0), (0, 1, 0), G, unten, 0., (0, 0, -1))
@@ -50,18 +50,18 @@ def bau(B):
         a, b = Q[i], Q[(i + 1) % len(Q)]; n = max(1, round(L / 4.05)); w = L / n; nord = a[1] < -50 and b[1] < -50; t = auf(L / 2, 3.75, L, .4, R)
         for j in range(n):
             if verdeckt(np.array(a) + (np.array(b) - a) * (j + .5) / n + np.array((-(b[1] - a[1]), b[0] - a[0])) / L * .25, .2, 3.4): continue
-            t += fen(w * (j + .5), .25, w - .3, 3.35, 'r', 3, 1, 'tm', 'hi' if nord and j % 5 < 3 or a[0] > 40 and b[0] > 40 else 'dim' if j % 4 == 1 else 'off', .07)
+            t += fen(w * (j + .5), .25, w - .3, 3.35, 'r', 3, 1, 'blei', 'hi' if nord and j % 5 < 3 or a[0] > 40 and b[0] > 40 else 'dim' if j % 4 == 1 else 'off', .07)
         return t
     def rand_():
         A = {}
         for i in range(len(P)): (ax, ay), (bx, by) = P[i], P[(i + 1) % len(P)]; A[i] = 'w' if (ay < -50 and by < -50) or (ax > 70 and bx > 70) or (ax < -70 and bx < -70) else ''
-        B.zug(P, zu, 22.6, 'glb2', lambda i, L: glas(zu, 22.6, 3.7, A[i])(L, P[i], P[(i + 1) % len(P)])); B.zug(PU, 0, zu, 'glb2', lambda i, L: laden(i, L, PU) + glas(4.15, zu, 3.65)(L, PU[i], PU[(i + 1) % len(PU)]))
+        B.zug(P, zu, 22.6, 'dark', lambda i, L: glas(zu, 22.6, 3.7, A[i])(L, P[i], P[(i + 1) % len(P)])); B.zug(PU, 0, zu, 'dark', lambda i, L: laden(i, L, PU) + glas(4.15, zu, 3.65)(L, PU[i], PU[(i + 1) % len(PU)]))
         B.zug(P, 22.6, 23.3, 'mem'); B.platte((0, 0, 23.29), (1, 0, 0), (0, 1, 0), sg.Polygon(P), 'kc', 0., (0, 0, 1)); B.platte((0, 0, zu), (1, 0, 0), (0, 1, 0), sg.Polygon(P).intersection(offen), 'sof', 0., (0, 0, -1))
         for x, y in [(x, y) for x in (48.6, 54., 59.4, 64.8, 72.9) for y in (-54.4, -42.6)] + [(x, y) for x in (61.6, 72.9) for y in (-34., -26., -18., -10., -.4)]: B.stab((x, y, 0), (x, y, zu), .3, 'be', 10)
         for Q, z in ((S1, 15.4), (S2, 20.2)):
-            B.zug(Q, 4.15, z, 'glb2', lambda i, L: glas(4.15, z, 3.75)(L, Q[i], Q[(i + 1) % 4])); B.zug(Q, 0, 4.15, 'glb2', lambda i, L: laden(i, L, Q)); B.zug(Q, z, z + .5, 'bru2'); B.platte((0, 0, z + .49), (1, 0, 0), (0, 1, 0), sg.Polygon(Q), 'kc', 0., (0, 0, 1))
+            B.zug(Q, 4.15, z, 'dark', lambda i, L: glas(4.15, z, 3.75)(L, Q[i], Q[(i + 1) % 4])); B.zug(Q, 0, 4.15, 'dark', lambda i, L: laden(i, L, Q)); B.zug(Q, z, z + .5, 'bru2'); B.platte((0, 0, z + .49), (1, 0, 0), (0, 1, 0), sg.Polygon(Q), 'kc', 0., (0, 0, 1))
         B.platte((0, 0, 20.76), (1, 0, 0), (0, 1, 0), sg.Polygon(S2).buffer(-.9, join_style='mitre'), SED, 0., (0, 0, 1))
-        B.zug(WI, 3.6, 14.6, 'glb2', lambda i, L: glas(3.6, 14.6, 3.65)(L, WI[i], WI[(i + 1) % 4])); B.zug(WI, 14.6, 15.05, 'bru2'); B.platte((0, 0, 15.04), (1, 0, 0), (0, 1, 0), sg.Polygon(WI), SED, 0., (0, 0, 1)); B.platte((0, 0, 3.6), (1, 0, 0), (0, 1, 0), sg.Polygon(WI), 'sof', 0., (0, 0, -1)); [B.stab((x, y, 0), (x, y, 3.6), .22, 'be', 8) for x, y in ((-51.6, -30.), (-51., -18.), (-50.4, -6.), (-49.8, 5.), (-49.4, 11.))]
+        B.zug(WI, 3.6, 14.6, 'dark', lambda i, L: glas(3.6, 14.6, 3.65)(L, WI[i], WI[(i + 1) % 4])); B.zug(WI, 14.6, 15.05, 'bru2'); B.platte((0, 0, 15.04), (1, 0, 0), (0, 1, 0), sg.Polygon(WI), SED, 0., (0, 0, 1)); B.platte((0, 0, 3.6), (1, 0, 0), (0, 1, 0), sg.Polygon(WI), 'sof', 0., (0, 0, -1)); [B.stab((x, y, 0), (x, y, 3.6), .22, 'be', 8) for x, y in ((-51.6, -30.), (-51., -18.), (-50.4, -6.), (-49.8, 5.), (-49.4, 11.))]
     # vorgesetzte Glasscheibe zu Friedrichswall und Aegidientorplatz: Pfosten, Riegel, oben Lamellen
     for a, b, z0 in (((75.4, -57.3), (-73.6, -55.3), 7.4), ((75.4, 2.4), (75.4, -57.3), 7.4)):
         a, b = np.array(a), np.array(b); L = math.dist(a, b); u = (b - a) / L; n = int(L / 5.4); m = np.array([-u[1], u[0]])

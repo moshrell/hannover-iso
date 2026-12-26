@@ -2,9 +2,9 @@
 # Hof, Bleichenstraße und Glaskrone: kein Nachtfoto, zurückhaltend geschätzt. Bei dunkler Nacht (nicht Dämmerung) fand sich kein Bild
 from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
 import math, numpy as np
-KONF = {'r': 150, 'boden': 'nass', 'stadt': 230}
+KONF = {'r': 118, 'boden': 'nass', 'stadt': 230}
 AN = (.55, .75, .9)
-FARBE = {'gls1': (.028, .062, .075), 'gls2': (.045, .092, .105), 'glb2': (.03, .055, .068), 'glg': (.05, .17, .165), 'fin-b': (.02, .11, .24), 'glf': (.085, .125, .145), 'glh': (.045, .075, .095), 'grf': (.105, .088, .04), 'gras': (.05, .075, .025), 'bru2': (.13, .21, .27), 'kc': (.27, .265, .25), 'zugs': (.30, .32, .34)}
+FARBE = {'tm': (.24, .26, .28), 'gls1': (.028, .062, .075), 'gls2': (.045, .092, .105), 'glb2': (.03, .055, .068), 'glg': (.05, .17, .165), 'fin-b': (.02, .11, .24), 'glf': (.085, .125, .145), 'glh': (.045, .075, .095), 'grf': (.105, .088, .04), 'gras': (.05, .075, .025), 'bru2': (.13, .21, .27), 'kc': (.27, .265, .25), 'zugs': (.30, .32, .34)}
 EXP = 2.5
 KARTE = 1.0
 def plan(c, d):
