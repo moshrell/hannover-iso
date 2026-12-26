@@ -1,8 +1,8 @@
 # Gartenkirche St. Marien (1891, Hillebrand): Neugotik, Sandstein; Grundriss/Höhen LGLN (Luftbild, Höhenmodell), Gliederung nach Fotos (Wikimedia Commons)
 # Alle Körper sind geschlossen und stecken ineinander: Dächer schneiden sich genau in den Kehlen, unter jeder Traufe liegt ein Gesims, Pfeiler reichen in die Wand.
 from modell import *
-import shapely.geometry as sg
-KIRCHE = 1; BLICK = -1.0
+import shapely.geometry as sg, shapely.ops as so
+KIRCHE = 2; BLICK = -2.35          # von Südwesten: Turm mit Hauptportal, dahinter die Marienstraßenseite
 D, H, M_, S = 'dh', 'sg', 'sg', 'sl'          # Sandstein, helle Werksteinteile, Maßwerk, Schiefer
 _e = lambda v: np.array(v, float) / np.linalg.norm(v)
 # ---- Bausteine ----
@@ -58,11 +58,13 @@ def portal(B, m, n, z0, w, h, k, db, dh, dt, e, mat, tief=.12):      # gestufte 
         e = e1
         if i < k: ebene(B, m, n, e, z0, sg.Polygon(O[i]).difference(sg.Polygon(O[i + 1])), mat[i % len(mat)])
     return w - 2 * db * k, h - dh * k, e
-def tuerblatt(B, m, n, z0, w, h, ht, e, feld_, holz='holz'):          # zweiflügelige Tür mit Füllungen und Bändern, Sturz, Bogenfeld
+def tuerblatt(B, m, n, z0, w, h, ht, e, feld_, holz='holz'):          # zweiflügelige Tür mit Füllungen und Bändern, Sturz, Bogenfeld; holz 'sg' = zugemauert
     G = sg.Polygon(spitz(w, h, 8)); ebene(B, m, n, e, z0, G.intersection(sg.box(-w, 0, w, ht)), holz); T = G.intersection(sg.box(-w, ht, w, h + 1))
     if feld_ == 'wn': n_ = _e(n); u = np.array([n_[1], -n_[0]]); B.f([(*(np.array(m, float) + u * x + n_ * e), z0 + y) for x, y in list(T.exterior.coords)[:-1]], 'wn', .9)
     else: ebene(B, m, n, e, z0, T, feld_)
-    quader(B, m, n, -w / 2 - .02, w / 2 + .02, e - .05, e + .1, z0 + ht - .1, z0 + ht + .14, H); quader(B, m, n, -.04, .04, e - .02, e + .06, z0, z0 + ht - .1, holz); b = w / 2
+    quader(B, m, n, -w / 2 - .02, w / 2 + .02, e - .05, e + .1, z0 + ht - .1, z0 + ht + .14, H); b = w / 2
+    if holz == 'sg': return
+    quader(B, m, n, -.04, .04, e - .02, e + .06, z0, z0 + ht - .1, holz); b = w / 2
     for s in (-1, 1):
         for a, c in ((.05, .32), (.37, .64), (.69, .95)): x0, x1 = sorted((s * .1, s * (b - .1))); quader(B, m, n, x0, x1, e - .02, e + .035, z0 + ht * a, z0 + ht * c, holz)
         for c in (.345, .665): x0, x1 = sorted((s * .16, s * b)); quader(B, m, n, x0, x1, e - .02, e + .05, z0 + ht * c - .035, z0 + ht * c + .035, 'iron')
@@ -74,20 +76,53 @@ def versatz(P, e, zu=False):        # Grundrisszug P um e nach außen (rechts de
 _rose = rose
 def rose(u, z, w, *a, **k): return auf(u, z - w / 2 - .28, w + .56, w + .56, 'sd', 'o') + _rose(u, z, w, *a, **k)         # Rosenfenster in erhabenem Steinring (ohne Sohlbank darunter)
 def rinne(B, P): B.leiste(P, .17, .15, 'blei', (0, 0, 1)); [B.leiste([p, q], .15, .12, 'blei', (-(q[1] - p[1]), q[0] - p[0], 0)) for p, q in zip(P, P[1:])]
-def giebelportal(B, m, n, w, h, b, fuss, first, e, stufen, ht, seiten=True):       # vorgezogenes Portal: gestufte Laibung, Steingiebel, Kreuzblume, seitliche Fialen
+def giebelportal(B, m, n, w, h, b, fuss, first, e, stufen, ht, seiten=True, holz='holz', relief3=False):       # vorgezogenes Portal: gestufte Laibung, Steingiebel, Kreuzblume, seitliche Fialen
     n = _e(n); u = np.array([n[1], -n[0]]); m = np.array(m, float); P = lambda x, d, z: (*(m + u * x + n * d), z); z0 = .35
     V = sg.Polygon([(-b, 0), (b, 0), (b, fuss - z0), (0, first - z0), (-b, fuss - z0)]).difference(sg.Polygon(spitz(w, h, 9))); ebene(B, m, n, e, z0, V, D)
     for k in (-1, 1): B.f([P(k * b, -.5, 0), P(k * b, e, 0), P(k * b, e, fuss), P(k * b, -.5, fuss)], D)
     st = (first - fuss) / b
     for k in (-1, 1): B.f([P(k * (b + .15), -.4, fuss - .15 * st + .06), P(k * (b + .15), e + .1, fuss - .15 * st + .06), P(0, e + .1, first + .06), P(0, -.4, first + .06)], H)
     quader(B, m, n, -b, b, -.3, e - .02, 0, z0, H); [quader(B, m, n, -b - .3 - .3 * i, b + .3 + .3 * i, -.3, e + .35 * (i + 1), 0, z0 - .12 * (i + 1), H) for i in range(2)]
-    w1, h1, e1 = portal(B, m, n, z0, w, h, stufen, .17, .23, .2, e, [D, H], .12); tuerblatt(B, m, n, z0, w1, h1, ht, e1, H); T = sg.Polygon(spitz(w1, h1, 8)).buffer(-.16).intersection(sg.box(-9, ht + .28, 9, 99))
-    if T.area > .15: ebene(B, m, n, e1 + .05, z0, T, D); r = (h1 - ht) * .2; B.leiste([P(r * math.cos(a), e1 + .05, z0 + ht + .3 + r * 1.2 + r * math.sin(a)) for a in np.linspace(0, 2 * pi, 13)[:-1]], .09, .08, H, (*n, 0), True)
-    strang(B, [P(-b - .15, 0, fuss - .15 * st), P(0, 0, first), P(b + .15, 0, fuss - .15 * st)], n, e - .45, e + .16, -.16, .16, H); q = P(0, e - .1, 0); kreuzblume(B, q[0], q[1], first + .1, .95, H, n)
+    w1, h1, e1 = portal(B, m, n, z0, w, h, stufen, .17, .23, .2, e, [D, H], .12); tuerblatt(B, m, n, z0, w1, h1, ht, e1, H, holz); T = sg.Polygon(spitz(w1, h1, 8)).buffer(-.16).intersection(sg.box(-9, ht + .28, 9, 99))
+    if T.area > .15 and relief3:          # Bogenfeld: sitzender Christus, zwei Gestalten, Bogenkranz (eigene Figuren, vereinfacht)
+        ebene(B, m, n, e1 + .05, z0, T, 'sd'); hh = h1 - ht
+        for k, f, x in ((0, .74, 0), (-1, .5, -.27), (1, .56, .27)): plastik(B, 'figur', *P(w1 * x, e1 + .12, 0)[:2], z0 + ht + .1 + (hh * .06 if not k else 0), hh * f, n + u * -k * .5, H)
+        quader(B, m, n, -w1 * .14, w1 * .14, e1 + .02, e1 + .13, z0 + ht + .12, z0 + ht + .12 + hh * .4, H)
+    elif T.area > .15: ebene(B, m, n, e1 + .05, z0, T, D); r = (h1 - ht) * .2; B.leiste([P(r * math.cos(a), e1 + .05, z0 + ht + .3 + r * 1.2 + r * math.sin(a)) for a in np.linspace(0, 2 * pi, 13)[:-1]], .09, .08, H, (*n, 0), True)
+    strang(B, [P(-b - .15, 0, fuss - .15 * st), P(0, 0, first), P(b + .15, 0, fuss - .15 * st)], n, e - .45, e + .16, -.16, .16, H); q = P(0, e - .1, 0); kreuzblume(B, q[0], q[1], first + .1, .95, H, n) if seiten else quader(B, m, n, -.07, .07, e - .2, e + .06, first - .05, first + .22, H)
     strang(B, [P(x, 0, z) for x, z in spitz(w + .5, h + .35, 9, z0)], n, e - .1, e + .1, -.1, .1, H)
-    for k in (-1, 1):
+    if relief3:          # Blendarkade im Giebel: außen kleine, in der Mitte eine höhere Nische, davor Säulchen
+        zb = z0 + h + .55
+        for x, hh in (((-.34, .75), (0, 1.35), (.34, .75)) if w > 3 else ((0, 1.0),)): ebene(B, m, n, e + .02, zb, sg.Polygon([(x + a, y) for a, y in spitz(.24, hh, 5)]), 'dark')
+        if w > 3: quader(B, m, n, -.62, .62, e - .05, e + .14, zb - .14, zb - .02, H); [B.dreh(*P(x, e + .07, 0)[:2], [(zb - .02, .055), (zb + .6, .045), (zb + .68, .08), (zb + .74, .08)], H, 6) for x in (-.5, -.17, .17, .5)]
+    for k in (-1, 1) if seiten else ():
         for i in range(4): t = (i + .7) / 4.4; knolle(B, P(k * (b * (1 - t) + .2), e, fuss + (first - fuss) * t + .14), .13)
-        if seiten: p = P(k * (b + .28), e - .15, 0)[:2]; quader(B, p, n, -.32, .32, -e, .32, 0, 1.2, D); nadel(B, *p, 1.1, fuss + .1, .5, 2.3, n, D)
+        p = P(k * (b + .28), e - .15, 0)[:2]; quader(B, p, n, -.32, .32, -e, .32, 0, 1.2, D); nadel(B, *p, 1.1, fuss + .1, .5, 2.3, n, D)
+def modell_bo(w, h, art): import modell; return modell._bo(w, h, art)
+def zwei(u, z, w, h, lit):          # Fenster mit zwei Lanzetten und Vierpass im hellen Werksteinfeld
+    q = auf(u, z - .1, w + .36, h + .3, 'sg', 'g') + fen(u - w * .25, z, w * .38, h * .62, 'g', 1, 2, H, lit) + fen(u + w * .25, z, w * .38, h * .62, 'g', 1, 2, H, lit)
+    return q + fen(u, z + h * .66, w * .3, w * .3, 'o', 1, 1, H, lit) + bogen(u, z - .1, w + .36, h + .3, .14, 'g')
+def nische(u, z, w, h, r, b, lit):          # hohe Blendnische am Turm: Kreisfenster über zwei Lanzetten, helle Platte, zwei Wülste
+    zk = z + h - .837 * w; zl = z + .35; hl = zk - zl + b * .75; q = auf(u, z, w, h, 'sg', 'g')
+    for k in (-1, 1): q += fen(u + k * (.62 if w > 3 else .33), zl, b, hl if w < 3 else 2.35, 'g', 1, 3, H, lit) + bogen(u + k * (.62 if w > 3 else .33), zl, b, hl if w < 3 else 2.35, .09, 'g')
+    zc = 12.05 if w > 3 else zk + w * .36; q += fen(u, zc - r, 2 * r, 2 * r, 'o', 1, 1, H, lit)
+    return q + [t for e in ((.2, .45, .7) if w > 3 else (.16, .34)) for t in bogen(u, z, w, h, e, 'g')]
+def radfenster(B, m, n, z, r):          # Speichenrad der Querhausrose
+    n = _e(n); u = np.array([n[1], -n[0]]); m = np.array(m, float); e = -.2; Q = lambda t, q: (*(m + u * q * math.cos(t) + n * e), z + q * math.sin(t)); N = (*n, 0)
+    for q, b in ((r * .17, .12), (r * .60, .12)): B.leiste([Q(t, q) for t in np.linspace(0, 2 * pi, 33)[:-1]], b, .12, H, N, True)
+    for i in range(8): t = 2 * pi * (i + .5) / 8; B.leiste([Q(t, r * .17), Q(t, r * .99)], .13, .14, H, N)
+    for i in range(8): t = 2 * pi * i / 8; B.leiste([Q(t, r * .60), Q(t, r * .99)], .05, .08, 'dark', N)
+def laterne(B, p, z):          # Wandlaterne: sechseckiger Korb am Bügel
+    B.dreh(*p, [(z - .3, .02), (z, .13), (z + .02, .19)], 'iron', 6); B.dreh(*p, [(z + .02, .17), (z + .42, .2)], 'lant', 6); B.dreh(*p, [(z + .42, .24), (z + .56, .14), (z + .62, .03)], 'iron', 6); B.stab((*p, z + .6), (*p, z + .78), .02, 'iron', 6); B.stab((*p, z + .76), (p[0] + .5, p[1], z + .5), .025, 'iron', 6)
+def monduhr(B, m, n, z):          # Mondphasenuhr: blaue Tafel, zwölf vergoldete Tierkreisscheiben, halb blaue, halb goldene Kugel
+    n = _e(n); u = np.array([n[1], -n[0]]); m = np.array(m, float); P = lambda x, y, d: (*(m + u * x + n * d), z + y); a = 1.05; bl, he, ro = 'hex:3f5a70', 'hex:a9bdb8', 'hex:86707c'
+    quader(B, m, n, -a, a, -.1, .1, z - a, z + a, he); ebene(B, m, n, .115, z, sg.box(-a + .05, -a + .05, a - .05, a - .05), bl); quader(B, m, n, -a, a, -.1, .1, z + a, z + a + .22, bl)
+    ebene(B, m, n, .13, z, sg.box(-.5, -.5, .5, .5).difference(sg.Point(0, 0).buffer(.47, 8)), ro)
+    for i in range(12):
+        x, y = [(-.78, .78), (-.26, .78), (.26, .78), (.78, .78), (.78, .26), (.78, -.26), (.78, -.78), (.26, -.78), (-.26, -.78), (-.78, -.78), (-.78, -.26), (-.78, .26)][i]; ebene(B, m, n, .13, z, sg.Point(x, y).buffer(.195, 5), he); ebene(B, m, n, .145, z, sg.Point(x, y).buffer(.155, 5), 'gold')
+    K = [2 * pi * i / 16 for i in range(17)]; R = .37
+    for a0, a1 in ((0, .45), (.45, .9), (.9, 1.3), (1.3, pi / 2)):
+        for t0, t1 in zip(K, K[1:]): F = [P(R * math.cos(q) * math.cos(t), R * math.cos(q) * math.sin(t), .12 + R * math.sin(q)) for q, t in ((a0, t0), (a0, t1), (a1, t1), (a1, t0))]; B.f(F if a1 < 1.5 else F[:3], 'gold' if math.cos((t0 + t1) / 2) > 0 else 'hex:1f4262')
 def bau(B):
     ym = 1.7; zf = 23.; st = 1.12; zS = lambda y: zf - abs(y - ym) * st; yS = 10.4; zt = zS(yS); ych = 8.35; zc = zS(ych); xt = 7.35
     # ---- Grundrisszüge (Außenseite rechts) ----
@@ -97,11 +132,11 @@ def bau(B):
         x0, x1, y1 = tr[s]; n = (0, s); LH = dreh_([(-20.3, Y(5., s)), (-20.3, Y(10.4, s)), (-19.2, Y(12.2, s)), (-16.8, Y(12.2, s)), (-15.7, Y(10.4, s)), (x0 + .3, Y(10.4, s))], s)
         def teile(i, L):
             i = i if s > 0 else 4 - i
-            if i == 0: v = L - 2.4 if s > 0 else 2.4; return fen(v, 6.6, 1., 3.2, 'g', 2, 3, H) + bogen(v, 6.6, 1., 3.2, .22, 'g')
+            if i == 0: v = L - 2.4 if s > 0 else 2.4; return zwei(v, 5.75, 1.3, 2.7, 'hi') + auf(v, 3.72, 1.0, 1.0, 'sg', 'o') + fen(v, 3.86, .72, .72, 'o', 2, 2, H, 'dim')
             if i in (1, 3): return fen(L / 2, 7.4, .5, 2.4, 'g', 1, 2, H)
             if i == 2: return fen(L / 2, 7.4, .55, 2.5, 'g', 1, 2, H) + fen(L / 2, 2.4, .5, 1.8, 'g', 1, 2, H)
             f = (lambda x: x + 15.7) if s > 0 else (lambda x: x0 + .3 - x); q = []
-            for x in (-13., -8.4, -3.85, .45): q += mass(f(x), 5.55, 1.75, 6.5, 2, H, None) + bogen(f(x), 5.55, 1.75, 6.5, .27, 'g')
+            for x, l_ in ((-13., 'hi'), (-8.4, 'hi' if s < 0 else 'dim'), (-3.85, 'off' if s < 0 else 'hi'), (.45, 'hi' if s < 0 else 'off')): q += fen(f(x), 5.45, 1.75, 6.6, 'g', 2, 6, 'dark', l_, .07) + bogen(f(x), 5.45, 1.75, 6.6, .16, 'g') + bogen(f(x), 5.45, 1.75, 6.6, .33, 'g')
             q += fen(f(-13.), 2.1, 1.5, 1.6, 'r', 3, 2, H)
             for x in (-8.4, -3.85): q += auf(f(x), 1.9, 1.1, 1.9, 'sg', 'g') + auf(f(x), 2.2, .75, 1.3, D, 'g')          # Epitaphien
             return q
@@ -121,11 +156,11 @@ def bau(B):
         [B.leiste([(*W[i], ze_), ap], .2, .09, 'blei', (*(np.array(W[i]) - ap[:2]), 2.)) for i in (1, 2, 3)]; B.leiste([(-18., Y(6.8, s), zr), ap], .24, .1, 'blei'); B.stab(ap, (*ap[:2], zr + 1.3), .04, 'iron', 6); B.dreh(*ap[:2], [(zr + .3, .04), (zr + .45, .15), (zr + .6, .04)], 'blei', 8)
         rinne(B, [(*p, ze_ - .04) for p in W[:4]] + [(-15.2, Y(10.95, s), ze_ - .04), (x0 - .1, Y(10.95, s), ze_ - .04)])
         # kleines Portal an der Westseite des Treppenhauses
-        giebelportal(B, (-20.3, Y(8., s)), (-1, 0), 1.5, 2.9, .95, 3., 4.75, .55, 1, 2.05, False)
+        giebelportal(B, (-20.3, Y(8., s)), (-1, 0), 1.35, 2.35, .85, 2.2, 3.55, .5, 1, 1.72, False)
         # ---- Querhaus ----
         xm = (x0 + x1) / 2; m = (x1 - x0) / 2; L = 2 * m; ze = 13.6; zq = 22.3 if s > 0 else 21.6; dy = (zq - ze) / m; a, b = ((x0, y1), (x1, y1)) if s > 0 else ((x1, y1), (x0, y1))
-        T = [rose(m, 10.35, 5.1, 8, H), *[lin([(m + r * math.cos(t), 10.35 + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 41)[:-1]], True) for r in (3.05,)], ges(14.5), *[fen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), 'g', 1, 3, H) + bogen(m + k, 15.3 + (.0 if k else .25), .72, 2.7 + (0 if k else 1.3), .17, 'g') for k in (-1.25, 0, 1.25)]] + ([fen(m + k * 3.75, 2., .75, 2., 'g', 1, 2, H) for k in (-1, 1)])
-        B.giebel(a, b, 0, ze, zq, D, T)
+        zr_ = 11.05; T = [auf(m, zr_ - 3.13, 6.26, 6.26, 'sd', 'o'), fen(m, zr_ - 2.85, 5.7, 5.7, 'o', 1, 1, H, 'off'), *[lin([(m + r * math.cos(t), zr_ + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 49)[:-1]], True) for r in (3.24, 3.0)], ges(14.6), *[auf(m + k, 15.4 + (0 if k else .1), .78, 2.5 + (0 if k else 1.55), H, 'g') + auf(m + k, 15.55, .3, 1.5 + (0 if k else .7), 'dark', 'g') + bogen(m + k, 15.4 + (0 if k else .1), .78, 2.5 + (0 if k else 1.55), .15, 'g') for k in (-1.2, 0, 1.2)]] + ([fen(m + k * 3.75, 2., .75, 2., 'g', 1, 2, H) for k in (-1, 1)])
+        B.giebel(a, b, 0, ze, zq, D, T); radfenster(B, (xm, y1), n, zr_, 2.84)
         for i in (0, 2): B.wand(QH[i], QH[i + 1], 0, ze, D, [])
         for k, x in ((-1, x0), (1, x1)): p, q = ((x, y1), (x, Y(9., s))); sims(B, dreh_([q, p], s) if k < 0 else dreh_([p, q], s), ze - .42, H, .42, .5, False)
         for k in (-1, 1):
@@ -138,10 +173,10 @@ def bau(B):
         for k in (-1, 1):
             for i in range(8): t = (i + .7) / 8.6; knolle(B, (xm + k * (m * (1 - t) + .2), y1 - s * .1, ze + (zq - ze) * t + .28), .14)
             x = xm + k * (m - .5); pfeiler(B, (x, y1), n, 1.05, [(0, 4.95, 1.5), (4.95, 9.4, 1.1), (9.4, 11.6, .8)], (.35, .72, 13.1, 2.2)); pfeiler(B, (xm + k * m, y1 - s * .55), (k, 0), 1.05, [(0, 4.95, 1.2), (4.95, 9.4, .9), (9.4, 12., .6)])
-        giebelportal(B, (xm, y1), n, 2.9, 4.6, 1.85, 4.3, 8.1, 1.15, 4, 2.7)
+        giebelportal(B, (xm, y1), n, 2.9, 4.6, 1.85, 4.3, 8.3, 1.15, 4, 2.7, True, 'sg' if s > 0 else 'holz', s > 0)
     B.leiste([(-15.2, ym, zf), (15.5, ym, zf)], .34, .14, 'blei')
     # ---- Chor: fünf Seiten, höhere Traufe ----
-    B.zug(CH, 0, zc - .05, D, lambda i, L: mass(L / 2, 5.7, 2.2, 8.3, 3, H, 'hi') + bogen(L / 2, 5.7, 2.2, 8.3, .3, 'g') if i in (1, 2, 3) else [], False); [sims(B, CH, z, H, a, h, False) for z, a, h in ((1.1, .2, .4), (4.95, .2, .4), (zc - .42, .42, .55))]
+    B.zug(CH, 0, zc - .05, D, lambda i, L: fen(L / 2, 5.7, 2.2, 8.3, 'g', 3, 7, 'dark', 'dim' if i == 2 else 'off', .08) + bogen(L / 2, 5.7, 2.2, 8.3, .16, 'g') + bogen(L / 2, 5.7, 2.2, 8.3, .33, 'g') if i in (1, 2, 3) else [], False); [sims(B, CH, z, H, a, h, False) for z, a, h in ((1.1, .2, .4), (4.95, .2, .4), (zc - .42, .42, .55))]
     Q = versatz(CH, .4); z_ = zS(ych + .4); sp = (15.5, ym, zf); Q3 = [(*p, z_) for p in Q]
     for i in (1, 2, 3): B.f([Q3[i], Q3[i + 1], sp], S)
     for i in (1, 2, 3, 4): B.leiste([Q3[i], sp], .26, .11, 'blei', (*(np.array(Q[i]) - sp[:2]), 4.))
@@ -156,15 +191,17 @@ def bau(B):
     x0, x1, y0, y1 = -23.2, -15.1, -2.7, 5.9; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; E = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; zg = 24.6
     def tw(i, L):
         m = L / 2; schlitz = [q for z in (7.4, 11.2, 15., 18.8) for q in auf(m + 2.3, z, .22, .95, 'dark')]
-        if i == 3: return mass(m, 10.2, 2.5, 5.6, 2, H, 'hi') + [q for r in (.35, .65) for q in bogen(m, 10.2, 2.5, 5.6, r, 'g')] + mass(m, 18.2, 1.6, 4.2, 2, H) + bogen(m, 18.2, 1.6, 4.2, .3, 'g')
-        if i == 0: return schlitz + auf(m + .6, 21.7, 1.9, 1.9, 'pl')
+        if i == 3: return nische(m, 8.2, 3.3, 5.9, .74, .84, 'off') + nische(m, 17., 1.9, 4.6, .36, .46, 'off')
+        if i == 0: return schlitz
         return schlitz if i == 2 else []
     B.zug(E, 0, zg, D, tw); [sims(B, E, z, H, .2, .42) for z in (1.1, 5.2)]
-    u = cx + .6; K = [(u + .72 * math.cos(t), y1 + .08, 22.65 + .72 * math.sin(t)) for t in np.linspace(0, 2 * pi, 25)[:-1]]; B.leiste(K, .14, .06, 'blau', (0, 1, 0), True)        # Kugel auf hellem Feld (Südseite)
-    for t in np.linspace(0, 2 * pi, 13)[:-1]: B.leiste([(u + .82 * math.cos(t), y1 + .07, 22.65 + .82 * math.sin(t)), (u + .92 * math.cos(t), y1 + .07, 22.65 + .92 * math.sin(t))], .07, .05, 'blau', (0, 1, 0))
-    for a0, a1 in ((0, .5), (.5, 1.), (1., pi / 2)):
-        for t0 in np.linspace(0, 2 * pi, 13)[:-1]: B.f([(u + .4 * math.cos(a) * math.cos(t), y1 + .05 + .4 * math.sin(a), 22.65 + .4 * math.cos(a) * math.sin(t)) for a, t in ((a0, t0), (a0, t0 + pi / 6), (a1, t0 + pi / 6), (a1, t0))][:4 if a1 < 1.5 else 3], 'gold')
-    giebelportal(B, (x0, cy), (-1, 0), 3.6, 5.3, 2.3, 4.9, 9.4, 1.45, 5, 2.9)
+    for x, z, w, h, k in ((0, 12.05, 1.48, 1.48, 'o'), (-.62, 8.55, .84, 2.35, 'g'), (.62, 8.55, .84, 2.35, 'g')):          # unteres Fenster leuchtet abends kühl (Nachtfoto)
+        g = sg.Polygon(modell_bo(w - .1, h - .1, k)); ebene(B, (x0, cy + x), (-1, 0), -.13, z + (.05 if k == 'g' else -h / 2 + .05), g, 'glk'); zz = z if k == 'g' else z - h / 2
+        for t in ((.33, .66) if k == 'g' else (.5,)): B.leiste([(x0 + .11, cy + x - w * .46, zz + h * t), (x0 + .11, cy + x + w * .46, zz + h * t)], .05, .04, 'dark', (-1, 0, 0))
+        B.leiste([(x0 + .11, cy + x, zz + .06), (x0 + .11, cy + x, zz + h * .96)], .05, .04, 'dark', (-1, 0, 0))
+    monduhr(B, (cx + .6, y1), (0, 1), 22.95)
+    giebelportal(B, (x0, cy), (-1, 0), 3.6, 5.3, 2.3, 4.9, 9.6, 1.45, 5, 2.9, True, 'hex:2b2d30', True)
+    for k in (-1, 1): laterne(B, (x0 - 1.45 - .32, cy + k * 2.58), 3.75)
     R = lambda e: [(x0 - e, y1 + e), (x1 + e, y1 + e), (x1 + e, y0 - e), (x0 - e, y0 - e)]; A, C = R(.3), R(-.5); B.prisma(A, zg - .28, zg + .02, H, None, H); [B.f([(*A[i], zg), (*A[(i + 1) % 4], zg), (*C[(i + 1) % 4], zg + 1.3), (*C[i], zg + 1.3)], H) for i in range(4)]
     d = .45; G = R(-d); zo = 37.4
     B.zug(G, zg, zo, D, lambda i, L: [q for k in (-1, 1) for q in lam(L / 2 + k * 1.4, 26.7, 1.45, 8.4, 'g') + bogen(L / 2 + k * 1.4, 26.7, 1.45, 8.4, .2, 'g') + bogen(L / 2 + k * 1.4, 26.7, 1.45, 8.4, .42, 'g')]); sims(B, G, zo - 1.75, H, .16, .3)
@@ -177,10 +214,13 @@ def bau(B):
         for n in ((ux, 0), (0, uy)): pfeiler(B, (px - (n[1] != 0) * ux * .55, py - (n[0] != 0) * uy * .55), n, 1., [(zg - .1, 30.4, .72), (30.4, 34.7, .5)], None, .5)
     B.prisma(R(-.1), zo - .05, zo + .3, H, None, H); O = R(.5); B.prisma(R(.35), zo + .25, zo + .55, H, None, H); B.prisma(O, zo + .5, zo + .8, 'blei', None, 'blei')
     for px, py in E: v = _e((np.sign(px - cx), np.sign(py - cy))); p = np.array([px, py]) - v * .3; quader(B, p, v, -.16, .16, -.2, 1.7, zo + .02, zo + .36, H); knolle(B, (*(p + v * 1.75), zo + .2), .22)
-    I = R(.05); ry = 1.6; A, C = (cx, cy - ry, 41.6), (cx, cy + ry, 41.6); I = [(*p, zo + .78) for p in I]; B.f([I[0], I[1], C], 'hb'); B.f([I[1], I[2], A, C], 'hb'); B.f([I[2], I[3], A], 'hb'); B.f([I[3], I[0], C, A], 'hb'); B.leiste([A, C], .3, .12, 'kb'); [B.leiste([p, q], .24, .09, 'kb', (p[0] - cx, p[1] - cy, 5.)) for p, q in zip(I, (C, C, A, A))]
+    I = R(.05); ry = .08; A, C = (cx, cy - ry, 41.1), (cx, cy + ry, 41.1); I = [(*p, zo + .78) for p in I]; B.f([I[0], I[1], C], 'hb'); B.f([I[1], I[2], A, C], 'hb'); B.f([I[2], I[3], A], 'hb'); B.f([I[3], I[0], C, A], 'hb'); B.leiste([A, C], .3, .12, 'kb'); [B.leiste([p, q], .24, .09, 'kb', (p[0] - cx, p[1] - cy, 5.)) for p, q in zip(I, (C, C, A, A))]
     for a, b in zip(O, O[1:] + O[:1]):          # Geländer um das Turmdach
         for h in (.45, .95): B.leiste([(*a, zo + .8 + h), (*b, zo + .8 + h)], .05, .05, 'iron')
         for t in np.linspace(0, 1, 6)[:-1]: p = np.array(a) + (np.array(b) - a) * t; B.stab((*p, zo + .75), (*p, zo + 1.78), .03, 'iron', 4)
     # ---- Sakristei im Norden, Schornsteintürmchen ----
     SA = [(12.6, -4.4), (21., -4.4), (21., -12.6), (12.05, -12.6), (12.05, -8.6)]; B.zug(SA, 0, 4.7, D, lambda i, L: reihe(max(1, int(L / 2.8)), 1.7, 1., 2., 's', .6)(L) if i in (1, 2) else [], False); sims(B, [(16.5, -4.4)] + SA[1:], 1.1, H, .18, .36, False); sims(B, [(16.5, -4.4)] + SA[1:], 4.4, H, .3, .4, False)
     B.sattel(12.05, 21., -12.6, -4.4, 4.75, 8.4, S, .35, True, (2.6, 2.6)); O = B.ecke(17.6, -6.9, .6)[::-1]; B.zug(O, 5., 12.6, D, None); sims(B, O, 12.3, H, .22, .5); sims(B, O, 9., H, .14, .3); [B.f([(*O[i], 12.6), (*O[(i + 1) % 8], 12.6), (17.6, -6.9, 14.6)], H) for i in range(8)]
+_bau = bau
+def bau(B):          # unbeleuchtete Fenster als dunkles Glas: das Fenstermaterial spiegelt im Betrachter sonst hellen Himmel, auf den Abendfotos sind sie fast schwarz
+    _bau(B); N = B.net; w, g = N.mats.get('wn'), N.mat('glh'); N.m = [g if m == w and l == 0. else m for m, l in zip(N.m, N.lit)]
