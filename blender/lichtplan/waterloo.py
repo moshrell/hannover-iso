@@ -15,3 +15,6 @@ def plan(c, d):
         F('SPOT', (3.45 * k, 3.45 * m, 36.75), (1.3 * k, 1.3 * m, 39.), 130, K, .12, 95); F('SPOT', (3.72 * k, 3.72 * m, 37.95), (.35 * k, .35 * m, 44.3), 1300, K, .1, 44)
         F('SPOT', (24 * k, 24 * m, 33), (0, 0, 44), 5200, K, .4, 13)
         F('SPOT', (17 * k, 17 * m, 4.6), (2. * k, 2. * m, 11.5), 4200, G, .4, 42)      # über das Gesims hinweg auf Kranz und Schaftfuß
+    for a in range(4):       # Stufen der Terrasse: schwaches Platzlicht von außen, sonst fast schwarz
+        t = a * math.pi / 2; k, m = math.cos(t), math.sin(t)
+        for v in (-6, 6): F('SPOT', (17 * k - v * m, 17 * m + v * k, 5.5), (9.6 * k - v * m, 9.6 * m + v * k, .8), 330, (1, .72, .46), 1.6, 125)

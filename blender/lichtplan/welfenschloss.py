@@ -26,6 +26,8 @@ def plan(c, d):
         for a in (.6, 2.7, 4.7): F('SPOT', (x + 17 * math.cos(a), y + 17 * math.sin(a), 23.5), (x, y, 31), 2500, W, .4, 48)
     # Lichthof: das Glasdach schimmert
     F('POINT', (xm, 8, 21.6), None, 900, (.80, 1, .92), 1.)
+    for x, y, q in ((12.7, 8, (11, 8, 20.5)), (41.3, 8, (43, 8, 20.5)), (xm, -6.8, (xm, -8.6, 20.5)), (xm, 23.1, (xm, 24.8, 20.5))):       # Backsteinwände über dem Glasdach
+        for v in (-9, 0, 9): e = (0, v) if abs(x - xm) > 1 else (v, 0); F('SPOT', (2 * x - q[0] + e[0], 2 * y - q[1] + e[1], 18.6), (q[0] + e[0], q[1] + e[1], 21), 260, MIL, .4, 140)
     # Nordseite: Bernsteinlicht der Parklaternen
     reihe((47, -25), (6.5, -25), (0, -1), 12, 3., 9, 3600, A, 6.8, 105)
     for x in (.7, 53.1): F('SPOT', (x, -49, 3), (x, -32.4, 11), 5200, A, .4, 75)
