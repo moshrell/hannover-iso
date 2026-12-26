@@ -3,7 +3,7 @@
 from licht import werkzeug
 import math
 KONF = {'r': 80, 'boden': 'nass', 'stadt': 150}
-FARBE = {'gus': (.022, .058, .050), 'clock': (.92, .96, 1), 'dq': (.30, .28, .25), 'lbl': (.05, .12, 1), 'patd': (.16, .20, .18)}
+FARBE = {'gus': (.017, .046, .037), 'clock': (.92, .96, 1), 'dq': (.30, .28, .25), 'lbl': (.05, .12, 1), 'patd': (.16, .20, .18)}
 EXP = 2.3
 KARTE = 1.
 def plan(c, d):

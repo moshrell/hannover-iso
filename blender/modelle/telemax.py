@@ -9,6 +9,7 @@ def bau(B):
     [B.leiste([r0[i], r1[i]], .3, .12, G, (r0[i][0], r0[i][1], 20)) for i in range(4)]
     for i in range(4): a, b, c, d = map(np.array, (r0[i], r0[(i + 1) % 4], r1[(i + 1) % 4], r1[i])); [B.leiste([tuple(a + (b - a) * t), tuple(d + (c - d) * t)], .08, .07, G) for t in np.linspace(0, 1, 22)[1:-1]]
     B.zug([(p[0], p[1]) for p in r1], 8.4, 9.6, 'be'); B.f([(p[0], p[1], 9.6) for p in r1], 'rf'); Ev = [(3.65, 19.), (11.85, 19.), (11.85, 16.8), (3.65, 16.8)]; B.zug(Ev, 0, 3.4, S, lambda i, L: tuer(L / 2, .15, 2.4, 2.4, 'r', G) + [q for u in (1.6, L - 1.6) for q in fen(u, .5, 1.6, 2., 'r', 1, 2, G, 'hi')] if i == 0 else []); B.f([(*p, 3.4) for p in Ev], 'rf'); B.kasten(3.3, 16.9, 3.25, 8.9, 3.4, .3, G); B.kasten(5.6, 19., 0, 4.3, 1.4, .15, 'be')
+    B.prisma([(-24., 18.), (26., 18.), (26., -16.5), (-24., -16.5)], -.4, 0., 'nass')      # Pflaster unter den Plattformen: stadtbild.py spart den Boden unter allem Auskragenden aus
     def antenne(x, y, z, r, zf, a=None):       # Richtfunkantenne: Trommel mit gewölbter Haube, zeigt nach außen, am Rohrmast
         a = math.atan2(y - cy, x - cx) if a is None else a; c, s = math.cos(a), math.sin(a); K = lambda d, q, w: (x + c * d - s * q * math.cos(w), y + s * d + c * q * math.cos(w), z + q * math.sin(w)); n = 18; W = np.linspace(0, 2 * pi, n + 1); B.stab((x, y, zf), (x, y, z + r * .7), .09, G, 6)
         for (d0, q0), (d1, q1), m in (((.08, .15), (.12, r * .7), S), ((.12, r * .7), (.3, r), S), ((.3, r), (.85, r), 'ws'), ((.85, r), (.98, r * .75), D), ((.98, r * .75), (1.04, .02), D)): [B.net.face([B.T(p) for p in (K(d0, q0, u), K(d0, q0, v), K(d1, q1, v), K(d1, q1, u))], m, None, 0., False) for u, v in zip(W, W[1:])]
@@ -30,7 +31,7 @@ def bau(B):
         a, b = np.array(K[i]), np.array(K[(i + 1) % 4]); L = math.dist(a, b); u = (b - a) / L; m = np.array([-u[1], u[0]]); P = lambda s, z, e=0.: (*(a + u * s + m * e), z); H = kt - kz
         for k in range(16):
             w, h = (.2, .1) if k % 5 == 0 else (.07, .04); s = L * k / 15; z = kz + H * k / 15; s = min(max(s, .1), L - .1); z = min(max(z, kz + .1), kt - .1); B.leiste([P(s, kz), P(s, kt)], w, h, S, (*m, 0)); B.leiste([P(0, z), P(L, z)], w, h + .02, S, (*m, 0))
-        for p in range(3):
+        for p in range(3 if i < 3 else 0):       # die vierte Seite steckt mit allen Leuchten im Schaft
             for q in range(3): s, z = L * (p + .5) / 3, kz + H * (q + .5) / 3; B.f([P(s + x * .6, z + y * .6, .09) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], S); B.f([P(s + .42 * math.cos(w), z + .42 * math.sin(w), .13) for w in np.linspace(0, 2 * pi, 17)[:-1]], 'scheinw')
     # Konsole mit rundem Loch gegenüber
     for y in (y1 - 1., y0 + 1.):

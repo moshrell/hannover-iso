@@ -1,6 +1,6 @@
 # Telemoritz / VW-Tower (1958, 141 m): Höhen LGLN; Gliederung und Licht nach Fotos vom 25.09.2025 (01_2025-09-25_VW_Tower_farbig_beleuchtet_hell, …_blau_beleuchtet) und VW_Tower_Eingangstür (Wikimedia Commons). Logos 2024 abgebaut
 from modell import *
-BLICK = -.8
+BLICK = -.8; SATT = 1.3
 def bau(B):
     D = 'be'; n = 48; SR = lambda z: float(np.interp(z, (0, 6, 20, 45, 72), (3.75, 3.6, 3.42, 3.22, 3.05)))
     B.dreh(0, 0, [(z, SR(z)) for z in (0, 3, 6, 13, 20, 28, 36, 45, 54, 63, 72)], D)      # Schaft glatt, ohne Fenster bis unter die Kanzel
@@ -8,11 +8,12 @@ def bau(B):
         r = SR(z); c = np.array([math.cos(a), math.sin(a)]); t = np.array([-c[1], c[0]]); W = np.linspace(0, 2 * pi, 15); P = lambda e, q, w: B.T((*(c * (r + e) + t * q * math.cos(w)), z + q * math.sin(w)))
         [B.net.face([P(e0, q0, w0), P(e0, q0, w1), P(e1, q1, w1), P(e1, q1, w0)], mat) for e0, q0, e1, q1 in ((-.1, r0 * ring, .05, r0 * ring), (.05, r0 * ring, .05, r0)) for w0, w1 in zip(W, W[1:])]; B.net.face([P(.03, r0, w) for w in W[:-1]], scheibe)
     for j, z in enumerate((60.2, 63.1, 66., 68.9)):       # vier Reihen zu acht Bullaugen dicht unter der Kanzel, einzelne beleuchtet
-        for i in range(8): rund(2 * pi * i / 8 + .35, z, .24, 1.25, 'zugd', 'lant' if (i * 3 + j * 5) % 7 in (0, 2, 5) else 'dark')
+        for i in range(8): rund(2 * pi * i / 8 + .35, z, .24, 1.25, 'zugd', 'lge' if (i * 3 + j * 5) % 7 in (0, 2, 5) else 'dark')
     # Fuß: graue Stahltür bündig im Schaft, zwei Lüftungsgitter darüber, flache Stufen
-    r = SR(1.4); B.kasten(-.72, r - .5, .32, 1.44, .56, 2.5, 'zugs'); B.kasten(-.6, r - .4, .34, 1.2, .5, 2.36, 'mem'); B.kasten(.4, r + .1, 1.3, .06, .05, .22, 'dark'); B.kasten(-.78, r - .4, 2.82, 1.56, .52, .07, 'zugd')
+    r = SR(1.4); B.kasten(-.72, r - .5, .32, 1.44, .56, 2.5, 'zugd'); B.kasten(-.6, r - .4, .34, 1.2, .5, 2.36, 'zugs'); B.kasten(.4, r + .1, 1.3, .06, .05, .22, 'dark'); B.kasten(-.78, r - .4, 2.82, 1.56, .52, .07, 'zugd')
     for z in (4.7, 6.3): q = SR(z); B.kasten(-.2, q - .3, z, .4, .36, .34, 'zugs'); [B.kasten(-.17, q + .06, z + .05 + k * .07, .34, .02, .035, 'dark') for k in range(4)]
     B.dreh(0, 0, [(0, 5.3), (.14, 5.3), (.15, 4.95), (.29, 4.95), (.3, 3.4)], 'st', 32)
+    for q0, q1 in ((5.2, 7.), (7., 9.), (9., 10.7)): [B.net.face([B.T((q * math.cos(w), q * math.sin(w), 0.)) for q, w in ((q0, a), (q0, b), (q1, b), (q1, a))], 'nass') for a, b in zip(np.linspace(0, 2 * pi, 33), np.linspace(0, 2 * pi, 33)[1:])]      # Pflaster unter der Kanzel: stadtbild.py spart den Boden unter allem Auskragenden aus
     # ---- Kanzel: dunkle Schale, Fensterband mit blauem Licht, Rippen, Rand ----
     B.dreh(0, 0, [(69.9, 3.05), (70.3, 3.9), (71., 6.), (72.2, 8.3), (73.7, 10.1), (75.2, 11.05)], 'patd', n)
     for i in range(24): a = 2 * pi * (i + .5) / 24; Q = [((r + .02) * math.cos(a), (r + .02) * math.sin(a), z) for z, r in ((70.3, 3.9), (71., 6.), (72.2, 8.3), (73.7, 10.1), (75.2, 11.05))]; B.leiste(Q, .12, .1, 'zugd', (math.cos(a), math.sin(a), -1.2))
@@ -24,11 +25,11 @@ def bau(B):
     B.leiste([(11. * math.cos(a), 11. * math.sin(a), 81.4) for a in np.linspace(0, 2 * pi, 49)], .06, .06, 'iron'); [B.stab((11. * math.cos(a), 11. * math.sin(a), 80.4), (11. * math.cos(a), 11. * math.sin(a), 81.4), .03, 'iron', 5) for a in np.linspace(0, 2 * pi, 33)[:-1]]
     # ---- vier Betonteller am achteckigen Kern; ihre Unterseiten werden vom Kern her angestrahlt (lichtplan/vwtower.py) ----
     KR = 2.9
-    for z0, z1 in ((80.4, 83.3), (83.9, 90.4), (91.4, 97.9), (98.9, 105.4)):
+    for z0, z1, WM in ((80.4, 83.3, 'hrw'), (83.9, 90.4, 'hrw'), (91.4, 97.9, 'plg'), (98.9, 105.4, 'mem')):       # heller Beton, je Farbe des Lichts ein eigenes Material (Nachtfarben in lichtplan/vwtower.py)
         r = 8.2; h = z1 - z0; T = B.ecke(0, 0, KR, 8)[::-1]
         for i in range(8):
-            a, b = T[i], T[(i + 1) % 8]; L = math.dist(a, b); H = [oeff(L / 2, .9, L * .4, h - 1.5, 'r')] if h > 4 else []; B.loch(a, b, z0, [(0, 0), (L, 0), (L, h + .4), (0, h + .4)], H, .45, 'ws')
-        B.dreh(0, 0, [(z0 + .1, KR - .53), (z1 + .2, KR - .53)], 'dark', 8); B.dreh(0, 0, [(z1, KR - .1), (z1 + .25, 5.4), (z1 + .5, r)], 'ws', n); B.dreh(0, 0, [(z1 + .5, r), (z1 + .52, r + .12), (z1 + .95, r + .12), (z1 + 1.02, r - .1), (z1 + 1.06, 2.6)], 'zugd', n)
+            a, b = T[i], T[(i + 1) % 8]; L = math.dist(a, b); H = [oeff(L / 2, .9, L * .4, h - 1.5, 'r')] if h > 4 else []; B.loch(a, b, z0, [(0, 0), (L, 0), (L, h + .4), (0, h + .4)], H, .45, WM)
+        B.dreh(0, 0, [(z0 + .1, KR - .53), (z1 + .2, KR - .53)], 'dark', 8); B.dreh(0, 0, [(z1, KR - .1), (z1 + .25, 5.4), (z1 + .5, r)], WM, n); B.dreh(0, 0, [(z1 + .5, r), (z1 + .52, r + .12), (z1 + .95, r + .12), (z1 + 1.02, r - .1), (z1 + 1.06, 2.6)], 'zugd', n)
         for q, k in ((4.7, 12), (6.6, 20), (7.7, 28)):       # dunkle Einlässe in der Untersicht
             zz = float(np.interp(q, (KR, 5.4, r), (z1, z1 + .25, z1 + .5))) - .03
             for i in range(k): a = 2 * pi * (i + .3 * (q > 5)) / k; e = .11 if q < 7 else .07; B.f([(q * math.cos(a) + e * math.cos(w), q * math.sin(a) + e * math.sin(w), zz + e * math.cos(w - a) * .1) for w in np.linspace(0, 2 * pi, 9)[:-1]], 'dark')

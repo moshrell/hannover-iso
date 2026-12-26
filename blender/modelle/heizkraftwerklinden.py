@@ -1,6 +1,6 @@
 # Heizkraftwerk Linden („Drei warme Brüder“, 1961–63): Grundriss/Höhen LGLN; Gliederung und Licht nach Fotos (Wikimedia Commons: Linden_power_plant_Elisenstrasse_…_01 Tag, …_02 Abend, Heizkraftwerk_Linden_farbig_angestrahlt, Grünfläche_am_Heizkraftwerk_Linden) und Google Earth. −y = Ihme (Nordost)
 from modell import *
-BLICK = .42; SATT = 1.5
+BLICK = .42; SATT = 1.5      # SATT wirkt nur ohne Lichtplan; die Nachtfarben stehen in lichtplan/heizkraftwerklinden.py (gbh = Ziegelfelder, glm = Schmalseiten)
 def bau(B):
     BL, OR, S, G = 'fli', 'gb', 'zugs', 'zugd'; hw, y0, y1, ht = 6.7, -4., 26., 66.
     def raster(a, b, z0, z1, nu, dz, mat=S, w=.09, h=.05, frei=()):       # Sprossennetz der Glashaut; frei = [(u0, u1, z1)…] ohne Sprossen (Ziegelfeld)
@@ -15,10 +15,10 @@ def bau(B):
         pa, pb, sa_, zp = 2.4 + 1.9, 21.4, 2.4, 57.4; E = [(cx - hw, y1), (cx + hw, y1), (cx + hw, y0), (cx - hw, y0)]
         for j in range(4):
             a, b = E[j], E[(j + 1) % 4]; L = math.dist(a, b)
-            if j % 2 == 0: B.wand(a, b, 0, ht, BL); raster(a, b, .3, ht - .7, 7, 2.55); continue
+            if j % 2 == 0: B.wand(a, b, 0, ht, 'glm'); raster(a, b, .3, ht - .7, 7, 2.55); continue
             U = lambda y: y1 - y if j == 1 else y - y0; u0, u1 = sorted((U(sa_), U(pb))); um = U((sa_ + pa) / 2); s = 1 if j == 1 else -1
             B.wand(a, b, 0, ht, BL, [auf(um, 2., 1.8, zp - 2.2, 'dark')] + [q for k in range(20) for q in fen(um, 3. + 2.7 * k, 1.05, 2.3, 'r', 1, 5, G, ('hi', '', 'hi', 'dim', 'off')[(k * 2 + i + j) % 5])]); raster(a, b, .3, ht - .7, 12, 2.55, frei=[(u0, u1, zp)])
-            x = cx + s * hw; B.kasten(min(x - s * .2, x + s * 1.1), pa, 0, 1.3, pb - pa, zp, OR, 'blei')
+            x = cx + s * hw; B.kasten(min(x - s * .2, x + s * 1.1), pa, 0, 1.3, pb - pa, zp, 'gbh', 'blei')
         attika(B, E, ht - .75, ht + .35, 'blei', .16, .5); B.f([(*p, ht) for p in E], 'rf')
         for p, q in zip(E, E[1:] + E[:1]):
             for z in (.95, 1.4): B.leiste([(*p, ht + z), (*q, ht + z)], .07, .06, S)

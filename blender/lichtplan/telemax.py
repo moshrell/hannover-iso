@@ -4,14 +4,14 @@ from licht import werkzeug
 import math, numpy as np
 KONF = {'r': 80, 'boden': 'nass', 'stadt': 150}
 AN = (.82, .9, .96)
-FARBE = {'glf': (.05, .06, .07), 'dbr': (1, .03, .02)}
+FARBE = {'zugs': (.33, .32, .29), 'zugd': (.17, .16, .145), 'glf': (.05, .06, .07), 'dbr': (1, .03, .02)}
 EXP = 2.2
 KARTE = .8
 def plan(c, d):
     F, reihe = werkzeug(c, d); W = (.95, 1, .97); WA = (1, .95, .80); cx, cy = 1., 2.4
     S = [(cx, 8.2, 0, 1), (6.4, cy, 1, 0), (cx, -3.4, 0, -1), (-4.4, cy, -1, 0)]
     for x, y, nx, ny in S:       # Schaft vom Boden: Fluter auf dem Sockeldach
-        for k in (-1, 1): F('SPOT', (x + nx * 13 + ny * k * 5, y + ny * 13 + nx * k * 5, 5.2), (x, y, 30), 17000, WA, .5, 50)
+        for k in (-1, 1): F('SPOT', (x + nx * 13 + ny * k * 5, y + ny * 13 + nx * k * 5, 5.2), (x, y, 27), 21000, WA, .5, 72)
         F('SPOT', (x + nx * 26, y + ny * 26, 3), (x, y, 76), 80000, WA, .8, 34)
     Z = [128.4, 139.6, 148.8, 158., 167.2, 176.4, 185.6]
     for i, z in enumerate(Z):       # je Plattform Fluter am Rand auf die weißen Wände darüber
