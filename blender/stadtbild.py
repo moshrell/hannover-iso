@@ -4,7 +4,7 @@ import umwelt as U
 from bau import Netz, SOLID
 SOLID.setdefault('nass', SOLID['pave']); SCHICHT = {'nass': (11, 2.)}
 # r: Halbmesser der Fläche (ab drei Vierteln verschwindet sie), stadt: ab hier die Straßenlichter
-KONF = {'marktkirche': dict(r=95, boden='nass', stadt=170), 'altesRathaus': dict(r=95, boden='nass', stadt=170), 'opernhaus': dict(r=115, boden='nass', stadt=200), 'hauptbahnhof': dict(r=165, boden='nass', stadt=260), 'herrenhausen': dict(r=310, boden='gras', stadt=330)}
+KONF = {'marktkirche': dict(r=95, boden='nass', stadt=170), 'altesRathaus': dict(r=95, boden='nass', stadt=170), 'opernhaus': dict(r=115, boden='nass', stadt=200), 'hauptbahnhof': dict(r=165, boden='nass', stadt=260), 'erloeserkirche': dict(r=85, boden='nass', stadt=150), 'herrenhausen': dict(r=310, boden='gras', stadt=330)}
 KONF.update(__import__('licht').KONF)        # Gebäude mit eigener Datei in lichtplan/
 def fussabdruck(net, z=1.):       # Umriss des Gebäudes aus seinen Flächen über z
     V = np.array(net.v); G = []

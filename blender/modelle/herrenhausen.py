@@ -189,7 +189,7 @@ def kaskade(B):       # östlich: Große Kaskade (1676): Schalen aus Tuffstein u
     for u in N: statue(B, x0 + u, y - .32, 1.05, 2., (0, 1), 'mil'); B.leiste([(x0 + u + .82 * math.cos(t), y, 3.35 + .82 * math.sin(t)) for t in np.linspace(0, pi, 9)], .22, .12, 'dh', (0, 1, 0)); B.dreh(x0 + u, y + .05, [(4.38, .02), (4.38, .3), (4.62, .3), (4.62, .02)], 'dh', 8)
     for u in K:
         x = x0 + u; B.kasten(x - .62, y - .1, 0, 1.24, .55, 5., 'mos')
-        for i in range(5): z = .95 + i * .9; r = 1.12 - i * .1; B.dreh(x, y + .42, [(z - .42, .12), (z - .18, r * .55), (z, r * .92), (z + .1, r), (z + .1, r * .84), (z + .02, r * .8)], 'mos', 11); B.dreh(x, y + .42, [(z + .05, r * .84), (z + .06, .02)], 'wsl', 11); [B.stab((x + r * .8 * math.cos(a), y + .42 + r * .8 * math.sin(a), z + .06), (x + (r + .08) * math.cos(a), y + .42 + (r + .08) * math.sin(a), max(.3, z - .82)), .035, 'wsl', 4) for a in (.35, 1.1, 1.57, 2.05, 2.8)]
+        for i in range(5): z = .95 + i * .9; r = 1.12 - i * .1; B.dreh(x, y + .42, [(z - .42, .12), (z - .18, r * .55), (z, r * .92), (z + .1, r), (z + .1, r * .84), (z + .02, r * .8)], 'mos', 11); B.dreh(x, y + .42, [(z + .05, r * .84), (z + .06, .02)], 'wsg', 11); [B.stab((x + r * .8 * math.cos(a), y + .42 + r * .8 * math.sin(a), z + .06), (x + (r + .08) * math.cos(a), y + .42 + (r + .08) * math.sin(a), max(.3, z - .82)), .035, 'wsg', 4) for a in (.35, 1.1, 1.57, 2.05, 2.8)]
         statue(B, x, y - .3, h + 1.35, 1.9, (0, 1), 'st')
     gel(B, [(x0, y - 3.4, h + .2)] + [(x0 + L * i / 8, y + .05, h + .2) for i in range(9)] + [(x1, y - 3.4, h + .2)], .95, .4, 'dh', range(1, 10), .085)
     # Treppen an beiden Enden, Becken davor
@@ -200,7 +200,7 @@ def kaskade(B):       # östlich: Große Kaskade (1676): Schalen aus Tuffstein u
             o = q * v * 1.02; P = [(*(A + (E - A) * i / 4 + o), h * (1 - i / 4) + .22) for i in range(5)]; gel(B, P, .92, .42, 'dh', (0, 2, 4), .085)
             for g, w in zip(P, P[1:]): B.f([(g[0], g[1], 0), (w[0], w[1], 0), (*w[:2], w[2] + .02), (*g[:2], g[2] + .02)], m)
         B.prisma([(xa - .1, y - 3.4), (xa + s * 1.2, y - 3.4), (xa + s * 1.2, y - 1.), (xa - .1, y - .5)], 0, h + .1, m, 'pave')
-    c = (x0 + x1) / 2; G = sg.Polygon([(x0 + .6, y + .1), (x1 - .6, y + .1), (x1 - .6, y + 3.5)] + [(c + 7.5 * math.cos(t), y + 3.5 + 3.6 * math.sin(t)) for t in np.linspace(0, pi, 13)] + [(x0 + .6, y + 3.5)]); hoch(B, G.buffer(.3).difference(G.buffer(-.15)), 0, .55, 'dh'); flach(B, G, .36, 'wsl')
+    c = (x0 + x1) / 2; G = sg.Polygon([(x0 + .6, y + .1), (x1 - .6, y + .1), (x1 - .6, y + 3.5)] + [(c + 7.5 * math.cos(t), y + 3.5 + 3.6 * math.sin(t)) for t in np.linspace(0, pi, 13)] + [(x0 + .6, y + 3.5)]); hoch(B, G.buffer(.3).difference(G.buffer(-.15)), 0, .55, 'dh'); flach(B, G, .36, 'wsg')
 def vorplatz(B):       # Mauerbogen um den Vorplatz mit Tor zur Herrenhäuser Straße
     for s in (1, -1):
         P = [(s * 37.3 * math.cos(t), -45. - 37.5 * math.sin(t)) for t in np.linspace(0, math.radians(82.5), 14)]; a, i = [tuple(np.array((0, -45.)) + (np.array(p) - (0, -45.)) * f) for p in P for f in (1.,)], [tuple(np.array((0, -45.)) + (np.array(p) - (0, -45.)) * .982) for p in P]
@@ -240,11 +240,11 @@ def parterre(B):       # Großes Parterre mit Glockenfontäne; eigenes System, M
             for x in (x0, x1): [eibe(B, a * x, b * v) for v in vv]
         for x, v in ((8.2, -69.4), (41.6, -69.4), (58.8, -69.4), (92.6, -69.4), (41.6, -7.4), (58.8, -7.6), (92.6, -7.6), (19.6, -19.6)): B.kasten(a * x - .5, b * v - .5, 0, 1., 1., 1.25, 'st'); B.kasten(a * x - .6, b * v - .6, 1.2, 1.2, 1.2, .14, 'st'); statue(B, a * x, b * v, 1.34, 2.3, (0, -1), 'mil')
     # Glockenfontäne
-    hoch(B, kr(11.).difference(kr(10.2)), 0, .72, 'st'); flach(B, kr(10.3), .45, 'wsl'); hoch(B, kr(1.5), .3, .9, 'st')
+    hoch(B, kr(11.).difference(kr(10.2)), 0, .72, 'st'); flach(B, kr(10.3), .45, 'wsg'); hoch(B, kr(1.5), .3, .9, 'st')
     def strahl(r0, r1, h, n, d, z0=.5, k=9, th=.05):
         for i in range(n):
-            t = 2 * pi * i / n; P = [((r0 + (r1 - r0) * j / k) * math.cos(t + d * j / k), (r0 + (r1 - r0) * j / k) * math.sin(t + d * j / k), z0 + (h - z0) * (1 - ((j / k - q) / (1 - q if j / k > q else q)) ** 2)) for q in (.42,) for j in range(k + 1)]; [B.stab(p, q_, th, 'wsl', 4) for p, q_ in zip(P, P[1:])]
-    strahl(.5, 4., 4.6, 14, .1, .8, 8, .06); strahl(9.6, 3.4, 2.6, 24, .55, .5, 8, .05); strahl(1., 7.4, 3.2, 20, -.3, .7, 8, .05); B.dreh(0, 0, [(.8, .22), (3., .14), (5.4, .1), (6.4, .02)], 'wsl', 7)
+            t = 2 * pi * i / n; P = [((r0 + (r1 - r0) * j / k) * math.cos(t + d * j / k), (r0 + (r1 - r0) * j / k) * math.sin(t + d * j / k), z0 + (h - z0) * (1 - ((j / k - q) / (1 - q if j / k > q else q)) ** 2)) for q in (.42,) for j in range(k + 1)]; [B.stab(p, q_, th, 'wsg', 4) for p, q_ in zip(P, P[1:])]
+    strahl(.5, 4., 4.6, 14, .1, .8, 8, .06); strahl(9.6, 3.4, 2.6, 24, .55, .5, 8, .05); strahl(1., 7.4, 3.2, 20, -.3, .7, 8, .05); B.dreh(0, 0, [(.8, .22), (3., .14), (5.4, .1), (6.4, .02)], 'wsg', 7)
     B.system()
 def bau(B):
     schloss(B); [fluegel(B, s) for s in (1, -1)]; B.licht = list(B.net.v); hof(B); grotte(B); kaskade(B); vorplatz(B); parterre(B)

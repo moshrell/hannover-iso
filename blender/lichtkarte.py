@@ -52,5 +52,5 @@ def rechnen(s, o, im, spp):
     t0 = time.time(); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; b = s.render.bake; b.target = 'IMAGE_TEXTURES'; b.margin = 3; b.use_clear = True; alt = s.cycles.samples; s.cycles.samples = spp
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES', margin=3, use_clear=True); s.cycles.samples = alt; a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(im.size[1], im.size[0], 4)[..., :3].copy()
     a = rauschfrei(a); print('gerechnet %.0f s' % (time.time() - t0), 'mittel', a.reshape(-1, 3).mean(0).round(3), 'max', a.max(), flush=True); b.target = 'VERTEX_COLORS'; return np.maximum(a, 0)
-def bild(a, maxi, g=88):       # untere Zeile zuerst (v = 0 unten), Wurzel in 8 Bit
+def bild(a, maxi, g=96):       # untere Zeile zuerst (v = 0 unten), Wurzel in 8 Bit
     return cv2.imencode('.webp', np.round(np.sqrt(np.clip(a, 0, maxi) / maxi) * 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, g])[1].tobytes()
