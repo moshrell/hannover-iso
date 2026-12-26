@@ -14,7 +14,7 @@ def plan(c, d):
         t = 2 * math.pi * (i + .5) / 20; x, y = P(66., 46.6, t, 2.8); h = 25.2 + 3 * abs(math.sin(t)) ** 1.5; ex, ey = P(25, 16, t); F('SPOT', (x, y, h), (ex, ey, 0), 15000, W, .5, 82)
         rx, ry = P(88, 71, t, 2.6); F('SPOT', (cx + (x - cx) * .74, cy + (y - cy) * .74, 24.5), (rx, ry, 11.5), 8500, W, .6, 84)
     # Folienring von oben gestreift, damit er wie von innen beleuchtet wirkt
-    for i in range(24): t = 2 * math.pi * (i + .5) / 24; x, y = P(62., 43., t, 2.8); rx, ry = P(78, 59.5, t, 2.6); F('SPOT', (x, y, 36.5 + 3 * abs(math.sin(t))), (rx, ry, 27), 2700, W, .8, 74)
+    for i in range(56): t = 2 * math.pi * (i + .5) / 56; x, y = P(75., 56.5, t, 2.7); rx, ry = P(77.5, 59.3, t, 2.6); F('SPOT', (x, y, 40.5 + 2.6 * abs(math.sin(t)) ** 1.5), (rx, ry, 27), 1150, W, 1.6, 92)
     # Lichtstreifen unter der Dachkante und Umgang darunter
     for i in range(44):
         t = 2 * math.pi * (i + .5) / 44; x, y = P(105., 88., t); F('POINT', (x, y, 21.7), None, 420, N, .3)
