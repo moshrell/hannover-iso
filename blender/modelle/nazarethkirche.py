@@ -2,7 +2,7 @@
 # Dächer schneiden sich genau in den Kehlen, Traufen und Helme haben eine geschlossene Untersicht, unter jeder Traufe liegt ein Gesims.
 from modell import *
 import shapely.geometry as sg, shapely.ops as so
-KIRCHE = 1; BLICK = 2.3
+KIRCHE = 2; BLICK = 3.1
 D, H = 'dq', 'dh'          # dunkler Bruchstein, hellerer Werkstein
 _e = lambda v: np.array(v, float) / np.linalg.norm(v)
 # ---- Bausteine ----
@@ -77,7 +77,7 @@ def bau(B):
     # ---- Nordseite: zwei Quergiebel mit je zwei großen Fenstern ----
     zt, zg, b, ng = 13.4, 22., 4.75, YN - .1; dg = (zg - zt) / b; G1, G2 = -9.35, .75
     for xm, links, rechts in ((G2, 0., .35), (G1, .35, .95)):
-        L = links + 2 * b + rechts; bl = b + links; t = [q for v in (bl - 2.12, bl + 2.12) for q in grossfenster(v, 5.55, 2.9, 5.9, 'hi') + rundfenster(v, 1.9, .85, 1.6)]
+        L = links + 2 * b + rechts; bl = b + links; t = [q for v in (bl - 2.12, bl + 2.12) for q in grossfenster(v, 5.55, 2.9, 5.9) + rundfenster(v, 1.9, .85, 1.6)]
         P_ = [(0, bl * dg), (bl, 0), (L, (b + rechts) * dg), (L, zg), (0, zg)]; B.wand((xm + bl, ng), (xm + bl - L, ng), 0, zg, D, t, P_); pfosten(B, (xm + bl, ng), (xm + bl - L, ng), (bl - 2.12, bl + 2.12), 5.55, 2.9, 5.9); sims(B, [(xm + b, ng), (xm - b, ng)], zt - .15, H, .24, .42, False)
         quader(B, (xm, ng), (0, -1), -.17, .17, -.1, .2, 15.2, zg - .9, H); profil(B, (xm, ng), (0, -1), -.17, .17, [(-.05, 14.6), (.2, 15.25), (-.05, 15.25)], H)          # Steinrippe im Giebelfeld
         oa, ob = (.35, .5) if xm == G2 else (.5, .35); strang(B, [(xm - b - oa, ng, zt - oa * dg + .05), (xm, ng, zg + .05), (xm + b + ob, ng, zt - ob * dg + .05)], (0, -1), -.5, .28, -.12, .26, 'cu')
@@ -122,19 +122,28 @@ def bau(B):
     # ---- südlicher Querbau ----
     x0, x1 = W0, -13.8; xg = (x0 + x1) / 2; hz = zq + .0
     B.wand((x0, YS - .2), (x0, ys), 0, ze, D, rundfenster(1.75, 2.2, .85, 2., 2) + rundfenster(1.75, 11.6, .65, 1.7, 2)); B.wand((x1, ys), (x1, YS - .2), 0, ze, D, rundfenster(1.5, 6., .85, 3., 3))
-    B.giebel((x0, ys), (x1, ys), 0, ze, zq, D, [auf(.5, 0, 1., ze - .5, H), auf(9., 0, 1., ze - .5, H), rundfenster(2.8, 7., .9, 3.4, 4), rundfenster(4.75, 7., .9, 3.9, 5), rundfenster(6.7, 7., .9, 3.4, 4), rundfenster(2.8, 2., .9, 1.8), rundfenster(6.7, 2., .9, 1.8), auf(4.75, 17.7, 1.7, 1.7, 'sd', 'o'), fen(4.75, 17.95, 1.2, 1.2, 'o', 2, 2, H), auf(4.75, 20.4, .5, 1.1, 'dark', 'b'), bogen(4.75, 20.4, .5, 1.1, .2)])
-    friesband(B, (x0, ys), (x1, ys), 1., 8.5, ze - 1.15, 10, .7, .16); R2 = [(x0, YS + .1), (x0, ys), (x1, ys), (x1, YS + .1)]; sims(B, R2, ze - .32, H, .3, .5, False); strang(B, [(X_ - oe, ys, za + .02), (X_, ys, zq + .06), (X_ + oe, ys, za + .02)], (0, 1), -.5, .26, -.2, .2, H)
+    B.giebel((x0, ys), (x1, ys), 0, ze, zq, D, [auf(.45, 0, .9, ze - .5, H), auf(9.05, 0, .9, ze - .5, H),          # nach Foto von Südwesten (Commons: NazarethkircheHannover.jpg)
+        [auf(u, 12.9, .42, 7.2 if abs(u - 4.75) < 1.7 else 3., H) for u in (3.2, 6.3)], [rundfenster(u, 13.7, .72, 1.35, 2) for u in (1.9, 4.75, 7.6)], [rundfenster(u, 10.7, .7, 1.7, 2) for u in (6.05, 7.45)],
+        [auf(2.75, y - .18, .95, h_ + .36, H) + fen(2.75, y, .5, h_, 'r', 1, 2, H) for y, h_ in ((10., 1.2), (7., 1.25))], auf(7.12, 1.35, 4.05, 6.05, 'sd'), [bogen(u, y, .82, 7. - y, .2) + fen(u, y, .82, 7. - y, 'b', 2, round((7. - y) / .75), H) + auf(u, 5.45, .82, .22, H) for u, y in ((5.75, 1.8), (7.12, 2.7), (8.49, 3.6))],
+        rundfenster(4.75, 17.75, 0.01, 0.01) if 0 else [], auf(4.75, 17.55, 1.7, 1.7, 'sd', 'o'), fen(4.75, 17.8, 1.2, 1.2, 'o', 2, 2, H), auf(4.75, 20.75, .5, 1.1, 'dark', 'b'), bogen(4.75, 20.75, .5, 1.1, .2)])
+    for a_, b_, m_ in ((.95, 3.0, 4), (3.4, 6.1, 5), (6.5, 8.55, 4)): friesband(B, (x0, ys), (x1, ys), a_, b_, 15.55, m_, .6, .16)
+    friesband(B, (x0, ys), (x1, ys), 3.0, 6.5, 19.65, 6, .55, .16); quader(B, (xg, ys), (0, 1), -4.7, 4.7, -.1, .18, 12.72, 12.95, H); quader(B, (xg, ys), (0, 1), -4.7, .4, -.1, .18, 5.4, 5.62, H); quader(B, (xg, ys), (0, 1), .3, 4.45, -.1, .18, 7.45, 7.65, H); quader(B, (xg, ys), (0, 1), .3, .5, -.1, .18, 5.4, 7.6, H)
+    for u, y in ((5.75, 1.8), (7.12, 2.7), (8.49, 3.6)): quader(B, (x0 + u, ys), (0, 1), -.62, .62, -.05, .22, y - .3, y - .1, H)
+    mt = (x0 + 2.85, ys); nt = (0, 1); w1, h1, e1 = portal(B, mt, nt, .12, 1.75, 2.9, 2, .15, .15, .16, .6, [H, D], .1); ebene(B, mt, nt, .6, .12, sg.Polygon(rund(2.35, 3.25, 8)).difference(sg.Polygon(rund(1.75, 2.9, 8))), H); O_ = rund(2.35, 3.25, 8); tuerblatt(B, mt, nt, .12, w1, h1, 1.95, e1, 'sd')
+    for p_, q_ in zip(O_, O_[1:]): B.f([(mt[0] + p_[0], ys + .6, .12 + p_[1]), (mt[0] + q_[0], ys + .6, .12 + q_[1]), (mt[0] + q_[0], ys - .1, .12 + q_[1]), (mt[0] + p_[0], ys - .1, .12 + p_[1])], H)
+    quader(B, mt, nt, -1.25, 1.25, -.1, 1., 0, .12, H)
+    R2 = [(x0, YS + .1), (x0, ys), (x1, ys), (x1, YS + .1)]; sims(B, R2, ze - .32, H, .3, .5, False); strang(B, [(X_ - oe, ys, za + .02), (X_, ys, zq + .06), (X_ + oe, ys, za + .02)], (0, 1), -.5, .26, -.2, .2, H)
     # Sockel und Gurt rund um den Bau
     sims(B, [(xf, -4.9), (xf, YS + .1)], 1.1, H, .2, .4, False); sims(B, [(xf, -4.9), (xf, YS + .1)], 5.5, H, .18, .34, False)
     for z in (1.1, 4.6):
-        for R in ([(x0, YS + .1), (x0, ys), (x1, ys), (x1, YS), (X1, YS), (X1, 4.)], [(X1, -3.9), (X1, YN), (G2 + b, YN), (G2 + b, ng), (-15.1, ng)]): sims(B, R, z, H, .2, .4, False)
+        for R in ([(x1, ys - .3), (x1, YS), (X1, YS), (X1, 4.)], [(x0, YS + .1), (x0, ys), (x0 + 1.55, ys)] if z < 2 else [(x0, YS + .1), (x0, ys - .1)], [(X1, -3.9), (X1, YN), (G2 + b, YN), (G2 + b, ng), (-15.1, ng)]): sims(B, R, z, H, .2, .4, False)
     # ---- Turm ----
     tx, ty, h = -19.1, -9., 4.15; E = [(tx - h, ty + h), (tx + h, ty + h), (tx + h, ty - h), (tx - h, ty - h)]
     def seite(i, L):
         m = L / 2; t = [auf(.55, 0, 1.1, 34.7, H), auf(L - .55, 0, 1.1, 34.7, H), auf(m, 14.6, .8, 13., H)]
         for s in (-1, 1):
-            v = m + s * 1.55; t += [lam(v, 19., 1.35, 7.6), bogen(v, 19., 1.35, 7.6, .2), bogen(v, 19., 1.35, 7.6, .42), fen(v, 15.2, .55, 1.5, 'b', 1, 2, H), bogen(v, 15.2, .55, 1.5, .18), auf(v, 30.3, 2.3, 4.1, 'sd', 'b'), bogen(v, 30.3, 2.3, 4.1, .2), lam(v - .52, 30.4, .78, 2.9), lam(v + .52, 30.4, .78, 2.9)]
-        for v in (m - 1.4, m + 1.4) if i != 1 else (m,): t += [auf(v, 9.3, 1.5, 2.7, 'sd', 'b'), bogen(v, 9.3, 1.5, 2.7, .14), auf(v, 9.45, 1.1, 1.75, D)] if 0 else [auf(v, 9.3, 1.5, 2.7, 'sd', 'b'), bogen(v, 9.3, 1.5, 2.7, .14), fen(v - .34, 9.45, .46, 1.7, 'b', 1, 2, H), fen(v + .34, 9.45, .46, 1.7, 'b', 1, 2, H)]
+            v = m + s * 1.55; t += [lam(v, 19., 1.35, 7.6), bogen(v, 19., 1.35, 7.6, .2), bogen(v, 19., 1.35, 7.6, .42), fen(v, 15.2, .55, 1.5, 'b', 1, 2, H), bogen(v, 15.2, .55, 1.5, .18), auf(v, 30.3, 2.3, 4.1, D, 'b'), bogen(v, 30.3, 2.3, 4.1, .2), lam(v - .52, 30.4, .78, 2.9), lam(v + .52, 30.4, .78, 2.9)]
+        for v in (m,): t += [auf(v, 9.3, 1.5, 2.7, 'sd', 'b'), bogen(v, 9.3, 1.5, 2.7, .14), auf(v, 9.45, 1.1, 1.75, D)] if 0 else [auf(v, 9.3, 1.5, 2.7, 'sd', 'b'), bogen(v, 9.3, 1.5, 2.7, .14), fen(v - .34, 9.45, .46, 1.7, 'b', 1, 2, H), fen(v + .34, 9.45, .46, 1.7, 'b', 1, 2, H)]
         return t + bogen(m, 3.1, 1.2, 2.7, .3) + fen(m, 3.2, 1.2, 2.6, 'b', 2, 3, H) + [auf(1.4 + (L - 2.8) * (j + .5) / 7, 28.2, (L - 2.8) / 7 * .74, .8, 'rk') for j in range(7)]
     B.zug(E, 0, 35., D, seite); [sims(B, E, z, H, a_, .42) for z, a_ in ((1.1, .22), (8., .22), (13.4, .22), (27.6, .24), (29.7, .24))]; B.prisma([(tx - h - .28, ty - h - .28), (tx + h + .28, ty - h - .28), (tx + h + .28, ty + h + .28), (tx - h - .28, ty + h + .28)], 34.85, 35.25, H, H, H)
     for i in range(4):
@@ -173,3 +182,6 @@ def bau(B):
     q = (16.2, -10.2); B.dreh(*q, [(0, 1.8), (6.85, 1.8)], D, 12); B.dreh(*q, [(6.8, 1.6), (6.8, 2.05), (6.95, 2.05), (9.4, .02)], 'blei', 12); sims(B, B.ecke(*q, 1.8, 12)[::-1], 1.1, H, .18, .36)
     B.prisma([(1.9, YS - .3), (7.6, YS - .3), (7.6, 8.6), (1.9, 8.6)], 0, 4.2, D, 'blei'); K = [(1.9, YS), (1.9, 8.6), (7.6, 8.6), (7.6, YS)]; [sims(B, K, z, H, a, .36, False) for z, a in ((1.1, .18), (3.98, .26))]; B.wand((2.2, 8.64), (7.3, 8.64), 1.35, 3.7, D, [rundfenster(1.2, 1.7, .8, 1.5), rundfenster(3.2, 1.7, .8, 1.5)])
     q = (9.4, 7.7); O = B.ecke(*q, 1.9)[::-1]; B.zug(O, 0, 5.6, D, lambda i, L: fen(L / 2, 2., .7, 2., 'b', 1, 2, H)); [sims(B, O, z, H, a, .36) for z, a in ((1.1, .18), (5.35, .28))]; helm(B, B.ecke(*q, 1.9), 5.6, (*q, 8.), 'blei', .35)
+_bau = bau
+def bau(B):          # unbeleuchtete Fenster als dunkles Glas: das Fenstermaterial spiegelt im Betrachter sonst hellen Himmel, auf den Abendfotos sind sie fast schwarz
+    _bau(B); N = B.net; w, g = N.mats.get('wn'), N.mat('glh'); N.m = [g if m == w and l == 0. else m for m, l in zip(N.m, N.lit)]
