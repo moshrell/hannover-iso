@@ -3,16 +3,22 @@ import numpy as np, cv2, math, time
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 NICHT = {'wn', 'dark', 'gwin', 'wasser', 'boden', 'baum', 'stamm', 'lampe', 'glh', 'gold', 'iron', 'tm'}; GROB = {'gras': .9, 'kie': .7, 'pave': .4, 'rf': .6}
-def teile(P, IX, M, CE, Nn, mats, mm=.2, breit=2048, minf=1.3, seite=None, fern=None):      # seite(Punkte, Normalen) → Himmelslicht auf beiden Seiten: entscheidet je Fläche, wo außen ist, und lässt Flächen im Inneren weg; fern: Dreiecke weit draußen
+def teile(P, IX, M, CE, Nn, mats, mm=.2, breit=2048, minf=1.3, seite=None, fern=None, trenn=None):      # seite(Punkte, Normalen) → Himmelslicht auf beiden Seiten: entscheidet je Fläche, wo außen ist, und lässt Flächen im Inneren weg; fern: Dreiecke weit draußen
     t = P[IX]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); A = np.linalg.norm(n, axis=1) / 2; n = n / np.maximum(A[:, None] * 2, 1e-12); rn = np.round(n, 2); n = n * np.where(np.abs(rn[:, 2]) > 0, np.sign(rn[:, 2]), np.where(np.abs(rn[:, 1]) > 0, np.sign(rn[:, 1]), np.sign(rn[:, 0]) + (rn[:, 0] == 0)))[:, None]      # Vorzeichen erst einmal einheitlich
     ok = (A > .004) & (np.abs((Nn[IX] * n[:, None]).sum(2)).min(1) > .999) & ~np.isin(M[IX[:, 0]], [i for i, m in enumerate(mats) if m in NICHT]); ok &= ~fern if fern is not None else True; T = np.flatnonzero(ok); n_ = n[T]; off = (t[T].mean(1) * n_).sum(1)
-    k = np.column_stack([M[IX[T, 0]], np.round(n_ * 150), np.round(off / .03)]).astype(np.int64); _, g = np.unique(k, axis=0, return_inverse=True); g = g.ravel()
+    k = np.column_stack([M[IX[T, 0]], np.round(n_ * 150), np.round(off / .03), trenn[T] if trenn is not None else np.zeros(len(T))]).astype(np.int64); _, g = np.unique(k, axis=0, return_inverse=True); g = g.ravel()
     q = np.round(t[T].reshape(-1, 3) * 50).astype(np.int64); _, v = np.unique(np.column_stack([np.repeat(g, 3), q]), axis=0, return_inverse=True); v = v.ravel(); N = v.max() + 1; f = v.reshape(-1, 3)
     _, lab = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 0]], np.r_[f[:, 1], f[:, 2]])), shape=(N, N)), directed=False); L = lab[f[:, 0]]; fl = np.bincount(L, A[T]); gut = fl[L] > minf; T, L, n_ = T[gut], L[gut], n_[gut]
     od = np.argsort(L, kind='stable'); T, L, n_ = T[od], L[od], n_[od]; gr = np.flatnonzero(np.r_[True, L[1:] != L[:-1]]); en = np.r_[gr[1:], len(L)]; R = []
     z = np.random.default_rng(5); K = 24; pt = []; pn = []       # je Fläche 24 Zufallspunkte, nach Fläche der Dreiecke gewichtet
     for a, b in zip(gr, en): j = T[a:b][z.choice(b - a, K, p=A[T[a:b]] / A[T[a:b]].sum())]; u = z.random((K, 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1 - u, u); q = t[j]; pt.append(q[:, 0] + (q[:, 1] - q[:, 0]) * u[:, :1] + (q[:, 2] - q[:, 0]) * u[:, 1:]); pn.append(n[j])
     v, h = (x.reshape(-1, K) for x in seite(np.concatenate(pt), np.concatenate(pn))); gut = np.maximum((v > .012).sum(1), (h > .012).sum(1)) >= 2; um = h.sum(1) > v.sum(1)
+    streit = np.flatnonzero((((v > .03) & (h < .3 * v)).sum(1) >= 2) & (((h > .03) & (v < .3 * h)).sum(1) >= 2))       # zwei Mauern in einer Ebene, die nach verschiedenen Seiten außen sind: nach der Außenseite je Dreieck trennen
+    if len(streit) and trenn is None:
+        tr = np.zeros(len(IX), np.int64); sg = np.where((CE[IX].sum(1) * n).sum(1) > 0, 1, 2)
+        for i in streit: tr[T[gr[i]:en[i]]] = sg[T[gr[i]:en[i]]]
+        print('Lichtkarte: getrennt', len(streit), 'Flächen, %.0f m²' % sum(A[T[gr[i]:en[i]]].sum() for i in streit), flush=True); return teile(P, IX, M, CE, Nn, mats, mm, breit, minf, seite, fern, tr)
+    if len(streit): print('Lichtkarte: strittig geblieben', len(streit), flush=True)
     import os
     if os.environ.get('LKDBG'): np.savez(os.environ['LKDBG'], v=v, h=h, gr=gr, en=en, pt=np.concatenate(pt).reshape(-1, K, 3), pn=np.concatenate(pn).reshape(-1, K, 3)[:, 0], fl=np.array([A[T[a:b]].sum() for a, b in zip(gr, en)])); raise SystemExit('LKDBG')
     for a, b, g_, u_ in zip(gr, en, gut, um):
