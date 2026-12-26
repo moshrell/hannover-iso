@@ -5,7 +5,7 @@ def hol(n):
     if n not in CA: CA.clear(); k,P,J,M=lade(n); T=P[J]; S=rs.EmbreeScene(); m=TriangleMesh(S,T); CA[n]=(k,P,J,M,T,S,m)
     return CA[n]
 def bild(n,az,el,c=None,R=None,W=900,nur=False):
-    k,P,J,M,T,S,_=hol(n); nam=[m[0] for m in k['mats']]; bo=nam.index('boden'); Q=P[M!=bo]
+    k,P,J,M,T,S,_=hol(n); nam=[m[0] for m in k['mats']]; bo=(nam+['boden']).index('boden'); Q=P[M!=bo]
     if c is None: c=(Q.min(0)+Q.max(0))/2
     c=np.array(c,float)
     if R is None: R=float(np.linalg.norm(Q.max(0)-Q.min(0))/2)

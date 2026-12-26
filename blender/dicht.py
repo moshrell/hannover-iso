@@ -5,9 +5,9 @@ from embreex import rtcore_scene as rs; from embreex.mesh_construction import Tr
 WEB = os.path.join(os.environ.get('WEB_AUS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web'), 'pakete')
 def lade(n):
     d = json.load(open(f'{WEB}/k_{n}.json')); k = d['kopf']; b = gzip.decompress(base64.b64decode(d['b'])); N, I = k['n'], k['i']; P = np.frombuffer(b, np.uint16, N * 3).reshape(-1, 3) / 65535. * k['sk'] + k['lo']; o = N * 6 + N * 3 + N * 4 + N * 3 + N * 3
-    M = np.frombuffer(b, np.uint8, N * 3, o).reshape(-1, 3)[:, 0]; J = np.frombuffer(b, np.uint32, I, o + N * 3).reshape(-1, 3); return k, P.astype(np.float32), J, M
+    M = np.frombuffer(b, np.uint8, N * 3, o).reshape(-1, 3)[:, 0] & 127; J = np.frombuffer(b, np.uint32, I, o + N * 3).reshape(-1, 3); return k, P.astype(np.float32), J, M
 def pruefe(n, h=.12):
-    k, P, J, M = lade(n); T = P[J]; S = rs.EmbreeScene(); TriangleMesh(S, T); nam = [m[0] for m in k['mats']]; bo = nam.index('boden'); H = k['h']; c = (P[M != bo].min(0) + P[M != bo].max(0)) / 2; R = float(np.linalg.norm(P[M != bo].max(0) - P[M != bo].min(0)) / 2) + 1; h = max(h, R / 420)
+    k, P, J, M = lade(n); T = P[J]; S = rs.EmbreeScene(); TriangleMesh(S, T); nam = [m[0] for m in k['mats']]; bo = (nam + ['boden']).index('boden'); H = k['h']; c = (P[M != bo].min(0) + P[M != bo].max(0)) / 2; R = float(np.linalg.norm(P[M != bo].max(0) - P[M != bo].min(0)) / 2) + 1; h = max(h, R / 420)
     rng = np.random.default_rng(1); phi = k['phi']; A = []
     kn = rng.normal(size=(96, 3)).astype(np.float32); kn /= np.linalg.norm(kn, axis=1, keepdims=True)
     for el in (4, 22, 45):

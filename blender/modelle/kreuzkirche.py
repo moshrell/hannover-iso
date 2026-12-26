@@ -38,7 +38,7 @@ def ziffern(B, p, n, r):       # vergoldete römische Ziffern, Sonne, laufende Z
 def rand(E, G, e0, e1, mat):       # ausgeschnittene Platte mit Dicke (e0 vorn, e1 hinten)
     G = sg.polygon.orient(G, 1.); E.platte(G, e0, mat); E.rueck(G, e1, mat); C = list(G.exterior.coords); [E.B.f([E.P(p[0], e1, p[1]), E.P(q[0], e1, q[1]), E.P(q[0], e0, q[1]), E.P(p[0], e0, p[1])], mat) for p, q in zip(C, C[1:])]
 def bau(B):
-    D, H, S, K = 'hs', 'st', 'tl', 'cu'; ym = 1.8; Y = math.sqrt(.95 ** 2 - .45 ** 2); TE = 'hex:2b8f8a'
+    D, H, S, K = 'rst', 'st', 'tl', 'cu'; ym = 1.8; Y = math.sqrt(.95 ** 2 - .45 ** 2); TE = 'hex:2b8f8a'
     SOCK = [(-.05, 1.), (.2, 1.), (.2, 1.12), (-.05, 1.4)]; z1 = 2.7; KAFF = [(-.05, z1 - .12), (.17, z1 - .12), (.17, z1), (-.05, z1 + .18)]
     def zone(E, L, F, oben, luecke=(), tor=None):        # Mauer mit schrägen Fenstergewänden über dem Kaffgesims; F = [(Mitte, Weite, Scheitel, Bahnen, Licht)…]
         A, C = E.P(-L / 2, 0, 0)[:2], E.P(L / 2, 0, 0)[:2]; P = [(0, oben - z1)]; k = .7
@@ -66,10 +66,11 @@ def bau(B):
     for s, y, x0_, x1_ in ((1, yS + .4, r0, r1), (-1, yN - .4, r0, 4.7)): B.leiste([(x0_, y, zu - .1), (x1_, y, zu - .1)], .17, .16, 'blei', (0, s, 0)); B.f([(x0_, y, zu), (x1_, y, zu), (x1_, y - s * .45, zu - .04), (x0_, y - s * .45, zu - .04)], H)
     for x in (r0, r1):        # Ortgang als geschlossener Balken
         for s in (1, -1): p, q = np.array([x, ym + s * (yS - ym + .4), zu + .05]), np.array([x, ym, zf + .05]); u = (q - p) / np.linalg.norm(q - p); balken(B, p, q, (.3 if x < 0 else -.3, 0, 0), np.cross(u, (1, 0, 0)) * (.3 if np.cross(u, (1, 0, 0))[2] < 0 else -.3), S)
+    h0, h1, h2 = (r1 - .02, yS + .42, zu + .06), (r1 + 2.1, 7.32, 9.78), (r1 - .02, ym + .1, zf + .04); B.f([h0, h1, h2], S); B.f([h0, (r1 - .02, 6.8, 9.7), (r1 + 2.1, 6.8, 9.7), h1], H); B.leiste([h0, h2], .3, .12, S, (.5, .4, .8)); B.leiste([tuple(np.array(h0) - [0, 0, .1]), tuple(np.array(h1) - [0, 0, .1])], .17, .16, 'blei', (.57, .82, 0))
     # ---- Chor ----
     a, b = 6.9, -3.2; zc, zk = 10.1, 19.8; ch = [(xE - .1, a), (19.4, a), (23.2, 4.), (23.2, -.3), (19.4, b), (xE - .1, b)]
     for i, (p, q) in enumerate(zip(ch, ch[1:])):
-        l = math.dist(p, q); E = Eb(B, np.mean([p, q], 0), np.array(q) - p); zone(E, l, [(14.45 - E.p[0], 1.4, 8.7, 2, 'hi'), (17.85 - E.p[0], 1.4, 8.7, 2, 'hi')] if i == 0 else [] if i == 4 else [(0, 1.9, 8.9, 3, 'hi')] if i == 2 else [(0, 1.4, 8.7, 2, 'hi')], zc)
+        l = math.dist(p, q); E = Eb(B, np.mean([p, q], 0), np.array(q) - p); zone(E, l, [(14.45 - E.p[0], 1.4, 8.7, 2, 'dim'), (17.85 - E.p[0], 1.4, 8.7, 2, 'dim')] if i == 0 else [] if i == 4 else [(0, 1.9, 8.9, 3, 'dim')] if i == 2 else [(0, 1.4, 8.7, 2, 'dim')], zc)
     c = np.array([17.2, ym]); sp = (18.3, ym, zk); Q = [(*(np.array(p) + (np.array(p) - c) / math.dist(p, c) * .5), zc - .4) for p in ch]; Q[0] = (xE - .2, a + .4, zc - .4); Q[-1] = (xE - .2, b - .4, zc - .4); fi = (xE - .2, ym, zk)
     Q[1] = (Q[1][0], a + .4, zc - .4); Q[4] = (Q[4][0], b - .4, zc - .4); B.f([Q[0], Q[1], sp, fi], S); B.f([Q[4], Q[5], fi, sp], S); [B.f([Q[i], Q[i + 1], sp], S) for i in (1, 2, 3)]; B.leiste([fi, sp], .36, .12, S); [B.leiste([Q[i], sp], .3, .1, S, (.8, (Q[i][1] - ym) * .2, 1)) for i in (1, 2, 3, 4)]
     B.dreh(sp[0], ym, [(zk - .2, .22), (zk + .15, .2), (zk + .25, .05)], S, 6)
@@ -119,20 +120,20 @@ def bau(B):
         t = E.P(0, -.12, 0)[:2]; B.dreh(*t, [(zg_ + h * 1.28, .14), (zg_ + h * 1.34, .16), (zg_ + h * 1.36, .08), (zg_ + h * 1.46, .1), (zg_ + h * 1.58, .02)], U, 6); B.dreh(*E.P(0, .02, 0)[:2], [(zg_ + h * 1.06, .02), (zg_ + h * 1.1, .12), (zg_ + h * 1.18, .13), (zg_ + h * 1.24, .02)], U, 6)
     glied(F, -hb, hb, (-2.4, -1.17, 1.17, 2.4)); glied(O, -lO / 2, lO / 2, (-lO / 2 + .28, lO / 2 - .28)); glied(W_, -.7, .7, (.42,)); [muschel(F, v * 1.78, 1.12, .52, .98) for v in (-1, 1)]; muschel(O, 0, 1.12, 1.1, 1.62); F.linie([(-.5, 3.1), (.5, 3.1)], .0, .1, .02, 'sd')
     rollgiebel(F, 2.45, 1.25, (.78, .5)); rollgiebel(O, 1.4, 1.12, (.62, .42)); B.f([(cxk - hb - .2, 6.7, zg_ + .05), (cxk + hb + .2, 6.7, zg_ + .05), (cxk + hb + .2, yv + .2, zg_ + .05), (cxk - hb - .2, yv + .2, zg_ + .05)], 'blei')
-    for x, y in ((cxk - hb + .05, yv - .15), (cxk + hb - .2, yv - .05), (cxk + hb - .05, yv - .3)): B.kasten(x - .11, y - .11, zg_, .22, .22, .28, U); B.pyramide([(x - .1, y + .1), (x + .1, y + .1), (x + .1, y - .1), (x - .1, y - .1)], zg_ + .27, (x, y, zg_ + 1.15), U)
-    yc = 8.25; B.dreh(cxk, yc, [(zg_, 1.32), (zg_ + 2.75, .1)], 'patd', 8); [B.leiste([(cxk + 1.32 / math.cos(pi / 8) * math.cos(w), yc + 1.32 / math.cos(pi / 8) * math.sin(w), zg_), (cxk, yc, zg_ + 2.8)], .07, .05, 'patd', (math.cos(w), math.sin(w), .5)) for w in pi / 8 + np.arange(8) * pi / 4]
+    for x, y in ((cxk - hb + .05, yv - .15), (cxk + hb - .2, yv - .05), (cxk + hb - .05, yv - .3)): B.kasten(x - .11, y - .11, zg_, .22, .22, .28, U); B.dreh(x, y, [(zg_ + .26, .13), (zg_ + .34, .13), (zg_ + .36, .09), (zg_ + 1.05, .025), (zg_ + 1.06, .05), (zg_ + 1.14, .05), (zg_ + 1.18, .01)], U, 4)
+    yc = 8.25; B.dreh(cxk, yc, [(zg_, 1.32), (zg_ + 2.75, .1)], 'kbr', 8); [B.leiste([(cxk + 1.32 / math.cos(pi / 8) * math.cos(w), yc + 1.32 / math.cos(pi / 8) * math.sin(w), zg_), (cxk, yc, zg_ + 2.8)], .07, .05, 'kbr', (math.cos(w), math.sin(w), .5)) for w in pi / 8 + np.arange(8) * pi / 4]
     B.dreh(cxk, yc, [(zg_ + 2.6, .16), (zg_ + 2.9, .1), (zg_ + 3.6, .05), (zg_ + 3.65, .12), (zg_ + 3.78, .16), (zg_ + 3.9, .12), (zg_ + 3.96, .04), (zg_ + 4.3, .01)], K, 8)
     # ---- Turm ----
-    x0, x1, y0, y1 = -21.9, -11.9, -3.8, 7.4; cx, cy = -16.9, ym; E4 = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; zq = 20.6; zh = 27.2; R = 'rs'
+    x0, x1, y0, y1 = -21.9, -11.9, -3.8, 7.4; cx, cy = -16.9, ym; E4 = [(x0, y1), (x1, y1), (x1, y0), (x0, y0)]; zq = 20.6; zh = 27.2; R = 'dq'; TU = 'st'; AE = 'rs'
     def tw(i, L):
         u = L / 2; t = []
         t += [lam(u, 14.4, 1.7, 4.6, 'g'), bogen(u, 14.3, 1.7, 4.7, .3, 'g'), bogen(u, 14.3, 1.7, 4.7, .6, 'g')] if i != 1 else []
         if i == 3: t += [lam(u, 9.6, .4, 1.4, 'b'), bogen(u, 9.5, .4, 1.5, .18)]
         elif i != 1: t += [lam(u, 9., .4, 1.4, 'b'), bogen(u, 8.9, .4, 1.5, .18)]
         return t + [auf(v, z, 1.15 - (k % 2) * .4, .5, H) for v in (.58, L - .58) for k, z in enumerate(np.arange(1.75, 20., .72)) if i != 3 or z > 7.3]
-    B.zug(E4[:3], 0, zq, D, tw, False); B.zug([E4[2], E4[3]], 0, zq, D, lambda i, L: tw(2, L), False); lw = y1 - y0; zn = 3.05; ni = pfad(1.7, zn, 4.05, (.9,))
-    V = Eb(B, (x0, (y0 + y1) / 2), (0, 1)); hu = lw / 2; B.wand(E4[3], E4[0], 7., zq, D, tw(3, lw)); B.wand(E4[3], (x0, V.p[1] - 1.4), 0, 7., D, [auf(.58, z, 1.15 - (k % 2) * .4, .5, H) for k, z in enumerate(np.arange(1.75, 6.6, .72))]); B.wand((x0, V.p[1] + 1.4), E4[0], 0, 7., D, [auf(hu - 1.4 - .58, z, 1.15 - (k % 2) * .4, .5, H) for k, z in enumerate(np.arange(1.75, 6.6, .72))])
-    V.platte(sg.box(-1.4, 0, 1.4, 7.).difference(sg.Polygon(ni)), 0., D); trichter(V, [(0., 1.7, zn, 4.05), (-.2, 1.7, zn, 4.05), (-.21, 1.4, zn, 3.85), (-.75, 1.4, zn, 3.85)], lambda i, j, k: H, (.9,)); V.platte(sg.box(-.95, .7, .95, 4.3), -.74, 'dh'); V.kasten(-.95, .95, -.76, .16, .72, .92, H); V.linie(pfad(1.85, zn, 4.15, (.92,)), -.01, .16, .1, H); V.strang(-1.25, 1.25, [(-.05, 4.55), (.22, 4.6), (.26, 4.75), (-.05, 4.9)], H)
+    B.zug(E4[:3], 0, zq, TU, tw, False); B.zug([E4[2], E4[3]], 0, zq, TU, lambda i, L: tw(2, L), False); lw = y1 - y0; zn = 3.05; ni = pfad(1.7, zn, 4.05, (.9,))
+    V = Eb(B, (x0, (y0 + y1) / 2), (0, 1)); hu = lw / 2; B.wand(E4[3], E4[0], 7., zq, TU, tw(3, lw)); B.wand(E4[3], (x0, V.p[1] - 1.4), 0, 7., TU, [auf(.58, z, 1.15 - (k % 2) * .4, .5, H) for k, z in enumerate(np.arange(1.75, 6.6, .72))]); B.wand((x0, V.p[1] + 1.4), E4[0], 0, 7., TU, [auf(hu - 1.4 - .58, z, 1.15 - (k % 2) * .4, .5, H) for k, z in enumerate(np.arange(1.75, 6.6, .72))])
+    V.platte(sg.box(-1.4, 0, 1.4, 7.).difference(sg.Polygon(ni)), 0., TU); trichter(V, [(0., 1.7, zn, 4.05), (-.2, 1.7, zn, 4.05), (-.21, 1.4, zn, 3.85), (-.75, 1.4, zn, 3.85)], lambda i, j, k: H, (.9,)); V.platte(sg.box(-.95, .7, .95, 4.3), -.74, 'dh'); V.kasten(-.95, .95, -.76, .16, .72, .92, H); V.linie(pfad(1.85, zn, 4.15, (.92,)), -.01, .16, .1, H); V.strang(-1.25, 1.25, [(-.05, 4.55), (.22, 4.6), (.26, 4.75), (-.05, 4.9)], H)
     V.kasten(-.45, .45, -.7, -.05, .9, 1.15, H); plastik(B, 'figur', *V.P(0, -.4, 0)[:2], 1.14, 2.2, V.n, 'sd'); V.kasten(-.24, .24, -.02, .1, 5.05, 5.2, H); rand(V, sg.box(-.22, 5.2, .22, 6.7), .03, -.05, 'dark'); V.linie([(-.32, 5.2), (-.32, 6.55), (0, 6.95), (.32, 6.55), (.32, 5.2)], .0, .18, .09, H)
     for z, q_ in ((7.15, .2), (13.5, .2), (zq - .28, .3)): B.prisma([(x0 - q_, y0 - q_), (x1 + .05, y0 - q_), (x1 + .05, y1 + q_), (x0 - q_, y1 + q_)], z, z + .16, H, None, H)
     for G_, l_, g in ((V, lw, [(-lw / 2 - .2, -.95), (.95, lw / 2 + .2)]), (Eb(B, (cx, y1), (1, 0)), 10., [(-5.2, 5.)]), (Eb(B, (cx, y0), (-1, 0)), 10., [(-5., 5.2)])):
@@ -141,11 +142,11 @@ def bau(B):
     O = B.ecke(cx, cy, 5.05, 8); ro = 5.05 / math.cos(pi / 8); zo = 38.2; P8 = O[::-1]; ACHS = 0 if abs(abs((P8[0][0] + P8[1][0]) / 2 - cx) * abs((P8[0][1] + P8[1][1]) / 2 - cy)) < .5 else 1
     def achteck(j, L):
         u = L / 2; k_ = j % 2 == ACHS; t = []
-        if k_: t += [auf(u, 21.9, 3., 6.6, H, 'g'), auf(u, 22.1, 2.6, 6.2, R, 'g'), *[q_ for v in (-.55, .55) for q_ in (*lam(u + v, 22.6, .8, 4., 'b'), *bogen(u + v, 22.5, .8, 4.1, .13))]]
-        else: t += [*lam(u, 31.6, 1., 3.4, 'b'), *bogen(u, 31.5, 1., 3.5, .26), *auf(u, 31.2, 1.7, .28, H)]
-        return t + [auf(v, z, .62 - (k % 2) * .2, .5, 'st') for v in (.32, L - .32) for k, z in enumerate(np.arange(zq + 7.4, 37.4, .72)) if abs(z - 29.4) > .5]
+        if k_: t += [auf(u, 21.9, 3., 6.6, AE, 'g'), auf(u, 22.15, 2.3, 5.9, H, 'g'), *[q_ for v in (-.55, .55) for q_ in (*lam(u + v, 22.6, .8, 4.1, 'b'),)]]
+        else: t += [*auf(u, 31.4, 1.6, 4., H, 'b'), *lam(u, 31.6, .95, 3.4, 'b'), *auf(u, 31.2, 1.7, .28, H)]
+        return t + [auf(v, z, .62 - (k % 2) * .2, .5, AE) for v in (.32, L - .32) for k, z in enumerate(np.arange(zq + 7.4, 37.4, .72)) if abs(z - 29.4) > .5]
     B.zug(P8, zq, zo, R, achteck); B.prisma([(x0 - .12, y0 - .12), (x1 + .12, y0 - .12), (x1 + .12, y1 + .12), (x0 - .12, y1 + .12)], zq - .3, zq + .06, H, K)
-    for z, q_ in ((29.5, .16), (zo - .4, .16), (zo - .24, .3)): B.prisma(B.ecke(cx, cy, 5.05 + q_, 8), z, z + .17, 'st', None, 'st')
+    for z, q_ in ((29.5, .16), (zo - .4, .16), (zo - .24, .3)): B.prisma(B.ecke(cx, cy, 5.05 + q_, 8), z, z + .17, AE, None, AE)
     for px, py in E4:
         sx, sy = np.sign(px - cx), np.sign(py - cy); C1, S1 = ro * math.cos(pi / 8), ro * math.sin(pi / 8); a_, b_ = np.array([cx + sx * C1, cy + sy * S1]), np.array([cx + sx * S1, cy + sy * C1]); p = np.array([px + sx * .04, py + sy * .04]); zz = zq - .05
         for g in (a_, b_): B.f([(*p, zz), (*(g + (g - [cx, cy]) * .012), zz), (*(g + (g - [cx, cy]) * .012), zh)], R); g1, g2 = g + (g - [cx, cy]) * .012, g - (g - [cx, cy]) * .1; B.f([(*g1, zz), (*g2, zz), (*g2, zh), (*g1, zh)], R)
@@ -153,14 +154,19 @@ def bau(B):
     for n in ((0, 1, 0), (1, 0, 0), (0, -1, 0), (-1, 0, 0)):
         t_ = np.array([-n[1], n[0], 0.]); m_ = np.array([cx, cy, 33.9]) + np.array(n) * 5.12; q = [tuple(m_ + t_ * a_ * 1.75 + [0, 0, b_ * 1.75]) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; B.f(q, 'uhrd'); G = Eb(B, m_[:2], (n[1], -n[0])); G.kasten(-1.8, 1.8, -.2, -.012, 32.1, 35.7, 'st'); B.leiste(q, .22, .1, 'st', n, True); ziffern(B, tuple(m_), n, 1.5)
     B.dreh(cx, cy, [(zo - .1, 5.1), (zo + .15, 5.55), (zo + .5, 5.6), (zo + .55, 5.)], 'st', 8)
-    # Haube, offene Laterne, Nadel (Kupfer)
-    P = [(38.7, 5.5), (39.2, 5.1), (40.2, 4.7), (41.4, 4.35), (42.2, 3.7), (43., 3.2)]; B.dreh(cx, cy, P, K, 8)
-    rip = lambda P: [B.leiste([(cx + r / math.cos(pi / 8) * math.cos(pi / 8 + i * pi / 4), cy + r / math.cos(pi / 8) * math.sin(pi / 8 + i * pi / 4), z) for z, r in P], .16, .11, K, (math.cos(pi / 8 + i * pi / 4), math.sin(pi / 8 + i * pi / 4), .3)) for i in range(8)]; rip(P)
-    for i in range(4): w = i * pi / 2 + pi / 4 * 0; n = np.array([math.cos(w), math.sin(w)]); B.gaube((*(np.array([cx, cy]) + n * 4.95), 39.6), n, .9, .8, 1.2, K, K, [lam(.45, 39.75, .5, .7, 'b')])
-    B.dreh(cx, cy, [(42.9, 3.2), (43.1, 3.5), (43.4, 3.5), (43.5, 2.8)], K, 8)
+    # Haube (Glocke über flachem Fuß), offene Laterne mit Brüstung, bauchiger Fuß der Nadel (Kupfer), Umriss nach Foto vom 24.7.2022
+    P = [(38.7, 5.55), (39.1, 5.2), (39.75, 4.78), (40.4, 4.8), (41.1, 4.66), (41.9, 4.25), (42.7, 3.7), (43.5, 3.3)]; B.dreh(cx, cy, P, K, 8); We = [pi / 8 + i * pi / 4 for i in range(8)]; f8 = 1 / math.cos(pi / 8)
+    rip = lambda P: [B.leiste([(cx + r * f8 * math.cos(w), cy + r * f8 * math.sin(w), z) for z, r in P], .16, .11, K, (math.cos(w), math.sin(w), .3)) for w in We]; rip(P)
+    for i in range(4):
+        w = i * pi / 2 + pi / 4; n = np.array([math.cos(w), math.sin(w)]); p = np.array([cx, cy]) + n * 5.; B.gaube((*p, 39.5), n, 1.15, 1.3, 1.6, K, K, [lam(.575, 39.75, .75, .95, 'r')]); q = p - n * .35
+        B.dreh(*q, [(41.2, .3), (41.55, .12), (41.8, .05), (41.85, .16), (42., .23), (42.15, .16), (42.22, .02)], K, 8)
+    B.dreh(cx, cy, [(43.4, 3.25), (43.55, 3.55), (43.85, 3.6), (43.95, 3.3), (44., .02)], K, 8); E8 = B.ecke(cx, cy, 2.95, 8)
     for i in range(8):
-        w = pi / 8 + i * pi / 4; v = w + pi / 4; a, b = [np.array([cx + 2.75 * math.cos(q), cy + 2.75 * math.sin(q)]) for q in (w, v)]; B.stab((*a, 43.4), (*a, 47.9), .24, K, 8); B.leiste([(*(a + (b - a) * j / 8), 46.6 + 1.1 * math.sin(pi * j / 8) ** .6) for j in range(9)], .3, .25, K, (math.cos(w + pi / 8), math.sin(w + pi / 8), 0)); [B.leiste([(*a, z), (*b, z)], .1, .1, K) for z in (44.3, 43.8)]
-    B.dreh(cx, cy, [(43.4, .9), (47.8, .9)], 'brz', 8); B.f([(*p, 47.6) for p in B.ecke(cx, cy, 2.8)], K)
-    P = [(47.7, 2.8), (48., 3.7), (48.4, 3.75), (48.9, 3.3), (50., 2.85), (53., 2.3), (73.2, .12)]; B.dreh(cx, cy, P, K, 8); rip(P[2:])
-    for z, r in ((51.6, 2.5), (56.5, 1.95)): [B.gaube((cx + (r + .12) * math.cos(w), cy + (r + .12) * math.sin(w), z), (math.cos(w), math.sin(w)), .5, .55, .8, K, K, [lam(.25, z + .1, .28, .4, 'b')]) for w in (0, pi / 2, pi, 3 * pi / 2)]
+        w, v = We[i], We[i] + pi / 4; a, b = [np.array([cx + 2.85 * f8 * math.cos(q), cy + 2.85 * f8 * math.sin(q)]) for q in (w, v)]; m_ = (w + v) / 2; G = Eb(B, (a + b) / 2, (math.sin(m_), -math.cos(m_))); l2 = math.dist(a, b) / 2
+        bo_ = pfad(1.5, 46.9, 47.75, (45.3,)); A_ = sg.box(-l2, 45.15, l2, 48.25).difference(sg.Polygon([(x, z) for x, z in [(-.75, 45.3)] + [(-.75, 46.95)] + [(.75 * math.cos(t), 46.95 + .75 * math.sin(t)) for t in np.linspace(pi, 0, 11)] + [(.75, 45.3)]])); rand_ = sg.polygon.orient(A_, 1.)
+        G.platte(rand_, .0, K); G.rueck(rand_, -.3, K); C = list(rand_.interiors[0].coords); [B.f([G.P(p[0], 0, p[1]), G.P(p[0], -.3, p[1]), G.P(q[0], -.3, q[1]), G.P(q[0], 0, q[1])], K) for p, q in zip(C, C[1:])]
+        G.kasten(-l2, l2, -.22, -.05, 43.95, 45.2, K); G.kasten(-l2 - .06, l2 + .06, -.3, .1, 45.1, 45.28, K); [G.linie([(x, 44.15), (x + d_, 45.05)], -.05, .05, .05, K) for x in np.arange(-.8, .81, .4) for d_ in (.2, -.2)]
+        B.stab((*a, 43.9), (*a, 48.3), .24, K, 8)
+    P = [(48.15, .02), (48.16, 3.1), (48.3, 3.55), (48.5, 3.6), (48.8, 3.35), (49.4, 2.85), (49.8, 2.85), (50.3, 3.1), (50.9, 3.2), (51.6, 3.05), (52.6, 2.65), (53.8, 2.35), (56., 2.05), (73.2, .12)]; B.dreh(cx, cy, P, K, 8); rip(P[3:])
+    for z, r in ((54.4, 2.22), (60.5, 1.5)): [B.gaube((cx + (r + .12) * math.cos(w), cy + (r + .12) * math.sin(w), z), (math.cos(w), math.sin(w)), .5, .55, .8, K, K, [lam(.25, z + .1, .28, .4, 'b')]) for w in (0, pi / 2, pi, 3 * pi / 2)]
     B.dreh(cx, cy, [(73., .1), (73.3, .42), (73.7, .5), (74.1, .4), (74.4, .1)], 'gold'); B.stab((cx, cy, 74.4), (cx, cy, 76.6), .05, 'iron'); B.kasten(cx - .03, cy - .1, 75.5, .06, 1., .45, 'gold')

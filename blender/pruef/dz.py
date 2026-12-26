@@ -4,7 +4,7 @@ a=sys.argv[1:]; K=12
 if a[0]=='-n': K=int(a[1]); a=a[2:]
 AL=[]
 for n in a:
-    k,P,J,M=lade(n); bo=[m[0] for m in k['mats']].index('boden'); Q=P[M!=bo]; c0=(Q.min(0)+Q.max(0))/2; R=float(np.linalg.norm(Q.max(0)-Q.min(0))/2); C=[]; W=900
+    k,P,J,M=lade(n); bo=([m[0] for m in k['mats']]+['boden']).index('boden'); Q=P[M!=bo]; c0=(Q.min(0)+Q.max(0))/2; R=float(np.linalg.norm(Q.max(0)-Q.min(0))/2); C=[]; W=900
     for i in range(16):
         az,el=i*22.5+9,(8,30)[i%2]; im=bild(n,az,el,W=W,nur=True); m=((im[...,2]==255)&(im[...,1]==0)&(im[...,0]==0)).astype(np.uint8); g=cv2.dilate(m,np.ones((5,5),np.uint8)); z,l,st,ce=cv2.connectedComponentsWithStats(g)
         for j in range(1,z):
