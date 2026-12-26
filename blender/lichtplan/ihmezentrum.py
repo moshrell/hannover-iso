@@ -2,9 +2,9 @@
 Laubengang und Tiefgarage zur Ihme kühl grünweiß, Wohnhäuser im matten Widerschein der Stadt, Farbe kommt aus den Fenstern. Geraten: Innenhof zwischen den Reihen und das Südende."""
 import numpy as np
 from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
-KONF = {'r': 300, 'boden': 'nass', 'stadt': 330}
+KONF = {'r': 300, 'boden': 'pave', 'stadt': 330}
 AN = (.62, .75, .92)
-FARBE = {'glk': (1.0, 1.35, 1.2), 'ltr': (1, .86, .62)}
+FARBE = {'stamm': (.50, .50, .48), 'baum': (.060, .064, .074), 'glk': (1.0, 1.35, 1.2), 'ltr': (1, .86, .62)}
 EXP = 2.4
 KARTE = .8
 FLUSS = [(-84, -112), (-73, -88), (-97, -60), (-77, -22), (-62, -19), (-18, -5), (32, 13), (66, 27), (104, 42)]

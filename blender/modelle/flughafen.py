@@ -9,18 +9,18 @@ def bau(B):
         for h in loch or []: G = G.difference(sg.Polygon(h))
         for V, T, _ in felder(G): [B.f([(*V[i], z1) for i in t], dach) for t in T]
         return P
-    def lochwand(P, z1, mat, teile, Z, raster, w, rahmen, bank, nachbarn, att=.8):          # Lochfassade: Rahmen, zwei Scheiben und Sohlbank je Fenster (schlank gebaut)
+    def lochwand(P, z1, mat, teile, Z, raster, w, rahmen, bank, nachbarn, att=.8, nur=None):          # Lochfassade: Rahmen, zwei Scheiben und Sohlbank je Fenster (schlank gebaut)
         P = koerper(P, 0, z1, mat, teile, 'rf', att); G0 = sg.Polygon(P); frei = [sg.Polygon(q).buffer(.3) for q in nachbarn if not sg.Polygon(q).buffer(0).equals(G0)]
         for a, b in zip(P, P[1:] + P[:1]):
             a, b = np.array(a), np.array(b); L = math.dist(a, b); u = (b - a) / L; m = np.array([-u[1], u[0]]); k = max(1, int(L / raster)); m = -m if G0.contains(sg.Point((a + b) / 2 + m * .1)) else m
-            for c in range(k):
+            for c in range(k) if not nur or nur((a + b) / 2) else ():
                 x = L * (c + .5) / k; v = any(g.contains(sg.Point(a + u * x + m * .4)) for g in frei)
                 for z in Z:
                     if v and z < 14.7: continue
                     F = lambda x0, x1, z0, z1_, o, mt: B.net.face([B.T((*(a + u * (x + e) + m * o), h)) for e, h in ((x0, z0), (x1, z0), (x1, z1_), (x0, z1_))], mt, [(0, 0), (1, 0), (1, 1), (0, 1)], _an(x + z) if mt == 'wn' else 0.)
                     F(-w / 2, w / 2, z, z + 1.9, .05, rahmen); e = w / 4 - .02; [F(q * e - e + .06, q * e + e - .06, z + .08, z + 1.82, .09, 'wn') for q in (-1, 1)]; K_ = lambda e, o, h: B.T((*(a + u * (x + e) + m * o), h)); q = w / 2 + .1; B.net.face([K_(-q, 0, z), K_(-q, .2, z), K_(q, .2, z), K_(q, 0, z)], bank); B.net.face([K_(-q, 0, z - .12), K_(q, 0, z - .12), K_(q, .2, z), K_(-q, .2, z)], bank)
-    DB, ZI, GG = 'hex:3b322c', 'hex:7a5c47', 'hex:3a423f'      # dunkelbraunes Blech, brauner Klinker im Erdgeschoss, graugrüne Tafeln des Verbinders
-    def rippen(L, z0, z1, ab=1.1): return [t for u in np.arange(ab / 2, L, ab) for t in auf(u, z0, .3, z1 - z0, 'blei')]       # Trapezblech der Dachaufbauten
+    DB, ZI, GG = 'hex:332c28', 'hex:69564a', 'hex:3a423f'      # dunkelbraunes Blech, brauner Klinker im Erdgeschoss, graugrüne Tafeln des Verbinders
+    def rippen(L, z0, z1, ab=1.1): return [t for u in np.arange(ab / 2, L, ab) for t in auf(u, z0, .3, z1 - z0, 'hex:5b5f63')]       # Trapezblech der Dachaufbauten
     def term(z, hell=.75, attika=2.1):        # Fassade nach Fotos: Erdgeschoss aus Klinkerpfeilern und hellen Öffnungen, darüber dunkles Blech mit zwei Glasreihen, oben graues Metallband
         def f(i, L):
             if L < 2: return []
@@ -30,14 +30,14 @@ def bau(B):
                 if a + h < z - 1.: t += [q for k in range(n) for q in fen(w * (k + .5), a, w - .3, h, 'r', 2, 1, 'dark', 'hi' if (k * 7 + i * 3 + int(a)) % 10 < hell * 6 else '' if (k * 7 + i * 3 + int(a)) % 10 < hell * 10 else 'off')]
             return t
         return f
-    def lamellen(P, z0, z1, ab=1.5, tief=.42, mat=DB, nur=None):        # senkrechte Blechlamellen vor dem Glas
+    def lamellen(P, z0, z1, ab=1.5, tief=.42, mat=DB, nur=None, e=.06):        # senkrechte Blechlamellen vor dem Glas
         P = ccw(P); G0 = sg.Polygon(P)
         for a, b in zip(P, P[1:] + P[:1]):
             a, b = np.array(a), np.array(b); L = math.dist(a, b); u = (b - a) / L; m = np.array([-u[1], u[0]]); m = -m if G0.contains(sg.Point((a + b) / 2 + m * .1)) else m
             if L < 6 or nur and not nur((a + b) / 2): continue
             k = round(L / ab); Q = lambda x, o, h: B.T((*(a + u * x + m * o), h))
             for c in range(1, k):
-                x = L * c / k; F = lambda *q: B.net.face([Q(*t) for t in q], mat); e = .06
+                x = L * c / k; F = lambda *q: B.net.face([Q(*t) for t in q], mat)
                 for y0, y1 in ((z0, (z0 + z1) / 2), ((z0 + z1) / 2, z1)): F((x - e, tief, y0), (x + e, tief, y0), (x + e, tief, y1), (x - e, tief, y1)); [F((x + q, 0, y0), (x + q, tief, y0), (x + q, tief, y1), (x + q, 0, y1)) for q in (-e, e)]
                 for h in (z0, z1): F((x - e, 0, h), (x + e, 0, h), (x + e, tief, h), (x - e, tief, h))
     zt = 14.6; TB = [(-94., 9.), (1., 9.), (9.5, 28.), (-38., 108.5), (-62., 108.5), (-103., 28.)]; TA = [(-234., -100.), (-207., -98.), (-160., -24.), (-168., -3.), (-259., 3.), (-273., -17.)]; TC = [(134., 3.), (262., 3.), (276., 20.), (212., 118.5), (176., 118.5), (121., 17.)]
@@ -64,7 +64,7 @@ def bau(B):
     for a, b in zip(I, I[1:] + I[:1]):
         L = math.dist(a, b); k = round(L / 2.75); a, b = np.array(a), np.array(b); B.f([(*a, 22.2), (*b, 22.2), (*b, 23.9), (*a, 23.9)], 'glf'); B.leiste([(*a, 23.95), (*b, 23.95)], .12, .1, 'zugd'); [B.stab((*(a + (b - a) * j / k), 22.2), (*(a + (b - a) * j / k), 23.9), .05, 'zugd', 4) for j in range(k)]
     TG = [(-152., -17.), (-104., 6.), (-107., 15.), (-155., -9.)]; koerper(TG, 22.1, 26.4, 'zugs', lambda i, L: rippen(L, 22.2, 26.65), 'rf', .3)
-    nv = np.array([-.447, .894]); uv = np.array([.894, .447]); B.schrift((*(np.array([-155., -9.]) + uv * 9.5), 24.1), nv, 1.7, 'Hannover', 'ltr', 1., 'sans', .3)
+    nv = np.array([-.447, .894]); uv = np.array([.894, .447]); B.schrift((*(np.array([-155., -9.]) + uv * 9.5), 24.45), nv, 1.6, 'Hannover', 'ltr', 1., 'sans', .45)
     o_ = np.array([-155., -9.]) + uv * 17; q_ = [tuple(o_ + uv * a + nv * b) for a, b in ((0, 0), (30, 0), (30, 2.6), (0, 2.6))]; B.prisma(q_, 25.1, 25.35, 'pln', None, 'pln')
     for i in range(22): x_, y_ = np.array([-150., -13.]) + uv * (i * 2.3) + nv * (-3. + (i * 7 % 5)); B.stab((x_, y_, 26.4), (x_, y_, 28.4 + (i * 5 % 7) * .55), .05, 'zugs', 4); i % 4 == 0 and B.kasten(x_ - .15, y_ - .15, 28., .3, .3, 1.5, 'pln')
     # Verbinder B–C: graugrüne Tafeln mit Fensterband; zur Stadt die gläserne Bahnhofshalle
@@ -78,17 +78,20 @@ def bau(B):
     # ---- Vorfahrten (obere Ebene) mit Schrift ----
     def oval(x, y, a, b, w): c, s = math.cos(w), math.sin(w); return [(x + u * c - v * s, y + u * s + v * c) for u, v in ([(a + b * math.cos(t), b * math.sin(t)) for t in np.linspace(-pi / 2, pi / 2, 7)] + [(-a + b * math.cos(t), b * math.sin(t)) for t in np.linspace(pi / 2, 3 * pi / 2, 7)])]
     zv = 5.2
-    for P, O in (([(-90., -56.), (0., -56.), (0., 9.), (-94., 9.)], oval(-46., -32., 20., 4.6, 0)), ([(-207., -98.), (-165., -128.), (-104., -63.), (-122., -62.), (-160., -24.)], oval(-158., -90., 18., 4.4, .95)), ([(133., -37.), (268., -37.), (262., 3.), (134., 3.)], None), ([(0., -46.), (133., -46.), (133., -34.), (0., -34.)], None)):
-        P = ccw(P); B.zug(P, 4., zv + 1., 'be'); G = sg.Polygon(P)
+    VO = (([(-90., -56.), (0., -56.), (0., 9.), (-94., 9.)], oval(-46., -32., 20., 4.6, 0)), ([(-207., -98.), (-165., -128.), (-104., -63.), (-122., -62.), (-160., -24.)], oval(-158., -90., 18., 4.4, .95)), ([(133., -37.), (268., -37.), (262., 3.), (134., 3.)], None), ([(0., -46.), (133., -46.), (133., -34.), (0., -34.)], None))
+    VF = [q[0] for q in VO]
+    for P, O in VO:
+        P = ccw(P); G = sg.Polygon(P); haus = so.unary_union([sg.Polygon(q).buffer(.6) for q in (TA, TB, TC, MB, VB)]); auto_ = [sg.Polygon(q).buffer(0).buffer(.3) for q in VF if ccw(q) != P]
+        for a, b in zip(P, P[1:] + P[:1]): m_ = sg.Point((np.array(a) + b) / 2); B.wand(a, b, 4., zv - .02 if haus.contains(m_) or any(g.contains(m_) for g in auto_) else zv + 1., 'be')      # kein Bordstein vor den Fenstern und zwischen den Rampen
         if O: G = G.difference(sg.Polygon(O)); O2 = O if sg.LinearRing(O).is_ccw else O[::-1]; B.zug(O2, 4., zv + 1., 'be'); [B.stab((*O[k], 0), (*O[k], zv), .35, 'be', 8) for k in range(0, 14, 2)]
-        for V, T, _ in felder(G): [B.f([(*V[i], zv) for i in t], 'boden') for t in T]; 
+        for V, T, _ in felder(G): [B.f([(*V[i], zv) for i in t], 'rf') for t in T]; 
         B.f([(*p, 4.) for p in P][::-1], 'be'); L = sg.LinearRing(P); [B.stab((q.x, q.y, 0), (q.x, q.y, 4.), .4, 'be', 8) for q in (L.interpolate(k * 9.) for k in range(int(L.length / 9.)))]; [(B.stab((q.x, q.y, zv), (q.x, q.y, zv + 8.), .09, R, 5), B.kasten(q.x - .5, q.y - .2, zv + 8., 1., .4, .2, 'lampe')) for q in (L.interpolate(k * 24. + 6) for k in range(int(L.length / 24.)))]
     for i, (x, y) in enumerate(((-78, -46), (-70, -46), (-58, -45), (-30, -46), (-18, -45), (-64, -4), (-52, -4), (-34, -4), (150, -28), (166, -28), (182, -27), (210, -28), (232, -27), (30, -43), (62, -37), (94, -43))): auto(B, x, y, zv, 0, i)
     # Schriftzüge
-    B.schrift((-47., 9., 13.72), (0, -1), 1.25, 'TERMINAL B', 'ltr', 1., 'sans', .3); B.schrift((198., 3., 13.72), (0, -1), 1.25, 'TERMINAL C', 'ltr', 1., 'sans', .3); n = np.array([.844, -.536]); B.schrift((-183.5, -61., 13.72), n, 1.25, 'TERMINAL A', 'ltr', 1., 'sans', .3); B.schrift((67., 38., 11.5), (0, 1), 2., 'Hannover', 'ltr', 1., 'sans', .3)
+    B.schrift((-47., 9., 13.72), (0, -1), 1.25, 'TERMINAL B', 'ltr', 1., 'sans', .3); B.schrift((198., 3., 13.72), (0, -1), 1.25, 'TERMINAL C', 'ltr', 1., 'sans', .3); n = np.array([.844, -.536]); B.schrift((-183.5, -61., 13.72), n, 1.25, 'TERMINAL A', 'ltr', 1., 'sans', .3); B.schrift((67., 38., 11.5), (0, 1), 2., 'Hannover', 'ltr', 1., 'sans', .45)
     # ---- Parkhaus mit Solarfeldern und Spindeln ----
     PH = [(-148., -156.), (-93., -163.), (-62., -122.), (-16., -121.), (5., -76.), (0., -57.), (-88., -57.), (-107., -66.), (-160., -128.)]; zp = 17.
-    koerper(PH, 0, zp, 'be', lambda i, L: [t for z in (.6, 3.9, 7.2, 10.5, 13.8) for t in auf(L / 2, z + .9, L, 1.9, 'court')] + [ges(z) for z in (3.6, 6.9, 10.2, 13.5)] + [t for u in np.arange(4., L, 8.) for t in auf(u, 0, .5, 16.6, 'be')], 'boden', 1.)
+    koerper(PH, 0, zp, 'be', lambda i, L: [t for z in (.6, 3.9, 7.2, 10.5, 13.8) for t in auf(L / 2, z + .9, L, 1.9, 'court')] + [ges(z) for z in (3.6, 6.9, 10.2, 13.5)], 'rf', 1.); lamellen(PH, 0, 17.6, 8., .24, 'be', lambda p: True, .25)
     def pv(ax, ay, w, l, b): c, s = math.cos(w), math.sin(w); P = [(ax + u * c - v * s, ay + u * s + v * c) for u, v in ((0, b), (l, b), (l, 0), (0, 0))]; z = (19.6, 19.6, 22.4, 22.4); q = [(*p, h) for p, h in zip(P, z)]; B.f(q, 'pv'); B.f([(x, y, h - .2) for x, y, h in q][::-1], 'zugs'); [B.f([a, b_, (*b_[:2], b_[2] - .2), (*a[:2], a[2] - .2)], 'zugs') for a, b_ in zip(q, q[1:] + q[:1])]; n = int(l / 4); [B.leiste([tuple(np.array(q[0]) + (np.array(q[1]) - q[0]) * k / n + [0, 0, .03]), tuple(np.array(q[3]) + (np.array(q[2]) - q[3]) * k / n + [0, 0, .03])], .12, .05, 'zugs') for k in range(n + 1)]; [B.stab((*(np.array(P[e]) + (np.array(P[1 - e if e < 2 else 5 - e]) - P[e]) * t), zp), (*(np.array(P[e]) + (np.array(P[1 - e if e < 2 else 5 - e]) - P[e]) * t), 19.6 if e < 2 else 22.4), .15, R, 6) for e in (0, 3) for t in np.linspace(.04, .96, 7)]
     for y in (-114., -98., -82.): pv(-68. + (y + 82) * .1, y, 0, 52., 10.)
     for k in range(3): o = np.array([-126., -148.]) + np.array([-.80, .60]) * 15.5 * (k - .15) + np.array([0, 0]); pv(*(o + [14, 4]), .93, 62., 10.)
@@ -99,8 +102,7 @@ def bau(B):
     zz = 22.; bog = lambda r, t: (76. + r * math.sin(t), 20. - r * math.cos(t)); T = np.linspace(-.46, .46, 13); H1 = [bog(180., t) for t in T] + [bog(163., t) for t in T[::-1]]
     hf = lambda i, L: [ges(z) for z in (4.2, 21.6)]
     HQ = [H1, [(27., -98.), (125., -98.), (119., -80.), (37., -80.)], [(62., -146.), (90., -146.), (90., -98.), (62., -98.)]]
-    bogen_ = lambda i, L: [auf(L / 2, 1., L, 20.6, 'btb')] if L > 13.3 else hf(i, L)
-    [lochwand(q, zz, 'pls', hf, np.arange(1.2, 20.5, 3.4), 3., 1.7, 'ws', 'st', HQ) for q in HQ[1:]]; koerper(H1, 0, zz, 'pls', None, 'rf')
+    [lochwand(q, zz, 'pls', hf, np.arange(1.2, 20.5, 3.4), 3., 1.7, 'ws', 'st', HQ) for q in HQ[1:]]; lochwand(H1, zz, 'pls', hf, np.arange(1.2, 20.5, 3.4), 3., 1.7, 'ws', 'st', HQ, .8, lambda p: math.dist(p, (76., 20.)) < 168)
     def raster(a, b, z0, z1, nx, nz, saat, d0=.07):        # Spiegelglas: blaues Raster, davor die Scheiben
         a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); u = (b - a) / L; m = np.array([u[1], -u[0]]); m = m if m @ ((a + b) / 2 - [76., -140.]) > 0 else -m; F = lambda x0, x1, h0, h1, o, mt, l=0.: B.net.face([B.T((*(a + u * x + m * o), h)) for x, h in ((x0, h0), (x1, h0), (x1, h1), (x0, h1))], mt, [(0, 0), (1, 0), (1, 1), (0, 1)], l); F(0, L, z0, z1, d0, 'btb'); w, h = L / nx, (z1 - z0) / nz
         for i in range(nx):
@@ -118,7 +120,7 @@ def bau(B):
     for k in range(n): a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n; [B.f([(p[0], b, p[1]), (q[0], b, q[1]), (q[0], a, q[1]), (p[0], a, p[1])], 'glh', .4) for p, q in zip(Q, Q[1:])]; B.leiste([(p[0], a, p[1] + .05) for p in Q], .25, .2, R, (0, 0, 1))
     B.kasten(69.4, y0, 0, 13.2, y1 - y0, zz + 1., 'glb2', 'rf'); [B.f([(x, y, zz + 1.) for x, y in ()] or [(p[0], y, p[1]) for p in Q][::s], 'glh') for y, s in ((y0, 1), (y1, -1))]; B.kasten(74., -74., zv, 4., 38., 2.8, 'glh'); [B.stab((76., y, 0), (76., y, zv), .3, 'be', 8) for y in (-66., -54.)]
     # ---- Tower ----
-    x, y = -197., -148.; M, W = 'mag', 'ws'; B.dreh(x, y, [(0, 3.1), (28., 3.1)], M, 12); B.dreh(x, y, [(27., 3.1), (28., 6.), (30., 10.6), (32., 11.4)], M, 14); B.dreh(x, y, [(32., 11.2), (34.2, 11.4)], 'dark', 14); [B.leiste([(x + 11.5 * math.cos(a), y + 11.5 * math.sin(a), 32.2), (x + 11.6 * math.cos(a), y + 11.6 * math.sin(a), 34.1)], .3, .15, R, (math.cos(a), math.sin(a), 0)) for a in np.linspace(0, 2 * pi, 43)[:-1]]
+    x, y = -197., -148.; M, W = 'mag', 'ws'; B.dreh(x, y, [(0, 3.1), (28., 3.1)], M, 12); B.dreh(x, y, [(27., 3.1), (28., 6.), (30., 10.6), (32., 11.4)], M, 14); B.dreh(x, y, [(32., 10.5), (34.2, 10.5)], 'dark', 14); [B.leiste([(x + 11.5 * math.cos(a), y + 11.5 * math.sin(a), 32.2), (x + 11.6 * math.cos(a), y + 11.6 * math.sin(a), 34.1)], .3, .15, R, (math.cos(a), math.sin(a), 0)) for a in np.linspace(0, 2 * pi, 43)[:-1]]
     O = B.ecke(x, y, 11.25, 14)[::-1]; [B.wand(O[i], O[(i + 1) % 14], 32.1, 34.1, 'dark', fen(math.dist(O[i], O[(i + 1) % 14]) / 2, 32.3, math.dist(O[i], O[(i + 1) % 14]) - .4, 1.7, 'r', 3, 1, R, 'hi')) for i in range(14)]
     B.dreh(x, y, [(34.2, 11.5), (34.4, 11.7), (38.4, 10.2), (38.6, 9.6)], M, 14); B.dreh(x, y, [(38.5, 9.8), (38.55, 5.)], 'rf', 14); B.leiste([(x + 9.4 * math.cos(a), y + 9.4 * math.sin(a), 39.8) for a in np.linspace(0, 2 * pi, 29)], .08, .08, 'ws'); [B.stab((x + 9.4 * math.cos(a), y + 9.4 * math.sin(a), 38.6), (x + 9.4 * math.cos(a), y + 9.4 * math.sin(a), 39.8), .05, 'ws', 5) for a in np.linspace(0, 2 * pi, 29)[:-1]]; [B.stab((x + 11. * math.cos(a), y + 11. * math.sin(a), 38.), (x + 13. * math.cos(a), y + 13. * math.sin(a), 40.), .06, 'ws', 5) for a in np.linspace(0, 2 * pi, 15)[:-1]]
     B.dreh(x, y, [(38.5, 6.2), (41., 6.2)], 'zugs', 10)
@@ -149,6 +151,7 @@ def bau(B):
     # Vorfeldwagen, Lichtmasten
     for i, (x, y) in enumerate(((-150., 26.), (-140., 30.), (-130., 35.), (-16., 118.), (-8., 118.), (62., 52.), (70., 52.), (78., 53.), (86., 53.), (118., 86.), (210., 142.), (258., 104.))): wagen(B, x, y, ('ws', 'gelb', 'zugs')[i % 3])
     for x, y in MASTEN: B.stab((x, y, 0), (x, y, 26.), .25, R, 8); B.kasten(x - 2.4, y - .3, 26., 4.8, .6, .5, 'zugd'); [B.kasten(x - 2.2 + k * 1.2, y - .5, 25.6, .8, .5, .4, 'scheinw') for k in range(4)]
+    import schmal; schmal.umfaerben(B, {'zugs': 'stamm', 'be': 'stamm', 'court': 'dark', 'pls': 'baum', DB: 'dark', 'hex:5b5f63': 'stamm'})
 def auto(B, x, y, z, w, i):
     c, s = math.cos(w), math.sin(w); P = lambda u, v: (x + u * c - v * s, y + u * s + v * c); m = ('auto1', 'auto2', 'auto3', 'ws', 'blau')[i % 5]; q = lambda a, b, d: [P(-a, d), P(b, d), P(b, -d), P(-a, -d)]
     B.prisma(q(2.1, 2.1, .88), z + .3, z + .85, m); A, C = q(1.5, .9, .82), q(1.1, .4, .7); [B.f([(*A[k], z + .85), (*A[(k + 1) % 4], z + .85), (*C[(k + 1) % 4], z + 1.42), (*C[k], z + 1.42)], 'dark') for k in range(4)]; B.f([(*p, z + 1.42) for p in C], m); [rad(B, lambda a, b, h: (*P(a, b), z + h), u, v, .31, .31, .2, 8) for u in (-1.3, 1.3) for v in (-.8, .8)]

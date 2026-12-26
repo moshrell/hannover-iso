@@ -59,7 +59,7 @@ def bau(B):
                 fl([P(x0, z, 0), P(x0, z, .22), P(x1, z, .22), P(x1, z, 0)], 'be'); fl([P(x0, y, 0), P(x1, y, 0), P(x1, z, .22), P(x0, z, .22)], 'be'); [fl([P(e, y, 0), P(e, z, .22), P(e, z, 0)], 'be') for e in (x0, x1)]      # Sohlbank als Keil
             if j and L > 3 and z0 + j * g < zs: fl([P(0, z0 + j * g - .02, .035), P(L, z0 + j * g - .02, .035), P(L, z0 + j * g + .02, .035), P(0, z0 + j * g + .02, .035)], 'dark')
     def baender(a, b, z0, z1, G=3.55, akz=None, t=.24, hb=1.75, dunkel=.8):      # glatte Brüstungsbänder und Fensterbänder dazwischen, keine Balkone: Büroreihe an der Blumenauer Straße, Ihmeplatz 1
-        a, b = np.array(a), np.array(b); L = math.dist(a, b); u, n = aus(a, b, 0); B.f([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], 'be'); m = max(1, round((z1 - z0) / G)); g = (z1 - z0) / m; k = max(1, round(L / 1.45)); w = L / k; e = t - .02
+        a, b = np.array(a), np.array(b); L = math.dist(a, b); u, n = aus(a, b, 0); B.f([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], 'dark'); m = max(1, round((z1 - z0) / G)); g = (z1 - z0) / m; k = max(1, round(L / 1.45)); w = L / k; e = t - .02
         for j in range(m):
             z = z0 + j * g; riegel(a, u, n, -e, L + 2 * e, z - (.25 if j else 0), hb + (0 if j else -.25), t, 'be'); zf, hf = z + hb - .25, g - hb; q_ = max(1, round(L / 5.2))
             for i in range(q_): scheibe(a, u, n, L * i / q_, L / q_, zf - .1, hf + .2, 'dark', .045)
@@ -158,7 +158,7 @@ def bau(B):
             u, n = aus(a, b, 0); Z = []
             for t in np.linspace(.06, .94, 9): m = sg.Point(a + (b - a) * t + n * .7); Z.append(max([H1 if hoch.contains(m) else H0 if alle.contains(m) else 0.] + [f[2] for f in gross if f[0] != id_ and f[3].contains(m)]))
             z0 = min(Z); innen = all(alle.contains(sg.Point(a + (b - a) * t + n * .3)) for t in (0., .25, .5, .75, 1.)); z0 = z0 if innen else H0 - .2 if alle.contains(sg.Point((a + b) / 2 - n * .3)) else 0.
-            if z0 > H0: B.f([(*a, H0 - .3), (*b, H0 - .3), (*b, min(z0, z1)), (*a, min(z0, z1))], 'be')       # hinter Anbauten geschlossen, sonst sieht man in den Turm
+            if z0 > H0: B.f([(*a, H0 - .3), (*b, H0 - .3), (*b, min(z0, z1)), (*a, min(z0, z1))], 'dark')       # hinter Anbauten geschlossen, sonst sieht man in den Turm
             if z1 - z0 < 1.5: continue
             if office: buero(a, b, z0, z1)
             elif id_ in REIHE: baender(a, b, z0, z1)
@@ -193,3 +193,4 @@ def bau(B):
             for a, b in K:
                 u, n = aus(a, b, 0)
                 if math.dist(a, b) > 11: B.schrift((*((a + b) / 2), z1 - 3.1), n, 1.45, 'enercity', 'dbr' if n @ np.array([.5, -.866]) > 0 else 'ltr', 1., 'sans', .12)
+    import schmal; schmal.umfaerben(B, {'be': 'stamm', 'kc': 'stamm', 'sf': 'baum'})
