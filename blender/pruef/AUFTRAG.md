@@ -29,6 +29,8 @@ Das Nutzungskontingent ist knapp (eine Runde ist schon daran abgebrochen). Pro G
 
 # Stufe „wie auf dem Foto“ (Auftrag ab 26.12.2026)
 
+Gesamtablauf für einen eigenen Chat, Partien und Abnahme: `prompts/FOTO.md`.
+
 Vorbild sind die sechs fertigen Gebäude (`neuesRathaus`, `marktkirche`, `opernhaus`, `altesRathaus`, `herrenhausen`, `hauptbahnhof`). Ein Gebäude kommt auf diese Stufe durch zwei Dinge:
 1. **Modell gegen Fotos**: alles aus dem Auftrag oben; zuerst die groben Abweichungen (Umriss, Dachform, Achsenzahl, Portal, Turm, Materialfarbe), dann Feinheiten.
 2. **Eigener Lichtplan** in `blender/lichtplan/<name>.py`. Sobald die Datei da ist, bekommt das Gebäude blaue Stunde, Lichtkarte, nassen Platz und Stadtlichter von selbst.
