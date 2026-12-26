@@ -26,3 +26,25 @@ Was schon gut ist, bleibt. Kein Neubau ohne Grund; Lage, Achsen, Höhen (aus Lan
 
 ## Sparsam arbeiten
 Das Nutzungskontingent ist knapp (eine Runde ist schon daran abgebrochen). Pro Gebäude etwa: Fotos einmal zusammen ansehen, Datei in einem Zug überarbeiten, 3 bis 5 Prüfbilder (Montagen), nachbessern, melden. Keine zweite Runde für Kleinigkeiten, die nur aus 2 m Abstand auffallen. Jedes Gebäude sofort nach Abschluss mit `fertig` melden, dann das nächste. Bilder in Montagen bis etwa 1600 px Breite.
+
+# Stufe „wie auf dem Foto“ (Auftrag ab 26.12.2026)
+
+Vorbild sind die sechs fertigen Gebäude (`neuesRathaus`, `marktkirche`, `opernhaus`, `altesRathaus`, `herrenhausen`, `hauptbahnhof`). Ein Gebäude kommt auf diese Stufe durch zwei Dinge:
+1. **Modell gegen Fotos**: alles aus dem Auftrag oben; zuerst die groben Abweichungen (Umriss, Dachform, Achsenzahl, Portal, Turm, Materialfarbe), dann Feinheiten.
+2. **Eigener Lichtplan** in `blender/lichtplan/<name>.py`. Sobald die Datei da ist, bekommt das Gebäude blaue Stunde, Lichtkarte, nassen Platz und Stadtlichter von selbst.
+
+```python
+from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL      # Lampenfarben
+KONF = {'r': 95, 'boden': 'nass', 'stadt': 170}     # Halbmesser des Platzes (Gebäude muss hineinpassen), Belag 'nass' | 'gras', ab wann Stadtlichter
+AN = (.55, .75, .9)      # Anteil dunkler / bis hier gedimmter / bis hier normaler Fenster, Rest hell
+FARBE = {'cu': (.30, .57, .44)}      # nur im Betrachter: Materialfarbe, wenn sie im Abendlicht falsch wirkt (weglassen, wenn nicht nötig)
+EXP = None               # Belichtung im Betrachter, Vorgabe 2.05; dunkle Fassade bis 2.7
+KARTE = 1.0              # Stärke der Strahler auf der Karte
+def plan(c, d):
+    F, reihe = werkzeug(c, d)      # F(Art, Ort, Ziel, Watt, Farbe, Größe, Kegel); reihe(a, b, n, Abstand, z Strahler, z Ziel, Watt, Farbe, Schritt)
+```
+Muster: `markt`, `altrat`, `oper`, `schloss`, `bahnhof` in `blender/licht.py`. Regeln für Licht: Grundlage sind Nachtfotos; gibt es keine, plausibel und zurückhaltend, und das im Bericht sagen. Kein ausgebranntes Weiß, keine Seite schwarz, Verlauf von unten nach oben erkennbar, Turmspitze noch lesbar, Strahler nie sichtbar im Raum oder im Mauerwerk.
+
+Prüfen: `AG=<kürzel> bash blender/pruef/w.sh licht <name> "yaw,pit,Abstand,Zielhöhe;…"` → ls.jpg (echtes Licht, rund 10 s je Blick; der Ausschnitt ist eng: Abstand etwa das 3- bis 4-Fache der Gebäudegröße). `schau` zeigt nur Form und Fensterlicht mit flachem Prüflicht.
+
+Schlussbericht zusätzlich: welche Fotos (Seite, Lizenz egal, nur Vorbild), was am Licht belegt ist und was geraten.

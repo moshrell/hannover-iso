@@ -69,7 +69,7 @@ def bahnhof(c, d):       # nach Nachtfotos: Ziegel im milden Platzlicht, die dre
     for x in (-10.6, 0, 10.6): F('SPOT', (x, 20.5, 5.6), (x, 15.2, 14.5), 1500, (1, .72, .38), .3, 100); F('POINT', (x, 18.4, 3.6), None, 240, (1, .84, .62), .3)
     for x in np.arange(-64, 65, 8.): F('POINT', (x, 17.6, 3.4), None, 150, (.96, 1, .92), .3) if abs(x) > 18 else None
     F('SPOT', (-6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60); F('SPOT', (6, 40, .5), (0, 32, 5), 1500, WWS, .2, 60)
-def lichter(name): return {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof}.get(name)
+def lichter(name): return PLAN.get(name) or {'neuesRathaus': rathaus, 'opernhaus': oper, 'marktkirche': markt, 'altesRathaus': altrat, 'herrenhausen': schloss, 'hauptbahnhof': bahnhof}.get(name)
 AN = {'altesRathaus': (.62, .76, .9), 'opernhaus': (.35, .6, .85), 'herrenhausen': (.55, .75, .9)}       # Anteil dunkler, gedimmter, normaler Fenster (Rest hell)
 def fensterlicht(name):       # ersetzt modell._lit für Karten mit Lichtplan: abends sind die meisten Fenster dunkel
     if name not in AN: return None
@@ -87,3 +87,15 @@ def welt(s):
     nt = s.world.node_tree; n, l = nt.nodes, nt.links; g = n.new('ShaderNodeNewGeometry'); sp = n.new('ShaderNodeSeparateXYZ'); tc = n.new('ShaderNodeTexCoord'); l.new(tc.outputs['Generated'], sp.inputs[0]); r = n.new('ShaderNodeValToRGB'); e = r.color_ramp.elements
     for i, z in enumerate((0., .06, .15, .3, .55, 1.)): q = e[0] if i == 0 else e[1] if i == 5 else e.new(z); q.position = z; q.color = (*himmel(z), 1)
     l.new(sp.outputs[2], r.inputs[0]); l.new(r.outputs[0], n['Background'].inputs[0]); gt = n.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = -.05; l.new(sp.outputs[2], gt.inputs[0]); l.new(gt.outputs[0], n['Background'].inputs[1])      # unter dem Horizont schwarz: sonst leuchtet der Himmel von unten in das hohle Haus
+# ---- eigene Datei je Gebäude: blender/lichtplan/<name>.py mit plan(c, d) und wahlweise AN, FARBE, EXP, KARTE, KONF ----
+PLAN, KONF = {}, {}
+def plaene():
+    import importlib.util, os, glob
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lichtplan', '*.py'))):
+        n = os.path.basename(f)[:-3]; sp = importlib.util.spec_from_file_location('lp_' + n, f); m = importlib.util.module_from_spec(sp)
+        try: sp.loader.exec_module(m)
+        except Exception as e: print('!! lichtplan', n, type(e).__name__, e); continue
+        PLAN[n] = m.plan; KONF[n] = {'r': 95, 'boden': 'nass', 'stadt': 170, **getattr(m, 'KONF', {})}
+        for k, z in (('AN', AN), ('FARBE', FARBE), ('EXP', EXP), ('KARTE', KARTE)):
+            if getattr(m, k, None) is not None: z[n] = getattr(m, k)
+plaene()
