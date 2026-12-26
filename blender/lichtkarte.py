@@ -13,12 +13,12 @@ def teile(P, IX, M, CE, Nn, mats, mm=.2, breit=2048, minf=1.3, seite=None, fern=
     z = np.random.default_rng(5); K = 24; pt = []; pn = []       # je Fläche 24 Zufallspunkte, nach Fläche der Dreiecke gewichtet
     for a, b in zip(gr, en): j = T[a:b][z.choice(b - a, K, p=A[T[a:b]] / A[T[a:b]].sum())]; u = z.random((K, 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1 - u, u); q = t[j]; pt.append(q[:, 0] + (q[:, 1] - q[:, 0]) * u[:, :1] + (q[:, 2] - q[:, 0]) * u[:, 1:]); pn.append(n[j])
     v, h = (x.reshape(-1, K) for x in seite(np.concatenate(pt), np.concatenate(pn))); gut = np.maximum((v > .012).sum(1), (h > .012).sum(1)) >= 2; um = h.sum(1) > v.sum(1)
-    streit = np.flatnonzero((((v > .03) & (h < .3 * v)).sum(1) >= 2) & (((h > .03) & (v < .3 * h)).sum(1) >= 2))       # zwei Mauern in einer Ebene, die nach verschiedenen Seiten außen sind: nach der Außenseite je Dreieck trennen
+    sg = np.where((CE[IX].sum(1) * n).sum(1) > 0, 1, 2); streit = np.array([i for i, (a, b) in enumerate(zip(gr, en)) if min(A[T[a:b]][sg[T[a:b]] == q].sum() for q in (1, 2)) > minf], int)       # zwei Mauern in einer Ebene, die nach verschiedenen Seiten außen sind (CE zeigt je Dreieck schon nach außen): trennen
     if len(streit) and trenn is None:
-        tr = np.zeros(len(IX), np.int64); sg = np.where((CE[IX].sum(1) * n).sum(1) > 0, 1, 2)
+        tr = np.zeros(len(IX), np.int64)
         for i in streit: tr[T[gr[i]:en[i]]] = sg[T[gr[i]:en[i]]]
         print('Lichtkarte: getrennt', len(streit), 'Flächen, %.0f m²' % sum(A[T[gr[i]:en[i]]].sum() for i in streit), flush=True); return teile(P, IX, M, CE, Nn, mats, mm, breit, minf, seite, fern, tr)
-    if len(streit): print('Lichtkarte: strittig geblieben', len(streit), flush=True)
+    if trenn is not None: g_ = trenn[T[gr]] > 0; um[g_] = trenn[T[gr]][g_] == 2       # getrennte Stücke: Seite steht schon fest
     import os
     if os.environ.get('LKDBG'): np.savez(os.environ['LKDBG'], v=v, h=h, gr=gr, en=en, pt=np.concatenate(pt).reshape(-1, K, 3), pn=np.concatenate(pn).reshape(-1, K, 3)[:, 0], fl=np.array([A[T[a:b]].sum() for a, b in zip(gr, en)])); raise SystemExit('LKDBG')
     for a, b, g_, u_ in zip(gr, en, gut, um):
