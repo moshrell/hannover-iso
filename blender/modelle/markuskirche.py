@@ -86,6 +86,7 @@ def jochbogen(B, m, n):         # Bogensteine und Überschlaggesims zur Fenstera
     n = _e(n); u = np.array([n[1], -n[0]]); m = np.array(m, float); P = lambda x, y: (*(m + u * x), y); A = [P(x, y) for x, y in spitzb(2.35, 3.45, 9.3)]
     strang(B, A, n, -.1, .13, .0, .66, H); strang(B, A, n, -.1, .27, .64, .82, D); quader(B, m, n, -3.2, 3.2, -.1, .2, 9.1, 9.32, H); quader(B, m, n, -2.5, 2.5, -.1, .16, 6.68, 6.86, H)
     [quader(B, m, n, (i - 2) * 1.17 - .1, (i - 2) * 1.17 + .1, -.05, .14, 7., 9.1, H) for i in range(5)]
+def tafel(u, z, w, h): return auf(u, z, w, h, 'rk') + lin([(u - w / 2 - .05, z - .05), (u + w / 2 + .05, z - .05), (u + w / 2 + .05, z + h + .05), (u - w / 2 - .05, z + h + .05)], True)          # rote Sandsteintafel mit Rahmenleiste, ohne Unterlage (verdeckte Unterlagen werden beim Einbrennen schwarz)
 def knauf(B, x, y, z, g=1.):       # steinerne Giebelbekrönung statt Kreuz
     B.kasten(x - .3 * g, y - .3 * g, z - .5, .6 * g, .6 * g, .75, D, H); B.dreh(x, y, [(z + .2, .2 * g), (z + .4, .42 * g), (z + .75, .46 * g), (z + 1.05, .3 * g), (z + 1.15, .05)], D, 8)
 def zweige(B, a, b, zu, w, h, saat):        # Chorfenster: unregelmäßiges Bleinetz (Glas der Nachkriegszeit) als feine Stäbe
@@ -176,7 +177,7 @@ def bau(B):
     # ---- Turm ----
     cx, cy, h = -1.6, 11.6, 4.8; E = lambda q: [(cx - q, cy + q), (cx + q, cy + q), (cx + q, cy - q), (cx - q, cy - q)]; zg = 29.6
     def tw(i, l):
-        m = l / 2; t = [bogenfries(zg - 1.3, .9, l - .9, .95)] + [q for k in (-1.15, 1.15) for q in fen(m + k, 24.7, .6, 2.1, 'b', 1, 2, H, 'off') + bogen(m + k, 24.7, .6, 2.1, .2)] + [q for j in range(6) for q in auf(m + (j - 2.5) * 1.05, 15.75, .74, .86, 'sd') + auf(m + (j - 2.5) * 1.05, 15.86, .52, .64, 'rk')]
+        m = l / 2; t = [bogenfries(zg - 1.3, .9, l - .9, .95)] + [q for k in (-1.15, 1.15) for q in fen(m + k, 24.7, .6, 2.1, 'b', 1, 2, H, 'off') + bogen(m + k, 24.7, .6, 2.1, .2)] + [q for j in range(6) for q in tafel(m + (j - 2.5) * 1.05, 15.86, .54, .64)]
         if i == 0: return t + [q for k in (-1.95, 1.95) for q in auf(m + k, 8.0, 2.7, .72, H) + auf(m + k, 8.1, 2.5, .52, 'sd')]
         return t + ([*fen(m, 8.6, .5, 2.5, 'b', 1, 3, H, 'off'), *bogen(m, 8.6, .5, 2.5, .2), *fen(m, 2., .9, 1.9, 'b', 2, 3, H, 'off'), *bogen(m, 2., .9, 1.9, .2)] if i == 1 else [])
     B.zug(E(h), 0, zg, D, tw); [sims(B, E(h), z, H, a_, .44) for z, a_ in ((1.2, .22), (6., .22), (17.1, .28), (zg - .3, .34))]
@@ -193,7 +194,7 @@ def bau(B):
         for n in ((np.sign(px - cx), 0), (0, np.sign(py - cy))): strebe_(B, px - (n[1] != 0) * np.sign(px - cx) * .65, py - (n[0] != 0) * np.sign(py - cy) * .65, n, 1.2, [(0, 6., 1.75), (6., 12.4, 1.2), (12.4, 27.2, .34)], D, H)
         aufsatz(B, px, py, cx, cy, zg + .48)
     B.prisma(E(h + .35), zg, zg + .5, H, H, H); r = 4.05; z1 = 44.2; O = B.ecke(cx, cy, r)[::-1]; ls = 2 * r * math.tan(pi / 8)
-    B.zug(O, zg + .3, z1, D, lambda i, l: [*lam(l / 2, 31.9, 1.35, 6.2, 'b'), *bogen(l / 2, 31.9, 1.35, 6.2, .2), *bogen(l / 2, 31.9, 1.35, 6.2, .46), *auf(.16, 30.4, .32, 6.6, D), *auf(l - .16, 30.4, .32, 6.6, D)] + ([] if i % 2 else [q for p in (-.62, .62) for z in (0, 1) for q in auf(l / 2 + p, 40.42 + z * 1.26, 1.12, 1.14, 'sd') + auf(l / 2 + p, 40.52 + z * 1.26, .92, .94, 'rk')]))
+    B.zug(O, zg + .3, z1, D, lambda i, l: [*lam(l / 2, 31.9, 1.35, 6.2, 'b'), *bogen(l / 2, 31.9, 1.35, 6.2, .2), *bogen(l / 2, 31.9, 1.35, 6.2, .46), *auf(.16, 30.4, .32, 6.6, D), *auf(l - .16, 30.4, .32, 6.6, D)] + ([] if i % 2 else [q for p in (-.62, .62) for z in (0, 1) for q in tafel(l / 2 + p, 40.52 + z * 1.26, .92, .94)]))
     for i in range(8):         # Kämpferband zwischen den Bögen
         a_, b_ = np.array(O[i]), np.array(O[(i + 1) % 8]); t = _e(b_ - a_); n = np.array([-t[1], t[0]]); [quader(B, (a_ + b_) / 2, n, *sorted((k * 1.0, k * (ls / 2 + .04))), -.1, .13, 36.95, 37.25, H) for k in (-1, 1)]
     [sims(B, O, z, H, a_, h_) for z, a_, h_ in ((39.6, .26, .46), (43.55, .34, .5))]

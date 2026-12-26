@@ -2,7 +2,7 @@
 # Dächer schneiden sich genau in den Kehlen, Traufen und Helme haben eine geschlossene Untersicht, unter jeder Traufe liegt ein Gesims.
 from modell import *
 import shapely.geometry as sg, shapely.ops as so
-KIRCHE = 2; BLICK = 2.3
+KIRCHE = 2; BLICK = 3.1
 D, H = 'dq', 'dh'          # dunkler Bruchstein, hellerer Werkstein
 _e = lambda v: np.array(v, float) / np.linalg.norm(v)
 # ---- Bausteine ----
