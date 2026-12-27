@@ -3,7 +3,7 @@ Rohkacheln landen wie sonst in blender/roh. „bauen“ schreibt nur die Kacheln
 import sys, os, json, glob; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import karte as k, bau, numpy as np, cv2, math
 from shapely.geometry import box
-S, T = k.S, k.T; ZONE = k.quad(k.BB['extra'][-1]); NEU = [n for n in k.LB if n in bau.gehrden()['hoch']]; EINS = [(0, 4), (1, 4), (0, 5), (1, 5)]
+S, T = k.S, k.T; GZ = next(i for i, e in enumerate(k.BB['extra']) if e[1] < 9.6); ZONE = k.quad(k.BB['extra'][GZ]); NEU = [n for n in k.LB if n in bau.gehrden()['hoch']]; EINS = [(0, 4), (1, 4), (0, 5), (1, 5)]
 def plan(li):
     if li == 1: return EINS
     U = T / S[li]; G = ZONE.buffer(20) if li == 4 else k.so.unary_union([box(b[0] - 14, b[1] - 14, b[2] + 14, b[3] + 14) for b in (k.LB[n] for n in NEU)]); a, b, c, d = G.bounds
@@ -45,7 +45,7 @@ if __name__ == '__main__':
         for l, A in ((3, a3), (2, a2)):
             for (x, y), im in A.items(): assert f'{x}_{y}' not in alt[l] or os.environ.get('NOCHMAL'), 'Kachel gehört zu Hannover'; put(rand(ton(im, l), l, x, y), l, x, y, 84); neu[l].add((x, y))
         # Stufe 1 und 0: Maske des Stadtrands alt (nur Hannover) und neu (mit Gehrden), östlich davon alt, damit die Nachbarkacheln anschließen
-        M = bau.mitte(); nn = len(bau.gehrden()['b']); zo = [k.quad(b) for b in [k.BB['core']] + k.BB['extra'][:-1]]
+        M = bau.mitte(); nn = len(bau.gehrden()['b']); zo = [k.quad(b) for b in [k.BB['core']] + [e for i, e in enumerate(k.BB['extra']) if i != GZ]]
         def maske(H, hat_, zonen):
             P = np.array([np.array(b[0]).reshape(-1, 2).mean(0) for b in H]); u, v = (P[:, 0] - P[:, 1]) * k.C30 - k.BX, (P[:, 0] + P[:, 1]) / 2 - k.BY; q = T / S[1] / 20; nx, ny = [int((max(t[i] for t in hat_) + 2) * q) for i in (0, 1)]
             m = np.histogram2d(v / 20, u / 20, bins=(ny, nx), range=((0, ny), (0, nx)))[0].astype(np.float32); m = cv2.GaussianBlur(np.minimum(m, 1), (0, 0), 17); m = np.clip(m / .045, 0, 1)

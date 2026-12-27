@@ -31,12 +31,12 @@ class Netz:
         a = me.attributes.new('zuf', 'FLOAT', 'FACE'); a.data.foreach_set('value', np.array(s.z, dtype=np.float32))
         me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(s.name, me); coll.objects.link(o); return o
 
-# ---------------------------------------------------------------- Gelände (nur Gehrden: data/gehrden.npz, sonst überall 0)
+# ---------------------------------------------------------------- Gelände (nur Gehrden: data/gehrden.npz, sonst überall 0; mit GEBIET=marienburg stattdessen data/marienburg.*)
 _ge = None
 def gehrden():
     global _ge
     if _ge is None:
-        f = os.path.join(ROOT, 'data/gehrden.json')
+        f = os.path.join(ROOT, 'data', os.environ.get('GEBIET', 'gehrden') + '.json')
         if not os.path.exists(f): _ge = {}
         else: q = np.load(f[:-4] + 'npz'); _ge = {**json.load(open(f)), 'z': q['z'].astype(np.float32) / 20, 'o': q['o'], 't': q['t'] / 10, 'h': q['h'] / 5}
         if _ge: freie_sicht(_ge)
@@ -572,7 +572,7 @@ def umgebung(coll, box, frei=()):
             if not ok.all(): p = np.concatenate([p[:1], p[1:][ok]]); t = np.diff(p, axis=0); L = np.linalg.norm(t, axis=1)
             if len(p) < 2: continue
             t /= L[:, None]; nm = np.stack([-t[:, 1], t[:, 0]], 1); s = np.concatenate([[0], np.cumsum(L)]); w = W[k] / 2; tot = s[-1]; ph = (tot % 30) / 2; U.append(sg.LineString(p).buffer(w, quad_segs=3))
-            if k in 'abcp':
+            if k in 'abcp' and not gehrden().get('dunkel'):      # Landstraßen im Wald haben keine Laternen
                 u = 15 + ph
                 while u < tot:
                     i = min(len(L) - 1, int(np.searchsorted(s, u)) - 1); c = p[i] + t[i] * (u - s[i]); sd = 1 if int(u / 30) % 2 else -1; q = c + nm[i] * (w + .4) * (sd if k != 'a' else 0)

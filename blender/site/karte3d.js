@@ -3,6 +3,8 @@
 {
   const D = window.K3D, $ = i => document.getElementById(i), map = $('map'), cv = $('cv'), cx = cv.getContext('2d', { alpha: false }), S = D.S, T = D.T;
   const v = { x: 0, y: 0, z: 1 }; let W = 0, H = 0, R = 1, raf = 0, nr = 0, zMin = .02; const zMax = 5;
+  // Schloss Marienburg liegt 22 km südlich: eigene Insel mit eigenem Rahmen (daten.js → insel: box, y = ab hier Kacheln der Insel), dazwischen ist nichts gerechnet
+  const INSEL = D.insel || { box: null, y: 1e9 }; let BOX = D.box; const rahmen = (x, y) => (y > INSEL.y ? INSEL.box : D.box);
   const ROOT = map.dataset.base, V = '?v=' + D.v, da = D.t.map(s => new Set(s.split(' ')));
   /* ---- Kacheln ---- */
   const bm = new Map(); let offen = 0, summe = 0;
@@ -20,11 +22,11 @@
     let L = S.length - 1; for (let i = 0; i < S.length; i++) if (S[i] * 2 >= v.z * R * .92) { L = i; break; }
     for (let l = 0; l <= L; l++) {
       if (l > 1 && l < L - 2) continue; const u = T / S[l] * v.z, x0 = Math.max(0, Math.floor(-v.x / u)), y0 = Math.max(0, Math.floor(-v.y / u)), x1 = Math.floor((W - v.x) / u), y1 = Math.floor((H - v.y) / u);
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = kachel(l, x + '_' + y); if (!t) continue; const a = Math.min(1, (now - t.t0) / 260); if (a < 1) weiter = true; const X = Math.floor((v.x + x * u) * R), Y = Math.floor((v.y + y * u) * R); cx.globalAlpha = a; cx.drawImage(t.b, X, Y, Math.ceil((v.x + (x + 1) * u) * R) - X, Math.ceil((v.y + (y + 1) * u) * R) - Y); }
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if ((y * T / S[l] > INSEL.y) !== (BOX !== D.box)) continue; const t = kachel(l, x + '_' + y); if (!t) continue; const a = Math.min(1, (now - t.t0) / 260); if (a < 1) weiter = true; const X = Math.floor((v.x + x * u) * R), Y = Math.floor((v.y + y * u) * R); cx.globalAlpha = a; cx.drawImage(t.b, X, Y, Math.ceil((v.x + (x + 1) * u) * R) - X, Math.ceil((v.y + (y + 1) * u) * R) - Y); }
     }
     cx.globalAlpha = 1; zeiger();
     if (bm.size > 90) [...bm].filter(([, t]) => t.b && t.u < nr - 40).sort((a, b) => a[1].u - b[1].u).slice(0, bm.size - 70).forEach(([k, t]) => { t.b.close(); bm.delete(k); });
-    const zs = []; pins.forEach(p => { const x = v.x + p.x * v.z, y = v.y + p.y * v.z - 14, ok = x > -10 && x < W + 10 && y > -10 && y < H + 10 && !zs.some(q => Math.hypot(q[0] - x, q[1] - y) < 40); if (ok) zs.push([x, y]); p.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; p.e.classList.toggle('aus', !ok); });
+    const zs = []; pins.forEach(p => { const x = v.x + p.x * v.z, y = v.y + p.y * v.z - 14, ok = rahmen(p.x, p.y) === BOX && x > -10 && x < W + 10 && y > -10 && y < H + 10 && !zs.some(q => Math.hypot(q[0] - x, q[1] - y) < 40); if (ok) zs.push([x, y]); p.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; p.e.classList.toggle('aus', !ok); });
     ortWahl(); if (weiter) male();
   }
   /* ---- Turmuhren zeigen die echte Zeit ---- */
@@ -37,17 +39,21 @@
   }
   setInterval(() => { if (document.hidden || new Date().getMinutes() === min) return; male(); }, 3000);
   /* ---- Ansicht ---- */
-  const grenze = () => { v.z = Math.min(zMax, Math.max(zMin, v.z)); const [a, b, c, d] = D.box; v.x = Math.min(W * .6 - a * v.z, Math.max(W * .4 - c * v.z, v.x)); v.y = Math.min(H * .6 - b * v.z, Math.max(H * .4 - d * v.z, v.y)); };
+  const grenze = () => { v.z = Math.min(zMax, Math.max(zMin, v.z)); const [a, b, c, d] = BOX; v.x = Math.min(W * .6 - a * v.z, Math.max(W * .4 - c * v.z, v.x)); v.y = Math.min(H * .6 - b * v.z, Math.max(H * .4 - d * v.z, v.y)); };
   const zoom = (f, px, py) => { const z = v.z; v.z = Math.min(zMax, Math.max(zMin, z * f)); const k = v.z / z; v.x = px - (px - v.x) * k; v.y = py - (py - v.y) * k; grenze(); male(); };
   let flug = 0;
-  /* ---- Ort wählen: Hannover oder Gehrden; der Knopf folgt auch dem Ziehen von Hand ---- */
-  const ORT = { hannover: () => [...mitteVon('neuesRathaus'), Math.max(.9, Math.min(1.9, W / 330))], gehrden: () => W < 700 ? [3790, 12420, W / 1420] : [3950, 12430, Math.min(.72, W / 1720)] };
+  /* ---- Ort wählen: Hannover, Gehrden oder Marienburg; der Knopf folgt auch dem Ziehen von Hand ---- */
+  const ORT = { hannover: () => [...mitteVon('neuesRathaus'), Math.max(.9, Math.min(1.9, W / 330))], gehrden: () => W < 700 ? [3790, 12420, W / 1420] : [3950, 12430, Math.min(.72, W / 1720)], marienburg: () => [...INSEL.mitte, Math.max(1, Math.min(2.1, W / 560))] };
   const orte = [...map.querySelectorAll('[data-ort]')]; let ort = '';
-  function ortWahl() { const g = (W / 2 - v.x) / v.z < 5600 && (H / 2 - v.y) / v.z > 10600 ? 'gehrden' : 'hannover'; if (g === ort) return; ort = g; orte.forEach(b => b.setAttribute('aria-pressed', b.dataset.ort === g)); }
+  function ortWahl() { const g = BOX !== D.box ? 'marienburg' : (W / 2 - v.x) / v.z < 5600 && (H / 2 - v.y) / v.z > 10600 ? 'gehrden' : 'hannover'; if (g === ort) return; ort = g; orte.forEach(b => b.setAttribute('aria-pressed', b.dataset.ort === g)); }
   orte.forEach(b => { b.onclick = () => { const [x, y, z] = ORT[b.dataset.ort](); vx = vy = 0; hin(x, y, z, 1900); }; });
-  function hin(wx, wy, z, ms = 900) { cancelAnimationFrame(flug); const a = { ...v }, t0 = performance.now(), ca = [(W / 2 - a.x) / a.z, (H / 2 - a.y) / a.z]; if (matchMedia('(prefers-reduced-motion:reduce)').matches) ms = 1;
+  // anderer Rahmen: kurz abblenden statt über 10 km leere Karte zu fliegen
+  const grenzen = () => { zMin = Math.min(W / (BOX[2] - BOX[0]), H / (BOX[3] - BOX[1])) * .95; };
+  let blende = 0;
+  function springe(wx, wy, z) { cancelAnimationFrame(flug); clearTimeout(blende); map.classList.add('blende'); blende = setTimeout(() => { BOX = rahmen(wx, wy); grenzen(); v.z = z; v.x = W / 2 - wx * z; v.y = H / 2 - wy * z; grenze(); bild(); map.classList.remove('blende'); }, 260); }
+  function hin(wx, wy, z, ms = 900) { if (rahmen(wx, wy) !== BOX) { springe(wx, wy, z); return; } cancelAnimationFrame(flug); const a = { ...v }, t0 = performance.now(), ca = [(W / 2 - a.x) / a.z, (H / 2 - a.y) / a.z]; if (matchMedia('(prefers-reduced-motion:reduce)').matches) ms = 1;
     const s = n => { const t = Math.min(1, (n - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; v.z = a.z * Math.pow(z / a.z, e); const g = Math.abs(z - a.z) < 1e-3 ? e : (1 / a.z - 1 / v.z) / (1 / a.z - 1 / z), X = ca[0] + (wx - ca[0]) * g, Y = ca[1] + (wy - ca[1]) * g; v.x = W / 2 - X * v.z; v.y = H / 2 - Y * v.z; bild(); if (t < 1) flug = requestAnimationFrame(s); else { grenze(); male(); } }; flug = requestAnimationFrame(s); }
-  function groesse() { const w = W, h = H; W = map.clientWidth; H = map.clientHeight; R = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * R); cv.height = Math.round(H * R); zMin = Math.min(W / (D.box[2] - D.box[0]), H / (D.box[3] - D.box[1])) * .95; if (w) { v.x += (W - w) / 2; v.y += (H - h) / 2; grenze(); bild(); } }
+  function groesse() { const w = W, h = H; W = map.clientWidth; H = map.clientHeight; R = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * R); cv.height = Math.round(H * R); grenzen(); if (w) { v.x += (W - w) / 2; v.y += (H - h) / 2; grenze(); bild(); } }
   /* ---- Finger und Maus ---- */
   const P = new Map(); let last = null, weg = 0, rest = null, tipp = null, vx = 0, vy = 0, tl = 0;
   const lage = () => { const r = map.getBoundingClientRect(), a = [...P.values()]; return a.length > 1 ? { x: (a[0][0] + a[1][0]) / 2 - r.left, y: (a[0][1] + a[1][1]) / 2 - r.top, d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), n: 2 } : { x: a[0][0] - r.left, y: a[0][1] - r.top, d: 0, n: 1 }; };
@@ -75,7 +81,7 @@
   const licht = a => { abend = a; $('k3-licht').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'a') === a)); if (d3) d3.licht(a ? 1 : 0); if ($('k3-img').classList.contains('da')) $('k3-img').src = bildUrl(); };
   function steckbrief(m) { const F = $('k3-dl'); F.textContent = ''; [['Baujahr', m.year], ['Architektur', m.arch], ['Adresse', m.addr]].forEach(([k, w]) => { if (!w) return; const d = document.createElement('div'), t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = k; if (k === 'Adresse') { const a = document.createElement('a'); a.href = 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(w); a.target = '_blank'; a.rel = 'noopener'; a.textContent = w; e.append(a); } else e.textContent = w; d.append(t, e); F.append(d); }); }
   // wo man gerade ist: „Gehrden · 2 von 5“, bei gewählter Art „Kirchen · 3 von 13“; die Pfeile nennen das nächste Haus
-  function standort(n) { const R = reihe(), gefiltert = R !== namen, L = gefiltert ? R : namen.filter(q => D.lm[q].ort === D.lm[n].ort), t = `${gefiltert ? art : D.lm[n].ort} · ${L.indexOf(n) + 1} von ${L.length}`; document.querySelectorAll('.k3-wo').forEach(e => { e.textContent = t; }); const i = R.indexOf(n), q = d => D.lm[R[(i + d + R.length) % R.length]].title; $('k3-vor').setAttribute('aria-label', 'Zurück: ' + q(-1)); $('k3-nach').setAttribute('aria-label', 'Weiter: ' + q(1)); $('k3-vor').title = q(-1); $('k3-nach').title = q(1); }
+  function standort(n) { const R = reihe(), gefiltert = R !== namen, L = gefiltert ? R : namen.filter(q => D.lm[q].ort === D.lm[n].ort), t = L.length < 2 ? 'Region Hannover' : `${gefiltert ? art : D.lm[n].ort} · ${L.indexOf(n) + 1} von ${L.length}`; document.querySelectorAll('.k3-wo').forEach(e => { e.textContent = t; }); const i = R.indexOf(n), q = d => D.lm[R[(i + d + R.length) % R.length]].title; $('k3-vor').setAttribute('aria-label', 'Zurück: ' + q(-1)); $('k3-nach').setAttribute('aria-label', 'Weiter: ' + q(1)); $('k3-vor').title = q(-1); $('k3-nach').title = q(1); }
   /* ---- Eigene Adresse je Gebäude: /hannover-karte/<slug>/ steht in der Adresszeile, solange das Haus offen ist; „Teilen“ gibt sie weiter ---- */
   const KARTE = map.dataset.karte || '/hannover-karte/', adresse = n => KARTE + D.lm[n].slug + '/'; let meldung = 0;
   const sage = t => { const e = $('k3-meld'); e.textContent = t; e.classList.add('an'); clearTimeout(meldung); meldung = setTimeout(() => e.classList.remove('an'), 2600); };
@@ -120,7 +126,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && voll && !dlg.open) setzVoll(false); });
   if (zustand().k3 || zustand().k3v) history.replaceState(null, '');
   /* ---- Start: Neues Rathaus groß oder das Haus aus der Adresse ---- */
-  groesse(); { const h = D.lm[map.dataset.haus] ? map.dataset.haus : '', [x, y] = mitteVon(h || 'neuesRathaus'), z = Math.max(.9, Math.min(1.9, W / 330)); v.z = z; v.x = W / 2 - x * z; v.y = H / 2 - (y - 10) * z; grenze(); bild(); map.classList.add('da');
+  { const h = D.lm[map.dataset.haus] ? map.dataset.haus : '', [x, y] = mitteVon(h || 'neuesRathaus'); BOX = rahmen(x, y); groesse(); const z = BOX === D.box ? Math.max(.9, Math.min(1.9, W / 330)) : ORT.marienburg()[2]; v.z = z; v.x = W / 2 - x * z; v.y = H / 2 - (y - 10) * z; grenze(); bild(); map.classList.add('da');
     if (h) { history.replaceState(null, '', KARTE); oeffne(h); } }      // geteilter Link: Haus sofort offen, darunter die Karte an dieser Stelle; Schließen führt auf die ganze Karte
   new ResizeObserver(groesse).observe(map); addEventListener('pageshow', male); document.addEventListener('visibilitychange', () => { if (!document.hidden) male(); });
 }

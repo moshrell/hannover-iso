@@ -81,6 +81,12 @@
 ## Сайт
 `tools/site.py` собирает `public/vorschau/karte-3d` в kravets-site: `t/` плитки, `m/*.bin` модели (4 байта длины, JSON, gzip), `g/` картинки, `daten.js`, `lm.json`. Код страницы: `site/karte3d.{js,css}` (логика та же, что в `app.js`; правки просмотра делать в обоих), разметка в kravets-site `src/components/HannoverKarte.astro`. `pruef/wand.mjs <порт> <имена>` проверяет, что камера не проходит сквозь стены. Порядок зданий: `landmarks/route.json`; только порядок или код страницы обновить без пересборки плиток: `python3 tools/route.py`. У каждого здания свой адрес `/hannover-karte/<slug>/` (адреса в `landmarks/slugs.json`, выданные не менять: ими уже поделились); картинки для превью ссылок `python3 tools/teilen.py` → `public/works/karte/`, запускать после изменения плиток или нового здания (`site.py` делает сам).
 
+## Schloss Marienburg
+- Liegt 22 km südlich und ist eine eigene Insel der Karte (Knopf „Marienburg“); dazwischen ist nichts gerechnet, der Wechsel blendet kurz ab (`rahmen`, `springe` in `site/karte3d.js`, Schlüssel `insel` in daten.js).
+- Daten: `tools/marienburg-daten.py` → `data/marienburg.json`, `.npz`. Straßen, Wald, Leine und Teiche von der OSM-Karte abgezeichnet (2 bis 4 m genau), Höhen EU-DEM 25 m (Copernicus, Nennung im Seitenfuß Pflicht), Bäume gestreut.
+- Neu rechnen (etwa 15 Minuten): `export GEBIET=marienburg`, dann `blender/box.py marienburg`, `blender/insel.py rendern 5 99`, `… rendern 4 99`, `tools/einsetzen.py <karte-3d> modelle marienburg`, `blender/insel.py bauen <karte-3d>`. Ohne `GEBIET` lädt `bau.py` Gehrden, das Schloss stünde dann ohne Berg da.
+- Ohne Beleg durch Fotos: Nachtlicht, Westfenster, ein Teil der Hoffenster, Laternen und Bänke; Maße auf etwa 1 m.
+
 ## Gehrden
 - Fünf Gebäude: `gmargarethen`, `gbonifatius`, `gburgbergturm`, `grathaus`, `gmuehle`. Kein Ratskeller (Entscheidung Stepan). Auf der Karte schaltet „Hannover | Gehrden“ um (`ORT` in `site/karte3d.js`).
 - Daten: `data/gehrden.json` (Häuser, Straßen, Höhe der Wahrzeichen) und `data/gehrden.npz` (Gelände des Gehrdener Bergs, 18.900 Bäume), beide aus `tools/gehrden-daten.py` (OSM über BBBike, Höhen LGLN DGM1/DOM1). `bau.mitte()` hängt sie hinten an, `data/mitte.js` bleibt unverändert: Hausnummern steuern den Zufall, sonst passen neue Kacheln nicht zu den fertigen.

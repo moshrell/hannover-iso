@@ -21,5 +21,5 @@ def anwenden(Z):
     for f in sorted(glob.glob(Z + '/**/*', recursive=True)):
         if os.path.isfile(f) and os.path.basename(f) not in ('daten.js', 'lm.json'): H.update(open(f, 'rb').read())
     H.update(json.dumps([D['lm'], D['labels'], D['clocks']]).encode()); D['v'] = H.hexdigest()[:8]
-    open(Z + '/daten.js', 'w', encoding='utf8').write('window.K3D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n'); json.dump({'v': D['v'], 'lm': D['lm']}, open(Z + '/lm.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':')); print('Reihenfolge', D['v'], {o: sum(m['ort'] == o for m in D['lm'].values()) for o in ('Hannover', 'Gehrden')})
+    open(Z + '/daten.js', 'w', encoding='utf8').write('window.K3D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n'); json.dump({'v': D['v'], 'lm': D['lm']}, open(Z + '/lm.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':')); print('Reihenfolge', D['v'], {o: sum(m['ort'] == o for m in D['lm'].values()) for o in ('Hannover', 'Gehrden', 'Marienburg')})
 if __name__ == '__main__': anwenden(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else R + '/../kravets-site/public/vorschau/karte-3d'))
