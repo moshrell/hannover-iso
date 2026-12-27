@@ -34,10 +34,10 @@ def bau(B):
         for z, h in ((14.2, 1.7), (22.4, 1.6), (29.4, 1.5), (35.2, 1.4)): (z > 29 and a == 180) or F.append((r + math.radians(15 if a % 60 else -15) * (a not in (180,)), z, z + h))
     F += [(math.radians(a), ZT + 2.0, ZT + 4.3) for a in (24, 28, -24, -28, 62, 66, -62, -66, 118, 122, -118, -122, 152, 156, -152, -156)] + [(0, 29.6, 31.2)]
     Loch = {}
-    for a, z0, z1 in F: Loch.setdefault(int(round((a % (2 * pi)) / w)) % k, []).append((z0, z1))
-    # Ringe aus je drei Steinreihen, geschnitten in den Fugen der Textur 'rs' (Bildzeilen); die eine dunkle Reihe bleibt weg und jeder Ring ist verdreht, sonst wirkt der Schaft gestreift
-    RI = []; zr = ZT; rr = np.random.default_rng(11); al = -1
-    while zr < ZB: c = int(rr.choice([i for i in range(3) if i != al])); al = c; o, u = ((240, 439), (321, 518), (381, 595))[c]; h = (u - o) * 3 / 512; RI.append((zr, zr + h, u, float(rr.uniform(0, 3)))); zr += h
+    for a, z0, z1 in F: q = Loch.setdefault(int(round((a % (2 * pi)) / w)) % k, []); (z0, z1) in q or q.append((z0, z1))       # keine doppelten Fenster
+    # Ringe aus je fünf Steinreihen, geschnitten in den Fugen der Textur 'rs' (Bildzeilen); die eine dunkle Reihe bleibt weg und jeder Ring ist verdreht, sonst wirkt der Schaft gestreift
+    RI = []; zr = ZT; rr = np.random.default_rng(11); h = (595 - 240) * 3 / 512       # Ringhöhe 2,08 m: Felder über 1,3 m² bekommen in lichtkarte.py ein Lichtbild, kleinere nur grobes Eckenlicht
+    while zr < ZB: RI.append((zr, zr + h, 595, float(rr.uniform(0, 3)))); zr += h
     tor = lambda j: j in (k - 1, 0, 1)       # Portal: Öffnung in der Schale, Bogen davor
     for j in range(k):
         L = sorted(Loch.get(j, [])); zs = [ZT] + [z for q in L for z in q] + [ZB]
