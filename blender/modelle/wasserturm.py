@@ -19,7 +19,10 @@ def bau(B):
         for i in range(int(L / .32)): p = np.array(a) + u * (.16 + .32 * i) - q * .55; B.stab((*p, ZT + .1), (*p, ZT + 1.05), .013, 'iron', 4)
     # Freitreppe
     m = 17; t = .34
-    for i in range(m): h = ZT * (m - i) / (m + 1); x = 20.3 + t * i; B.kasten(x, -8.55, 0, t + .02, 17.1, h, G)
+    hs = [ZT * (m + 1 - i) / (m + 1) for i in range(m + 2)]       # nur Auftritte und Setzstufen, nichts überlappt (sonst bleiben Stufen ohne Licht)
+    for i in range(m + 1):
+        x = 20.3 + t * i; B.platte((x, 0, 0), (0, 1, 0), (0, 0, 1), sg.box(-8.55, hs[i + 1], 8.55, hs[i]), G, 0., (1, 0, 0))
+        if i < m: B.platte((0, 0, hs[i + 1]), (1, 0, 0), (0, 1, 0), sg.box(x, -8.55, x + t, 8.55), G, 0., (0, 0, 1))
     for s in (-1, 1):
         B.kasten(20.3, s * 9.3 - .72, 0, 7.4, 1.44, 2.3, K, G); B.kasten(26.6, s * 9.3 - 1.05, 0, 2.1, 2.1, 5.0, K); B.kasten(26.48, s * 9.3 - 1.17, 5.0, 2.34, 2.34, .3, G); B.stab((20.8, s * 8.1, ZT + .95), (26.3, s * 8.1, 1.2), .035, 'iron', 6)
     B.stab((20.6, 0, ZT + .95), (26.4, 0, 1.2), .035, 'iron', 6); [B.stab((x, 0, ZT - (x - 20.3) * .9), (x, 0, ZT + .95 - (x - 20.6) * .7), .03, 'iron', 5) for x in (20.8, 23.4, 26.1)]
@@ -32,15 +35,19 @@ def bau(B):
     F += [(math.radians(a), ZT + 2.0, ZT + 4.3) for a in (24, 28, -24, -28, 62, 66, -62, -66, 118, 122, -118, -122, 152, 156, -152, -156)] + [(0, 29.6, 31.2)]
     Loch = {}
     for a, z0, z1 in F: Loch.setdefault(int(round((a % (2 * pi)) / w)) % k, []).append((z0, z1))
+    # Ringe aus je drei Steinreihen, geschnitten in den Fugen der Textur 'rs' (Bildzeilen); die eine dunkle Reihe bleibt weg und jeder Ring ist verdreht, sonst wirkt der Schaft gestreift
+    RI = []; zr = ZT; rr = np.random.default_rng(11); al = -1
+    while zr < ZB: c = int(rr.choice([i for i in range(3) if i != al])); al = c; o, u = ((240, 439), (321, 518), (381, 595))[c]; h = (u - o) * 3 / 512; RI.append((zr, zr + h, u, float(rr.uniform(0, 3)))); zr += h
     tor = lambda j: j in (k - 1, 0, 1)       # Portal: Öffnung in der Schale, Bogen davor
     for j in range(k):
         L = sorted(Loch.get(j, [])); zs = [ZT] + [z for q in L for z in q] + [ZB]
         if tor(j): zs[0] = ZT + 5.2
         a0, a1 = (j - .5) * w, (j + .5) * w
         for z0, z1 in zip(zs[::2], zs[1::2]):
-            n = max(1, round((z1 - z0) / 2.4))
-            for i in range(n):
-                p, q = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n; X = [V(rad(p), a1, p), V(rad(p), a0, p), V(rad(q), a0, q), V(rad(q), a1, q)]; o_, v_ = (int(p * 7) * 1.37) % 3, (int(p * 5) * .92) % 3; g = [(-a1 * 12 + o_, p + v_), (-a0 * 12 + o_, p + v_), (-a0 * 12 + o_, q + v_), (-a1 * 12 + o_, q + v_)]; B.net.grid([tuple(B.T(v)) for v in X], [[0, 1, 2, 3]], K, g, 0, False)
+            for r0_, r1_, y0, o_ in RI:       # nur der Teil des Rings zwischen den Öffnungen
+                p, q = max(z0, r0_), min(z1, r1_)
+                if q - p < .01: continue
+                X = [V(rad(p), a1, p), V(rad(p), a0, p), V(rad(q), a0, q), V(rad(q), a1, q)]; g1 = -a1 * 12 + o_; g0 = g1 + w * 12; m_ = math.floor(g1 / 3) * 3; g1 -= m_; g0 -= m_; v = lambda z: 6 - y0 * 3 / 512 + (z - r0_); B.net.grid([tuple(B.T(v_)) for v_ in X], [[0, 1, 2, 3]], K, [(g1, v(p)), (g0, v(p)), (g0, v(q)), (g1, v(q))], 0, True)       # glatt = eigene Texturlage (koerper.py)
         for z0, z1 in L:
             i0, i1 = rad(z0) - .6, rad(z1) - .6; A = [V(rad(z0), a1, z0), V(rad(z0), a0, z0), V(rad(z1), a0, z1), V(rad(z1), a1, z1)]; I = [V(i0, a1, z0), V(i0, a0, z0), V(i1, a0, z1), V(i1, a1, z1)]
             for e in range(4): B.f([A[e], A[(e + 1) % 4], I[(e + 1) % 4], I[e]], G)
@@ -52,7 +59,7 @@ def bau(B):
     for i in range(46):
         a, z = rn.uniform(0, 2 * pi), rn.uniform(11, 39)
         if any(abs((a - f[0] + pi) % (2 * pi) - pi) < .13 and f[1] - 1.2 < z < f[2] + 1 for f in F) or abs((a + pi) % (2 * pi) - pi) < .24 or abs(a - pi) < .3: continue
-        B.system(0, 0, a); B.kasten(rad(z) - .4, -.3, z, .78, .6, .42, K, None, K); B.system()
+        B.system(0, 0, a); B.kasten(rad(z) - .4, -.3, z, .62, .6, .42, K, None, K); B.system()
     # ---- Portal ----
     r0 = rad(ZT) - .35; X = r0 + .75
     O = [(-3.1, 0), (3.1, 0), (3.1, 3.4)] + [(3.1 * math.cos(t), 3.4 + 2.5 * math.sin(t)) for t in np.linspace(0, pi, 15)[1:-1]] + [(-3.1, 3.4)]; oe = [(u, max(z, .02)) for u, z in _bo(2.7, 4.3, 'b')]
