@@ -1,4 +1,4 @@
-# Pagode Viên Giác (1993): Grundriss OSM (w113497672), Turm 24 m (Wikipedia); Halle, Vorbau, Turm und Quan-Âm-Figur nach den Fotos Pagode_Mittelfeld_09.jpg und Vien-Giac-Pagode_Hannover.jpg (Wikimedia Commons, nur angesehen)
+# Pagode Viên Giác (1987–1993, Tran Phong Luu): Grundriss OSM (w113497672), Turm 24 m (Wikipedia); Halle, Vorbau, Turm und Quan-Âm-Figur nach den Fotos Pagode_Mittelfeld_09.jpg und Vien-Giac-Pagode_Hannover.jpg (Wikimedia Commons, nur angesehen)
 # -y = Norden = Schauseite zum Hof. Lage des Turms aus dem Foto bestimmt (in OSM nicht enthalten); Flügel hinten: kein Foto außer dem Giebel, schlicht gehalten
 from modell import *
 from modell import _bo
