@@ -1,6 +1,7 @@
 # Flughafen Hannover-Langenhagen: drei sechseckige Terminals (1973), Parkhaus, Tower; Maße LGLN, Gliederung nach Luftbild und Fotos (Wikimedia Commons)
 from modell import *
-BLICK = -.75
+BLICK = 5.4
+RAHMEN = (-109., -26., 14., 105.)       # Start: Turm, Mittelbau und Terminal B; das ganze Gelände wäre auf dem Handy nur ein Strich
 MASTEN = ((-200., 60.), (-104., 116.), (44., 112.), (120., 150.), (262., 140.), (-150., 88.), (-28., 142.), (212., 174.), (-292., 40.))
 def bau(B):
     R = 'zugs'; ccw = lambda P: P if not sg.LinearRing(P).is_ccw else P[::-1]
@@ -179,7 +180,7 @@ def wagen(B, x, y, m):        # Vorfeldlaster: Fahrgestell, Kofferaufbau, Fahrer
     B.kasten(x, y + .2, .45, 5.2, 1.8, .3, 'dark', 'dark', 'dark'); B.kasten(x, y, .75, 3.6, 2.2, 1.75, m, m, m); B.kasten(x + 3.72, y + .1, .6, 1.5, 2., .75, m, m, m)
     A = [(x + 3.76, y + .14), (x + 5.18, y + .14), (x + 5.18, y + 2.06), (x + 3.76, y + 2.06)]; C = [(x + 3.8, y + .24), (x + 4.8, y + .24), (x + 4.8, y + 1.96), (x + 3.8, y + 1.96)]
     for k in range(4): B.f([(*A[k], 1.35), (*A[(k + 1) % 4], 1.35), (*C[(k + 1) % 4], 2.1), (*C[k], 2.1)], 'dark')
-    B.f([(*p, 2.1) for p in C], m); [B.f([(x + 5.23, y + v, .85), (x + 5.23, y + v + .3, .85), (x + 5.23, y + v + .3, 1.02), (x + 5.23, y + v, 1.02)], 'lant') for v in (.25, 1.65)]; [rad(B, lambda a, b, h: (x + a, y + b, h), u, v, .42, .42, .28, 10) for u in (.95, 4.35) for v in (.2, 2.)]
+    B.f([(*p, 2.1) for p in C], m); [B.f([(x + 5.23, y + v, .85), (x + 5.23, y + v + .3, .85), (x + 5.23, y + v + .3, 1.02), (x + 5.23, y + v, 1.02)], ('lant' if B.karte else 'ltr')) for v in (.25, 1.65)]; [rad(B, lambda a, b, h: (x + a, y + b, h), u, v, .42, .42, .28, 10) for u in (.95, 4.35) for v in (.2, 2.)]
 def rundschrift(B, x, y, text, h, z0, rad_, n):      # Schrift liegt auf den schrägen Flächen eines n-eckigen Kegels (Mitte bei +x)
     from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
     G = sg.Polygon()
@@ -216,7 +217,7 @@ def flieger(B, x, y, d, fin):       # A320: 37,6 m lang, 35,8 m Spannweite; d = 
         for i in range(29):        # Kabinenfenster
             l = 12.5 - i * .8
             if l < -9.6: break
-            fl([H(l + .13, s, .4), H(l - .13, s, .4), H(l - .13, s, .74), H(l + .13, s, .74)], 'lant')
+            fl([H(l + .13, s, .4), H(l - .13, s, .4), H(l - .13, s, .74), H(l + .13, s, .74)], 'lant' if B.karte else 'ltr')
         for l in (14., -10.6):     # Türen: umlaufende Fuge und Bullauge
             for a, b in ((-.44, -.39), (.39, .44)): [fl([H(l + a, s, z0), H(l + b, s, z0), H(l + b, s, z1), H(l + a, s, z1)], 'zugd') for z0, z1 in ((-.6, 0.), (0., .6), (.6, 1.2))]
             [fl([H(l - .44, s, z0), H(l + .44, s, z0), H(l + .44, s, z0 + .05), H(l - .44, s, z0 + .05)], 'zugd') for z0 in (-.6, 1.15)]; fl([H(l - .1, s, .55), H(l + .1, s, .55), H(l + .1, s, .8), H(l - .1, s, .8)], 'dark')

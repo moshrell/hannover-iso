@@ -9,6 +9,7 @@ EXP = 2.3
 KARTE = .8
 MASTEN = ((-200., 60.), (-104., 116.), (44., 112.), (120., 150.), (262., 140.), (-150., 88.), (-28., 142.), (212., 174.), (-292., 40.))       # wie in modelle/flughafen.py
 TA = [(-207, -98), (-234, -100), (-273, -17), (-259, 3), (-168, -3)]; TB = [(-103, 28), (-62, 108.5), (-38, 108.5), (9.5, 28)]; TC = [(121, 17), (176, 118.5), (212, 118.5), (276, 20), (262, 3)]
+HOEFE = [(x, y - .3, 25.6, .84, .94, 1., 5.) for x, y in MASTEN]       # Lichthof im Betrachter (bodenglatt.py): nur die Masten, nicht jedes Kabinenfenster
 def plan(c, d):
     F, reihe = werkzeug(c, d); LED = (.84, .94, 1); WA = (1, .78, .50)
     for x, y in MASTEN:       # Masten: Lichtkreis auf dem Beton, Rest zum Gebäude hin

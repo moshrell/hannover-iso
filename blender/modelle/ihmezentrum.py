@@ -1,7 +1,8 @@
 # Ihme-Zentrum: ein zusammenhängender Komplex. Sockel und Höhen aus dem Höhenmodell (LGLN), Riegel und Türme aus OSM-Gebäudeteilen (ihmezentrum.json), Fassaden nach Fotos (Wikimedia Commons)
 from modell import *
 import random
-BLICK = -1.15
+BLICK = .75       # Ihmeseite mit dem hellen Laubengang
+RAHMEN = (-60., -5., 28., 105.)       # Start: Uferzeile und enercity-Hochhaus, der ganze Komplex ist auf dem Handy zu schmal
 def bau(B):
     WS_ = 'ws' if B.karte else 'stamm'; J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ihmezentrum.json'))); rn = random.Random(4); N = B.net
     so_ = [sg.Polygon(p[0], p[1:]) for p in J['sockel']]; hoch = so.unary_union([sg.Polygon(p[0]).buffer(0) for p in J['hoch']]); H0 = 10.8; H1 = 15.
