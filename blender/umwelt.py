@@ -71,7 +71,7 @@ def stadtlichter(name, d, weit=5200.):       # Straßenlaternen entlang der echt
         except Exception: continue
         w = math.hypot(*(p.mean(0) - (cx, cy)))
         if fe0 < w < 1500 and r.random() < .5: i = r.randrange(len(p)); q = p[i] - (cx, cy); Q.append((q[0], -q[1], r.uniform(3, max(5, float(b[1]) - 2)), 2))
-    A = np.array(Q); print('Stadtlichter', len(A), np.bincount(A[:, 3].astype(int))); A[:, 2] *= 10; return base64.b64encode(np.round(A).astype('<i2').tobytes()).decode()
+    A = np.array(Q, float).reshape(-1, 4); print('Stadtlichter', len(A), np.bincount(A[:, 3].astype(int))); A[:, 2] *= 10; return base64.b64encode(np.round(A).astype('<i2').tobytes()).decode()
 def leuchten(P, n=40):       # Lampen am Gebäude selbst (Kandelaber, Portalleuchten): Mitte je Gruppe von Eckpunkten bekommt einen Lichthof; P im System des Betrachters
     from scipy.cluster.hierarchy import fcluster, linkage
     if len(P) < 3: return []

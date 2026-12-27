@@ -2,7 +2,7 @@
 import math, numpy as np, shapely.geometry as sg, shapely.ops as so
 import umwelt as U
 from bau import Netz, SOLID
-SOLID.setdefault('nass', SOLID['pave']); SCHICHT = {'nass': (11, 2.)}
+SOLID.setdefault('nass', SOLID['pave']); SCHICHT = {'nass': (11, 2.), 'stm': (2, 2.1)}      # stm = Bruchstein in kleinen Lagen (Marienburg): gleiche Kachel wie rst, aber 2,1 statt 3,6 m
 # r: Halbmesser der Fläche (ab drei Vierteln verschwindet sie), stadt: ab hier die Straßenlichter
 KONF = {'marktkirche': dict(r=95, boden='nass', stadt=170), 'altesRathaus': dict(r=95, boden='nass', stadt=170), 'opernhaus': dict(r=115, boden='nass', stadt=200), 'hauptbahnhof': dict(r=165, boden='nass', stadt=260), 'erloeserkirche': dict(r=85, boden='nass', stadt=150), 'herrenhausen': dict(r=310, boden='gras', stadt=330)}
 KONF.update(__import__('licht').KONF)        # Gebäude mit eigener Datei in lichtplan/
