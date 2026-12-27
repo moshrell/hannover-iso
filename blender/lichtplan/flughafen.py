@@ -4,7 +4,7 @@ import math, numpy as np, os, importlib.util
 from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
 KONF = {'r': 335, 'boden': 'apron', 'stadt': 365}
 AN = (.5, .66, .88)
-FARBE = {'iron': (.050, .040, .035), 'stamm': (.36, .37, .38), 'baum': (.50, .455, .38), 'ltr': (1, .94, .84), 'pls': (.50, .455, .38), 'glk': (1.1, 1.2, 1.1), 'lge': (1.6, .95, .06)}
+FARBE = {'rf': (.084, .087, .088), 'hex:332c28': (.072, .056, .046), 'iron': (.095, .075, .062), 'stamm': (.36, .37, .38), 'baum': (.50, .455, .38), 'ltr': (1, .94, .84), 'pls': (.50, .455, .38), 'glk': (1.1, 1.2, 1.1), 'lge': (1.6, .95, .06)}
 EXP = 2.3
 KARTE = .8
 MASTEN = ((-200., 60.), (-104., 116.), (44., 112.), (120., 150.), (262., 140.), (-150., 88.), (-28., 142.), (212., 174.), (-292., 40.))       # wie in modelle/flughafen.py
@@ -26,9 +26,9 @@ def plan(c, d):
     # Turm: Strahler auf den Auslegern über der Kanzel und unter dem Kragen
     x, y = -197., -148.
     for i in range(7): t = i * 2 * math.pi / 7; F('SPOT', (x + 14.5 * math.cos(t), y + 14.5 * math.sin(t), 41.), (x + 10.5 * math.cos(t), y + 10.5 * math.sin(t), 35.), 1500, (1, .95, .90), .2, 120)
-    for i in range(4): t = .6 + i * math.pi / 2; F('SPOT', (x + 8 * math.cos(t), y + 8 * math.sin(t), 26.), (x + 2 * math.cos(t), y + 2 * math.sin(t), 13), 2600, (1, .95, .90), .2, 75); F('SPOT', (x + 26 * math.cos(t), y + 26 * math.sin(t), 2.), (x, y, 31), 4200, WWS, .4, 42); F('SPOT', (x + 9 * math.cos(t), y + 9 * math.sin(t), 40.), (x, y, 50), 500, LED, .2, 60)
+    for i in range(4): t = .6 + i * math.pi / 2; F('SPOT', (x + 8 * math.cos(t), y + 8 * math.sin(t), 26.), (x + 2 * math.cos(t), y + 2 * math.sin(t), 13), 2600, (1, .95, .90), .2, 75); F('SPOT', (x + 26 * math.cos(t), y + 26 * math.sin(t), 2.), (x, y, 31), 4200, WWS, .4, 42); F('SPOT', (x + 9 * math.cos(t), y + 9 * math.sin(t), 40.), (x, y, 50), 1500, LED, .2, 60)
     # Hotel und Parkhaus: Straßenlicht, zurückhaltend
     for t in np.linspace(-.42, .42, 7): F('SPOT', (76 + 197 * math.sin(t), 20 - 197 * math.cos(t), 6.), (76 + 180 * math.sin(t), 20 - 180 * math.cos(t), 7), 1800, WWS, .5, 100)
-    for x, y, tx, ty in ((15, -110, 35, -89), (140, -110, 118, -89), (50, -70, 60, -80), (105, -70, 95, -80), (0, -150, 10, -135), (150, -150, 142, -130), (45, -115, 62, -115), (107, -115, 90, -115)): F('SPOT', (x, y, 6), (tx, ty, 8), 3200, WWS, .5, 100)
-    for x, y, tx, ty in ((-120, -178, -120, -160), (-75, -150, -78, -143), (-40, -136, -40, -121), (14, -106, -5, -98), (-175, -140, -158, -138), (-45, -44, -45, -57)): F('SPOT', (x, y, 7), (tx, ty, 8), 3600, WWS, .5, 105)
+    for x, y, tx, ty in ((15, -110, 35, -89), (140, -110, 118, -89), (50, -70, 60, -80), (105, -70, 95, -80), (45, -115, 62, -115), (107, -115, 90, -115)): F('SPOT', (x, y, 6), (tx, ty, 8), 3200, WWS, .5, 100)
+    for x, y, tx, ty in ((-120, -178, -120, -160), (-75, -150, -78, -143), (-40, -136, -40, -121), (14, -106, -5, -98), (-175, -140, -158, -138), (-45, -44, -45, -57)): F('SPOT', (x, y, 7), (tx, ty, 8), min(3600, 14 * math.dist((x, y), (tx, ty)) ** 2), WWS, .5, 105)
     for x, y in ((-110, -125), (-60, -105), (-90, -85), (-30, -85), (-135, -135)): F('POINT', (x, y, 19.), None, 700, LED, .4)       # Leuchten unter den Solardächern
