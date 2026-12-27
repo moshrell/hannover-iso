@@ -54,12 +54,7 @@ def bau(B):
             B.net.zz = (B.net.zz * 7.31 + .618) % 1; B.net.face([B.T(p) for p in I], 'wn', [(0, 0), (1, 0), (1, 1), (0, 1)], .9 if (j * 7 + int(z0)) % 5 < 2 else 0.)
             c = [(np.array(p) + np.array(V(.04, j * w, 0))) for p in I]; B.leiste([tuple((c[0] + c[1]) / 2), tuple((c[3] + c[2]) / 2)], .05, .04, 'tm', V(1, j * w, 0)); B.leiste([tuple((c[0] + c[3]) / 2), tuple((c[1] + c[2]) / 2)], .05, .04, 'tm', V(1, j * w, 0))
             B.leiste([V(rad(z0) + .02, a1 + .01, z0 - .06), V(rad(z0) + .02, a0 - .01, z0 - .06)], .2, .14, G, V(1, j * w, 0)); B.leiste([V(rad(z1) + .02, a1 + .01, z1 + .14), V(rad(z1) + .02, a0 - .01, z1 + .14)], .32, .1, G, V(1, j * w, 0))
-    # vorstehende Bossensteine
-    rn = np.random.default_rng(5)
-    for i in range(46):
-        a, z = rn.uniform(0, 2 * pi), rn.uniform(11, 39)
-        if any(abs((a - f[0] + pi) % (2 * pi) - pi) < .13 and f[1] - 1.2 < z < f[2] + 1 for f in F) or abs((a + pi) % (2 * pi) - pi) < .24 or abs(a - pi) < .3: continue
-        B.system(0, 0, a); B.kasten(rad(z) - .4, -.3, z, .62, .6, .42, K, None, K); B.system()
+    # Die einzelnen vorstehenden Bossensteine fehlen mit Absicht: ihre langen Schatten im Streiflicht ergaben Flecken auf dem Schaft
     # ---- Portal ----
     r0 = rad(ZT) - .35; X = r0 + .75
     O = [(-3.1, 0), (3.1, 0), (3.1, 3.4)] + [(3.1 * math.cos(t), 3.4 + 2.5 * math.sin(t)) for t in np.linspace(0, pi, 15)[1:-1]] + [(-3.1, 3.4)]; oe = [(u, max(z, .02)) for u, z in _bo(2.7, 4.3, 'b')]

@@ -17,8 +17,8 @@ def bau(B):
             for sy in (-1, 1):
                 P = lambda u, v, d=0.: (mx + sx * u * R, my + sy * v * R, schale(u, v) + d)
                 V = [(u, v) for v in g for u in g]; F = [[j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i] for j in range(k) for i in range(k)]
-                for d, m, um in ((.62, WE, 1), (.30, HB, -1)): Fq = F if sx * sy * um > 0 else [f[::-1] for f in F]; B.net.grid([tuple(B.T(P(u, v, d))) for u, v in V], Fq, m, [(u * R, v * R) for u, v in V], 0, True)
-                q = 17
+                for d, m, um in ((.62, WE, 1), (.30, HB, -1)): Fq = F if sx * sy * um > 0 else [f[::-1] for f in F]; Fq = [t_ for f in Fq for t_ in (f[:3], [f[0], f[2], f[3]])]; B.net.grid([tuple(B.T(P(u, v, d))) for u, v in V], Fq, m, [(u * R, v * R) for u, v in V], 0, True)
+                q = 17       # Schalen oben als ebene Dreiecke: bei verwundenen Vierecken lag der Messpunkt fürs Licht stellenweise unter der Dachhaut
                 for i in range(1, q):       # Rippen in beiden Richtungen, die zweite Lage unter der ersten
                     t = i / q; s = np.linspace(0, 1, 7)
                     if t > .06: B.leiste([P(u, t, .30) for u in s], .17, -.34, HR); B.leiste([P(t, v, .02) for v in s], .17, -.26, HR)
