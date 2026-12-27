@@ -31,6 +31,7 @@ def bau(B):
             return t
         return f
     def lamellen(P, z0, z1, ab=1.5, tief=.42, mat=DB, nur=None, e=.06):        # senkrechte Blechlamellen vor dem Glas
+        mat = 'iron' if mat == DB and not B.karte else mat
         P = ccw(P); G0 = sg.Polygon(P)
         for a, b in zip(P, P[1:] + P[:1]):
             a, b = np.array(a), np.array(b); L = math.dist(a, b); u = (b - a) / L; m = np.array([-u[1], u[0]]); m = -m if G0.contains(sg.Point((a + b) / 2 + m * .1)) else m
@@ -85,7 +86,7 @@ def bau(B):
         for a, b in zip(P, P[1:] + P[:1]): m_ = sg.Point((np.array(a) + b) / 2); B.wand(a, b, 4., zv - .02 if haus.contains(m_) or any(g.contains(m_) for g in auto_) else zv + 1., 'be')      # kein Bordstein vor den Fenstern und zwischen den Rampen
         if O: G = G.difference(sg.Polygon(O)); O2 = O if sg.LinearRing(O).is_ccw else O[::-1]; B.zug(O2, 4., zv + 1., 'be'); [B.stab((*O[k], 0), (*O[k], zv), .35, 'be', 8) for k in range(0, 14, 2)]
         for V, T, _ in felder(G): [B.f([(*V[i], zv) for i in t], 'rf') for t in T]; 
-        B.f([(*p, 4.) for p in P][::-1], 'be'); L = sg.LinearRing(P); [B.stab((q.x, q.y, 0), (q.x, q.y, 4.), .4, 'be', 8) for q in (L.interpolate(k * 9.) for k in range(int(L.length / 9.)))]; [(B.stab((q.x, q.y, zv), (q.x, q.y, zv + 8.), .09, R, 5), B.kasten(q.x - .5, q.y - .2, zv + 8., 1., .4, .2, 'lampe')) for q in (L.interpolate(k * 24. + 6) for k in range(int(L.length / 24.)))]
+        B.f([(*p, 4.) for p in P][::-1], 'be' if B.karte else 'stamm'); L = sg.LinearRing(P); [B.stab((q.x, q.y, 0), (q.x, q.y, 4.), .4, 'be', 8) for q in (L.interpolate(k * 9.) for k in range(int(L.length / 9.)))]; [(B.stab((q.x, q.y, zv), (q.x, q.y, zv + 8.), .09, R, 5), B.kasten(q.x - .5, q.y - .2, zv + 8., 1., .4, .2, 'lampe')) for q in (L.interpolate(k * 24. + 6) for k in range(int(L.length / 24.)))]
     for i, (x, y) in enumerate(((-78, -46), (-70, -46), (-58, -45), (-30, -46), (-18, -45), (-64, -4), (-52, -4), (-34, -4), (150, -28), (166, -28), (182, -27), (210, -28), (232, -27), (30, -43), (62, -37), (94, -43))): auto(B, x, y, zv, 0, i)
     # Schriftzüge
     B.schrift((-47., 9., 13.72), (0, -1), 1.25, 'TERMINAL B', 'ltr', 1., 'sans', .3); B.schrift((198., 3., 13.72), (0, -1), 1.25, 'TERMINAL C', 'ltr', 1., 'sans', .3); n = np.array([.844, -.536]); B.schrift((-183.5, -61., 13.72), n, 1.25, 'TERMINAL A', 'ltr', 1., 'sans', .3); B.schrift((67., 38., 11.5), (0, 1), 2., 'Hannover', 'ltr', 1., 'sans', .45)

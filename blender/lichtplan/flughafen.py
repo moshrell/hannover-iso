@@ -4,7 +4,7 @@ import math, numpy as np, os, importlib.util
 from licht import werkzeug, NAT, HAL, KUE, GRN, WWS, MIL
 KONF = {'r': 335, 'boden': 'apron', 'stadt': 365}
 AN = (.5, .66, .88)
-FARBE = {'stamm': (.36, .37, .38), 'baum': (.50, .455, .38), 'ltr': (1, .94, .84), 'pls': (.50, .455, .38), 'glk': (1.1, 1.2, 1.1), 'lge': (1.6, .95, .06)}
+FARBE = {'iron': (.050, .040, .035), 'stamm': (.36, .37, .38), 'baum': (.50, .455, .38), 'ltr': (1, .94, .84), 'pls': (.50, .455, .38), 'glk': (1.1, 1.2, 1.1), 'lge': (1.6, .95, .06)}
 EXP = 2.3
 KARTE = .8
 MASTEN = ((-200., 60.), (-104., 116.), (44., 112.), (120., 150.), (262., 140.), (-150., 88.), (-28., 142.), (212., 174.), (-292., 40.))       # wie in modelle/flughafen.py

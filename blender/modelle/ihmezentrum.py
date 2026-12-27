@@ -3,7 +3,7 @@ from modell import *
 import random
 BLICK = -1.15
 def bau(B):
-    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ihmezentrum.json'))); rn = random.Random(4); N = B.net
+    WS_ = 'ws' if B.karte else 'stamm'; J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ihmezentrum.json'))); rn = random.Random(4); N = B.net
     so_ = [sg.Polygon(p[0], p[1:]) for p in J['sockel']]; hoch = so.unary_union([sg.Polygon(p[0]).buffer(0) for p in J['hoch']]); H0 = 10.8; H1 = 15.
     FL = []
     for id_, a, b, h, P in J['fluegel']:
@@ -34,7 +34,7 @@ def bau(B):
         for j in range(m):
             z = z0 + j * g; dunkel = j >= m - 2 and oben; riegel(a, u, n, .15, L - .3, z - .12, 1.12 if not dunkel else .95, 1.25 if not dunkel else .7, 'be' if not dunkel else 'sf')
             for i in range(k):
-                x = i * w; q = rn.random(); fenster(a, u, n, x + .3, w - .6 - (.75 if q < .5 else 0), z + 1.02, g - 1.3, akz[0] if dunkel else 'ws' if (i * 7 + j) % 5 else akz[0], .04, 1)
+                x = i * w; q = rn.random(); fenster(a, u, n, x + .3, w - .6 - (.75 if q < .5 else 0), z + 1.02, g - 1.3, akz[0] if dunkel else WS_ if (i * 7 + j) % 5 else akz[0], .04, 1)
                 if q < .5: scheibe(a, u, n, x + w - .95, .7, z + 1.05, g - 1.35, akz[int(q * 2 * len(akz)) % len(akz)], .06)
         for i in range(0, k + 1, 2):
             x = min(max(i * w, .12), L - .12); p = a + u * x; P = lambda s, o, zz: (*(p + u * s * .12 + n * o), zz); mt = 'sf' if (i // 2) % 3 == 1 else 'be'
@@ -55,7 +55,7 @@ def bau(B):
             fl([P(q - r, z1, 0), P(q + r, z1, 0), P(q + r, z1, .06), P(q - r, z1, .06)], str_)
         for j in range(m):
             for i in range(k):
-                x = (i + .5) * L / k; z = z0 + j * g + .92; d = .1 if i == i0 else .04; fenster(a, u, n, x - .75, 1.5, z, 1.35, 'rot' if str_ != 'sf' else 'gelb' if i == i0 else 'ws', d); x0, x1, y = x - .85, x + .85, z - .1
+                x = (i + .5) * L / k; z = z0 + j * g + .92; d = .1 if i == i0 else .04; fenster(a, u, n, x - .75, 1.5, z, 1.35, 'rot' if str_ != 'sf' else 'gelb' if i == i0 else WS_, d); x0, x1, y = x - .85, x + .85, z - .1
                 fl([P(x0, z, 0), P(x0, z, .22), P(x1, z, .22), P(x1, z, 0)], 'be'); fl([P(x0, y, 0), P(x1, y, 0), P(x1, z, .22), P(x0, z, .22)], 'be'); [fl([P(e, y, 0), P(e, z, .22), P(e, z, 0)], 'be') for e in (x0, x1)]      # Sohlbank als Keil
             if j and L > 3 and z0 + j * g < zs: fl([P(0, z0 + j * g - .02, .035), P(L, z0 + j * g - .02, .035), P(L, z0 + j * g + .02, .035), P(0, z0 + j * g + .02, .035)], 'dark')
     def baender(a, b, z0, z1, G=3.55, akz=None, t=.24, hb=1.75, dunkel=.8):      # glatte Brüstungsbänder und Fensterbänder dazwischen, keine Balkone: Büroreihe an der Blumenauer Straße, Ihmeplatz 1
