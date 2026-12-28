@@ -10,7 +10,9 @@ da = lambda l: {tuple(map(int, f[:-5].split('_'))) for f in os.listdir(f'{Z}/t/{
 roh = lambda l, p: f'{k.ROH}/{l}/{p[0]}_{p[1]}.webp'
 def um(l, r):
     U = T / S[l]; Q = [box(*k.LB[n]).buffer(r, join_style=2) for n in N]; return sorted({(x, y) for q in Q for x in range(int(q.bounds[0] // U), int(q.bounds[2] // U) + 1) for y in range(int(q.bounds[1] // U), int(q.bounds[3] // U) + 1)})
-def plan(l): return um(5, 14) if l == 5 else sorted(set(um(4, 40)) | (set(um(4, 420)) - da(4)))
+def saum4():       # vorhandene Randkacheln alter Zonen im Umkreis: sie laufen weich aus und müssten an der neuen Zone sonst einen unscharfen Streifen lassen → neu rechnen, Deckkraft neu
+    q = [p for p in set(um(4, 420)) & da(4) if (a := cv2.imread(f'{Z}/t/4/{p[0]}_{p[1]}.webp', cv2.IMREAD_UNCHANGED)).shape[2] == 4 and a[..., 3].min() < 250]; return set(q)
+def plan(l): return um(5, 14) if l == 5 else sorted(set(um(4, 40)) | (set(um(4, 420)) - da(4)) | saum4())
 def wege(f): return cv2.imread(f, cv2.IMREAD_UNCHANGED) if os.path.exists(f) else np.zeros((1024, 1024, 4), np.uint8)
 def rgba(im): return im if im.shape[2] == 4 else np.dstack([im, np.full(im.shape[:2], 255, np.uint8)])
 def ab(im, f, q): cv2.imwrite(f, im[..., :3] if im.shape[2] == 4 and im[..., 3].min() > 253 else im, [cv2.IMWRITE_WEBP_QUALITY, q])
@@ -28,7 +30,7 @@ if __name__ == '__main__':
         open(f, 'w').write(json.dumps(J, ensure_ascii=False, indent=1))
     else:
         src = open(R + '/blender/pyramide.py', encoding='utf8').read(); g = {'__file__': R + '/blender/pyramide.py', '__name__': 'p'}; exec(compile(src[:src.index('GRUND = ')], 'pyramide', 'exec'), g); ton = g['ton']; zahl = {}
-        P4 = plan(4); alt4 = da(4); neu4 = set(P4) - alt4; F = alt4 | neu4; h = 8; q = T / S[4] / h; m = np.zeros([int((max(t[i] for t in F) + 3) * q) for i in (1, 0)], np.uint8)
+        P4 = plan(4); alt4 = da(4); neu4 = (set(P4) - alt4) | saum4(); F = alt4 | neu4; h = 8; q = T / S[4] / h; m = np.zeros([int((max(t[i] for t in F) + 3) * q) for i in (1, 0)], np.uint8)
         for a, b in F: m[int(round(b * q)):int(round((b + 1) * q)), int(round(a * q)):int(round((a + 1) * q))] = 1
         d = np.clip((cv2.distanceTransform(m, cv2.DIST_L2, 5) - 1.5) / 24, 0, 1); fm = (d * d * (3 - 2 * d)).astype(np.float32)
         def weich(l, x, y): f = 1 / (S[l] * 2 * h); return cv2.warpAffine(fm, np.float32([[f, 0, x * 1024 * f - .5], [0, f, y * 1024 * f - .5]]), (1024, 1024), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)

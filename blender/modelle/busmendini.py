@@ -47,6 +47,6 @@ def halle(B):       # eigenes System: x längs, −y zur Straße, +y zum Gleis
     for s in (-1, 1): P = [(-.6, -.57 + s * .16, z + .3), (.6, -.57 + s * .16, z + .3), (.6, -.57 + s * .16, z + 2.05), (-.6, -.57 + s * .16, z + 2.05)]; B.f(P if s > 0 else P[::-1], 'clock', 1.)
     B.stab((-X - .9, 1.7, z), (-X - .9, 1.7, 2.9), .035, 'iron', 8); [B.f([(-X - .9 + r * .3 * math.sin(a), 1.7 + e, 3.15 + .42 * math.cos(a)) for a in np.linspace(0, 2 * pi, 17)[:-1]][::r], 'sgr') for r, e in ((1, .02), (-1, -.02))]
 def bau(B):
-    B.system(0, -7.1); halle(B); B.system(0, 7.1, pi); halle(B); B.system()
+    B.system(0, -8.3); halle(B); B.system(0, 8.3, pi); halle(B); B.system()
     if not B.karte:
         for y in (-3.6, -2.165, .7, 2.135): B.kasten(-15, y, -.02, 30, .07, .045, 'schiene')
