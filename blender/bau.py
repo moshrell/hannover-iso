@@ -512,7 +512,7 @@ def gehrden_anhaengen(D, g):       # hinten anhängen: Nummern der alten Häuser
     for i, (h, rf) in g.get('ueber', {}).items(): b = D['b'][int(i)]; D['b'][int(i)] = [b[0], h, b[2]] + ([rf] if rf else [])
     D['b'] += g['b']; [D['rd'].setdefault(k, []).extend(v) for k, v in g['rd'].items()]; D['pk'] += g['pk']; D['wa'] += g['wa']; D['lm'].update(g['lm'])
 KLEIN = False      # ganze Stadt aus der Ferne: ohne Dachaufbauten, Autos, Masten, Stämme, Schienen (alles unter einem Bildpunkt), spart Speicher
-BAUMFREI = {'herrenhausen': [(-70, 66, 70, 213), (-38, -84, 38, -42)]}
+BAUMFREI = {'herrenhausen': [(-70, 66, 70, 213), (-38, -84, 38, -42)], 'gartentheater': [(-23, -30, 23, 49)]}
 def umgebung(coll, box, frei=()):
     #     # box = (x0, y0, x1, y1) Kartenmeter
     D = mitte(); x0, y0, x1, y1 = box; ins = lambda x, y, r=0: x0 - r < x < x1 + r and y0 - r < y < y1 + r; rnd = random.Random(5)
