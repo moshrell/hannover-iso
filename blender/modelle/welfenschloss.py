@@ -1,7 +1,8 @@
 # Welfenschloss (1857–66, Tramm): Rundbogenstil, heller Sandstein; Grundriss/Höhen LGLN, Gliederung nach Fotos (Wikimedia Commons)
 from modell import *
-BLICK = -1.75
-RAHMEN = (26.7, 36., 15., 40.)       # Karte öffnet auf Hauptfront und Portal
+BLICK = -2.02
+RAHMEN = (28.5, 62., 10., 37.)       # Karte öffnet auf Hauptfront und Portal mit dem Sachsenross davor
+ROSS = (27.6, 89.9, 1.2574)       # Sachsenross: x, y, Drehung
 D, H, S, F = 'sg', 'st', 'sl', 'holz'
 def versatz(pts, d, zu=True):       # Zug um d nach außen (Umlauf W-S-O-N), Ecken auf Gehrung
     P = [np.array(p, float) for p in pts]; n = len(P); r = []
@@ -204,3 +205,13 @@ def bau(B):
     Ps = list(sg.polygon.orient(Pg, 1.).exterior.coords)[:-1][::-1]; B.zug(Ps, 0, 14.2, 'be', lehr); B.zug(Ps, 14.2, 14.6, 'blei'); [B.f([(*V[i], 14.25) for i in t], 'rf') for V, T, _ in felder(Pg.difference(Hof)) for t in T]
     B.zug([(68., -40.), (82., -40.), (82., -22.), (68., -22.)], 3.6, 14.25, 'be', lambda i, L: [t for z in (4.6, 8.6) for t in auf(L / 2, z, L - .5, .95, 'bk')] + [t for z in (5.7, 9.7) for t in reihe(int(L / 3.2), z, 2.4, 2.2, 'r', .6, nx=2, nz=1, r='ws')(L)]); B.f([(68., -40., 3.8), (82., -40., 3.8), (82., -22., 3.8), (68., -22., 3.8)], 'rf')
     B.zug(Q if not sg.LinearRing(Q).is_ccw else Q[::-1], 0, 21.4, 'oc', lambda i, L: [ges(21.)] + [t for z in (2., 7., 12., 17.) for t in reihe(max(1, int(L / 4.2)), z, 2.2, 2., 'r', 1., nx=2, nz=1)(L)] if L > 12 else [ges(21.)]); B.f([(*p, 21.2) for p in Q], 'rf'); sims(B, Q if not sg.LinearRing(Q).is_ccw else Q[::-1], 21.4, [(-.1, -.3), (.15, -.3), (.15, .1), (-.35, .1), (-.35, -.3)], 'blei')
+    # ---- Sachsenross (1876, Friedrich Wilhelm Wolff) auf der Wiese vor dem Portal: gehört zur Karte des Schlosses wie das Ernst-August-Denkmal zum Bahnhof. Lage aus zwei Rundumfotos (Commons), Netz aus sachsenross_plastik.py
+    rx, ry, rw = ROSS; c_, s_ = math.cos(rw), math.sin(rw); W = lambda u, v, z: (rx + u * c_ - v * s_, ry + u * s_ + v * c_, z)
+    def block(prof, L, Q, mat):       # Rechteckprofil [(z, Überstand)…]; L, Q = halbe Länge und Breite
+        R = [[W(-L - e, Q + e, z), W(L + e, Q + e, z), W(L + e, -Q - e, z), W(-L - e, -Q - e, z)] for z, e in prof]
+        for A, C in zip(R, R[1:]): [B.f([A[i], A[(i + 1) % 4], C[(i + 1) % 4], C[i]], mat) for i in range(4)]
+        B.f(R[-1], mat)
+    block([(0, 0), (.2, 0)], 3.35, 2.95, 'dq'); block([(.2, 0), (.4, 0)], 2.65, 2.25, 'dq')
+    block([(.4, .22), (.86, .22), (.9, .17), (.98, .13), (1.02, .06), (1.1, .03), (1.12, 0), (2.92, -.05), (2.95, .0), (3.02, .03), (3.08, .13), (3.14, .2), (3.27, .22), (3.3, .19)], 1.45, 1.02, D)
+    block([(3.3, 0), (3.36, 0), (3.38, -.03), (3.45, -.03), (3.47, -.06), (3.5, -.06)], 1.32, .78, 'cu')
+    r = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sachsenross.npz')); k = '0' if B.karte else ''; B.net.grid([tuple(B.T(W(p[0], -p[1], 3.5 + p[2]))) for p in r['v' + k]], [tuple(int(i) for i in t) for t in r['f' + k]], 'cu', [(float(p[0]), float(p[2])) for p in r['v' + k]], 0, True)

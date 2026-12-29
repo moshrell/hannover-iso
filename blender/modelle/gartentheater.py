@@ -1,8 +1,8 @@
 # Gartentheater im Großen Garten Herrenhausen (um 1690): ansteigende Bühne zwischen Heckenkulissen, vergoldete Figuren, Eibenkegel, Lindenreihen, Brüstung mit Treppen am Bühnenende
 # Lage: Eibenkegel und Heckengänge aus OSM (node 12773988…–…9152, way 225488973 ff.), Maße und Haltungen nach Hannover-Herrenhausen.jpg, HhsenGroGar_Theater.jpg, Theaterbühne_Herrenhäuser_Gärten.jpg (Wikimedia Commons, nur angesehen); Bühnenanstieg 1,45 m (ICOMOS-Heft)
-# Frei ergänzt: Rückseite (nur altes Bild um 1900), Ränge vereinfacht, Stühle weggelassen. Karte: y = zum Bühnenende (Süden), −y = Zuschauer
+# Frei ergänzt: Rückseite (nur altes Bild um 1900), Ränge: Ziegelstufen mit Steinkante und Linden dahinter nach 1785-_Hannover_-_Herrenhausen…20050502.JPG, Stuhlreihen nach HhsenGroGar_Theater.jpg (Zahl der Reihen ungefähr). Karte: y = zum Bühnenende (Süden), −y = Zuschauer
 from modell import *
-BLICK = 1.36; RAHMEN = (0, 6, 2.4, 27)
+BLICK = 1.36; NEIG = .40; RAHMEN = (0, -1, 2.4, 31)
 KIES, HE, EI, LI, MA, WE = 'hex:8d8068', 'hex:35522a', 'hex:22381f', 'hex:48682f', 'sg', 'ws'
 YV, YH = -6., 45.; Z = lambda y: 1.0 + 1.45 * min(1, max(0, (y - YV) / (YH - YV)))
 KEG = [(-1.2, 5.9), (6.9, 5.2), (14.5, 4.55), (22.2, 3.95), (30.2, 3.3), (38., 2.7)]       # (y, halbe Weite) der Eibenkegel
@@ -25,25 +25,42 @@ def hecke(B, q, z0, z1, mat=HE, e=.36, st=.085, rn=None):       # geschnittene H
 def kegel(B, x, y, z, h, r, saat):
     rn = np.random.default_rng(saat); n, m = (20, 12) if not B.karte else (8, 2); P = [(x + (r * (1 - t) ** .85 + .10) * (1 + rn.uniform(-.05, .05)) * math.cos(2 * pi * i / n), y + (r * (1 - t) ** .85 + .10) * (1 + rn.uniform(-.05, .05)) * math.sin(2 * pi * i / n), z + h * t) for t in np.linspace(0, 1, m) for i in range(n)]
     laub(B, P, [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(m - 1) for i in range(n)] + [[(m - 1) * n + i for i in range(n)]], EI)
-def linde(B, x, y, z, saat):
+def linde(B, x, y, z, saat, g=1.):       # g = Größe der Krone
     rn = np.random.default_rng(saat); B.stab((x, y, z), (x, y, z + 3.1), .11, 'stamm', 7); n, m = (26, 15) if not B.karte else (7, 4); P = []
     for j in range(m):
-        t = -pi / 2 + pi * (j + .15) / (m - .7); [P.append((x + 1.25 * math.cos(t) ** .6 * math.cos(2 * pi * i / n) * rn.uniform(.86, 1.1), y + 1.6 * math.cos(t) ** .6 * math.sin(2 * pi * i / n) * rn.uniform(.88, 1.08), z + 4.1 + 1.25 * math.sin(t) * rn.uniform(.9, 1.08))) for i in range(n)]
+        t = -pi / 2 + pi * (j + .15) / (m - .7); [P.append((x + g * 1.25 * math.cos(t) ** .6 * math.cos(2 * pi * i / n) * rn.uniform(.86, 1.1), y + g * (1.6 if g == 1 else 1.25) * math.cos(t) ** .6 * math.sin(2 * pi * i / n) * rn.uniform(.88, 1.08), z + 4.1 + g * 1.25 * math.sin(t) * rn.uniform(.9, 1.08))) for i in range(n)]
     laub(B, P, [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(m - 1) for i in range(n)] + [[i for i in range(n)][::-1], [(m - 1) * n + i for i in range(n)]], LI)
+def stuhl(B, x, y, z, w):       # schwarzer Metallstuhl mit Armlehnen; w = Blickrichtung
+    c, s = math.cos(w), math.sin(w); P = lambda u, v, h: (x + u * c - v * s, y + u * s + v * c, z + h); m = 'tm'      # u nach vorn, v quer
+    def tafel(a, b, d, e, t): B.f([a, b, d, e], m); B.f([tuple(np.array(q) + t) for q in (e, d, b, a)], m)
+    n = np.array((c, s, 0.)); tafel(P(-.20, -.23, .43), P(.23, -.23, .45), P(.23, .23, .45), P(-.20, .23, .43), np.array((0, 0, -.03))); tafel(P(-.21, -.23, .47), P(-.21, .23, .47), P(-.31, .23, .86), P(-.31, -.23, .86), n * .03)
+    if B.karte: return
+    for v in (-.26, .26):
+        for a, b in (((.23, v, 0), (.21, v, .64)), ((-.27, v, 0), (-.23, v, .64)), ((-.25, v, .64), (.22, v, .64))): B.stab(P(*a), P(*b), .016, m, 3)
 def bau(B):
     r = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gartentheater.npz'))
     def fig(k, x, y, z, w, s=1.):       # w = Blickrichtung (Winkel in der Karte)
         V, F = r['v_' + k], r['f_' + k]; c, q = math.cos(w), math.sin(w); B.net.grid([tuple(B.T((x + s * (p[1] * c - p[0] * q), y + s * (p[1] * q + p[0] * c), z + s * p[2]))) for p in V], [tuple(int(i) for i in t) for t in F], 'gold', [(float(p[0]), float(p[2])) for p in V], 0, True)
     # Boden: Parkett mit flachen Rängen, Bühne als ansteigende Kiesfläche
     B.prisma([(-21, YV), (21, YV), (21, -21), (-21, -21)], 0, .03, KIES)
-    cy = -21.; n = 28
+    cy = -21.; n = 28; SH = .42
     for i in range(5):       # Ränge als flache Halbringe mit Steinkante
-        a, b = 10.5 + 2.1 * i, 10.5 + 2.1 * (i + 1); h = .03 + .3 * i; A = [math.pi + math.pi * j / n for j in range(n + 1)]; p = lambda q, t, z: (q * math.cos(t), cy + q * math.sin(t), z)
+        a, b = 10.5 + 2.1 * i, 10.5 + 2.1 * (i + 1); h = .03 + SH * i; A = [math.pi + math.pi * j / n for j in range(n + 1)]; p = lambda q, t, z: (q * math.cos(t), cy + q * math.sin(t), z)
         for s, t in zip(A, A[1:]):
             B.f([p(a, s, h), p(a, t, h), p(b, t, h), p(b, s, h)], KIES)
-            if i: B.f([p(a, s, h - .3), p(a, t, h - .3), p(a, t, h), p(a, s, h)], MA); B.f([p(a, s, h + .012), p(a, t, h + .012), p(a + .32, t, h + .012), p(a + .32, s, h + .012)], MA)
+            if i: B.f([p(a, s, h - SH), p(a, t, h - SH), p(a, t, h - .07), p(a, s, h - .07)], 'bk'); B.f([p(a - .05, s, h - .09), p(a - .05, t, h - .09), p(a - .05, t, h + .02), p(a - .05, s, h + .02)], MA); B.f([p(a - .05, s, h - .09), p(a - .05, t, h - .09), p(a, t, h - .09), p(a, s, h - .09)], MA); B.f([p(a - .05, s, h + .02), p(a - .05, t, h + .02), p(a + .38, t, h + .02), p(a + .38, s, h + .02)], MA)
         if i:
-            for t in (A[0], A[-1]): B.f([p(a, t, 0), p(b, t, 0), p(b, t, h), p(a, t, h)], MA)
+            for t in (A[0], A[-1]): B.f([p(a, t, 0), p(b, t, 0), p(b, t, h), p(a, t, h)], 'bk')
+    for s, t in zip(A, A[1:]): h = .03 + SH * 4; B.f([p(21., s, 0), p(21., t, 0), p(21., t, h + .75), p(21., s, h + .75)], 'bk'); B.f([p(20.7, s, h), p(20.7, t, h), p(20.7, t, h + .75), p(20.7, s, h + .75)], 'bk'); B.f([p(20.62, s, h + .77), p(20.62, t, h + .77), p(21.08, t, h + .77), p(21.08, s, h + .77)], MA)       # Rückwand
+    for j in range(11): t = math.pi + math.pi * (j + .5) / 11; linde(B, 19.75 * math.cos(t), cy + 19.75 * math.sin(t), .03 + SH * 4, j + 300, .74)       # Lindenreihe über den Stufen
+    for r_ in range(12):       # Stuhlreihen im Parkett, Blick zur Bühne
+        y = -9.6 - .98 * r_
+        for q in range(-17, 18): stuhl(B, q * .64, y, .03, pi / 2)
+    for r_, z in ((9.3, .03), (8.3, .03), (7.3, .03), (11.6, .03 + SH), (13.7, .03 + 2 * SH)):       # hinten im Bogen, zwei Reihen auf den Stufen
+        k = int(math.pi * r_ / .66)
+        for j in range(k):
+            t = math.pi + math.pi * (j + .5) / k; x, y = r_ * math.cos(t), cy + r_ * math.sin(t)
+            if y < -21.4 or r_ > 10: stuhl(B, x, y, z, math.atan2(-6 - y, -x * .55))
     B.f([(10.5 * math.cos(t), cy + 10.5 * math.sin(t), .03) for t in np.linspace(pi, 2 * pi, n + 1)], KIES)
     X = lambda y: 17.5 - (y - YV) * .045
     for y0, y1 in zip(np.linspace(YV, YH, 11), np.linspace(YV, YH, 11)[1:]): B.f([(-X(y0), y0, Z(y0)), (X(y0), y0, Z(y0)), (X(y1), y1, Z(y1)), (-X(y1), y1, Z(y1))], KIES)

@@ -115,7 +115,7 @@ void main(){if(m==0){vec4 t=vec4(0.);for(int i=0;i<4;i++){vec2 d=vec2(i&1,i>>1)*
   }
   heim(sofort) {             // Ausschnitt aus den echten Punkten: beim ersten Blick formatfüllend, beim Drehen bleibt fast alles im Bild
     this.sicher = null;
-    const m = this.m, k = m.k, W = this.cv.clientWidth || 1, H = this.cv.clientHeight || 1, p = k.lk ? .13 : .34, tv = Math.tan(.26) * .92, th = tv * W / H, y0 = k.blick ?? -.8, bo = m.bo, S = [], q = k.sk / 65535; this.R = k.r;
+    const m = this.m, k = m.k, W = this.cv.clientWidth || 1, H = this.cv.clientHeight || 1, p = k.neig ?? (k.lk ? .13 : .34), tv = Math.tan(.26) * .92, th = tv * W / H, y0 = k.blick ?? -.8, bo = m.bo, S = [], q = k.sk / 65535; this.R = k.r;
     for (let i = 0, st = Math.max(1, Math.floor(k.n / 900)); i < k.n; i += st) if (m.M[i * 3] !== bo) { const v = [0, 1, 2].map(a => k.lo[a] + m.P[i * 3 + a] * q); if (!k.rahmen || Math.hypot(v[0] - k.rahmen[0], v[1] - k.rahmen[1]) < k.rahmen[3]) S.push(v); }
     const pass = (a, c) => { let d = 0, l = 1e9, r = -1e9, u0 = 1e9, u1 = -1e9; for (const v of S) { const x = v[0] - c[0], y = v[1] - c[1], z = v[2] - c[2], h = -Math.sin(a) * x + Math.cos(a) * y, f = Math.cos(a) * x + Math.sin(a) * y, u = z * Math.cos(p) - f * Math.sin(p), t = f * Math.cos(p) + z * Math.sin(p); d = Math.max(d, t + Math.abs(h) / th, t + Math.abs(u) / tv); l = Math.min(l, h); r = Math.max(r, h); u0 = Math.min(u0, u); u1 = Math.max(u1, u); } return [d, (l + r) / 2, (u0 + u1) / 2]; };
     const c = (k.rahmen || k.mitte).slice(0, 3); for (let i = 0; i < 2; i++) c[2] += pass(y0, c)[2] / Math.cos(p) * .9; const d0 = pass(y0, c)[0]; let dm = 0; for (let a = 0; a < 6.3; a += .35) dm = Math.max(dm, pass(a, c)[0]); const d = d0 * .7 + dm * .3; c[2] = Math.max(.5, c[2]);

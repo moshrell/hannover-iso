@@ -4,7 +4,8 @@
 from modell import *
 from modell import _bo
 BLICK = .4
-X0, X1, Y0, Y1 = -36.3, 36.3, -10.9, 24.1; PU, ZG, DK, NS = 'hex:b0594a', 'bk', 'bkb', 'dq'
+NEIG = .30        # erster Blick etwas von oben: Dach mit Sternwarte und Mauern zugleich
+X0, X1, Y0, Y1 = -36.3, 36.3, -10.9, 24.1; PU, ZG, DK, NS = 'rz', 'bk', 'bkb', 'dq'
 SE = [((X0, Y1), (1, 0), (0, -1), X1 - X0), ((X1, Y1), (0, -1), (-1, 0), Y1 - Y0), ((X1, Y0), (-1, 0), (0, 1), X1 - X0), ((X0, Y0), (0, 1), (1, 0), Y1 - Y0)]
 BO = [(.60, 1.5), (1.15, 3.2), (1.72, 5.1), (2.28, 6.9), (3.0, 8.5)]
 def bau(B):
@@ -36,7 +37,7 @@ def bau(B):
     B.f([(X0 + 2.9, Y0 + 2.9, 10.02), (X1 - 2.9, Y0 + 2.9, 10.02), (X1 - 2.9, Y1 - 2.9, 10.02), (X0 + 2.9, Y1 - 2.9, 10.02)], 'gras')
     for x in np.arange(-28, 29, 9.3): [B.stab((x, y, 9.9), (x, y, 11.5), .018, 'zugs', 4) for y in (Y0 + 2.4, Y1 - 2.4)]
     # ---- Sternwarte auf dem Dach ----
-    B.kasten(-10.5, 13.2, 10.0, 21., 7.6, .12, 'be', 'kc'); z = 10.12
+    B.kasten(-10.5, 13.2, 10.0, 21., 7.6, .12, 'be', 'pave'); z = 10.12       # Terrasse mit rötlichbraunen Platten (Volkssternwarte_Hannover_Eingang_zwei_Kuppeln.jpg)
     P = [(-10.3, 13.4), (10.3, 13.4), (10.3, 20.6), (-10.3, 20.6)]
     for a, b in zip(P, P[1:] + P[:1]):
         [B.stab((*a, z + h), (*b, z + h), r, 'zugs', 5) for h, r in ((1.05, .03), (.15, .018), (.45, .012), (.75, .012))]; m = round(math.dist(a, b) / 1.6); [B.stab((*(np.array(a) + (np.array(b) - a) * i / m), z), (*(np.array(a) + (np.array(b) - a) * i / m), z + 1.05), .025, 'zugs', 5) for i in range(m)]

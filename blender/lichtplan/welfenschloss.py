@@ -38,3 +38,7 @@ def plan(c, d):
     # Höfe
     for x, y in ((-18, 6), (-18, 24), (73, -2), (75, 24)): F('POINT', (x, y, 5.), None, 700, MIL, .5)
     reihe((97, -47), (58, -47), (0, -1), 10, 3., 6, 1300, WWS, 9.7, 105); F('POINT', (75, -31, 8), None, 420, WWS, .5); F('SPOT', (132, -28, 3), (118, -27, 10), 2300, WWS, .5, 90); F('SPOT', (102, -2, 3), (101, -16.5, 10), 2300, WWS, .5, 95); F('SPOT', (110, -54, 3), (109, -40, 10), 2000, WWS, .5, 95)
+    # Sachsenross: vier warmweiße Bodenstrahler, Streiflicht auf den Sockel (kein Nachtfoto, frei gestaltet)
+    rx, ry, rw = 27.6, 89.9, 1.2574; co, si = math.cos(rw), math.sin(rw); R = lambda u, v, z: (rx + u * co - v * si, ry + u * si + v * co, z); K = (1, .91, .78)
+    for u, v, w in ((7, 5.5, 1300), (7, -5.5, 1150), (-6, 6, 950), (-6, -6, 950)): F('SPOT', R(u, v, .5), R(.3, 0, 5.1), w, K, .25, 46)
+    for u, v in ((5.6, 5.2), (5.6, -5.2), (-5.6, 5.2), (-5.6, -5.2)): F('SPOT', R(u, v, .9), R(u * .2, v * .16, 1.5), 260, MIL, .35, 95)
