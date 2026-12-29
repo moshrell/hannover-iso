@@ -78,6 +78,24 @@
    9.7568,
    52.3735,
    9.7677
+  ],
+  [
+   52.3684,
+   9.775,
+   52.3751,
+   9.7859
+  ],
+  [
+   52.3436,
+   9.7552,
+   52.3503,
+   9.7661
+  ],
+  [
+   52.4028,
+   9.6231,
+   52.4095,
+   9.634
   ]
  ],
  "_extra": "Zusätzliche Detailzonen außerhalb von core (S,W,N,E), z. B. Telemax: auch dort alle Stufen bis 3 px/m",
