@@ -1,0 +1,44 @@
+.wl{position:relative;width:100%;height:100%;overflow:hidden;background:#0b1420;color:#f4f1e8;font-family:Geist,ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.wl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.wl button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.wl :focus-visible{outline:2px solid #ffe7a3;outline-offset:3px}
+.wl-hud{position:absolute;inset:max(14px,env(safe-area-inset-top)) 16px auto 16px;pointer-events:none;opacity:0;transition:opacity .3s}
+.wl[data-z=spiel] .wl-hud{opacity:1}
+.wl-zl{display:flex;align-items:baseline;gap:10px;padding-right:112px;font-variant-numeric:tabular-nums;text-shadow:0 1px 12px rgba(4,8,16,.7)}
+.wl-p{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.wl-m{font-size:19px;font-weight:600;color:#7fe6d2}
+.wl-t{margin-left:auto;font-size:22px;font-weight:600;line-height:1}
+.wl-t::after{content:" s";font-size:14px;font-weight:500;opacity:.75}
+.letzte .wl-t{color:#ffb37a}
+.wl-bal{height:7px;margin-top:12px;border-radius:9px;background:rgba(6,12,20,.55);overflow:hidden}
+.wl-bal i{display:block;height:100%;border-radius:9px;background:#ffe7a3;transform-origin:0 50%}
+.knapp .wl-bal i{background:#ff7d4d}
+.wl-balt{margin:6px 0 0;font-size:13px;opacity:.8;text-shadow:0 1px 8px rgba(4,8,16,.8)}
+.wl-kn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:3}
+.wl-kn button{width:44px;height:44px;border-radius:50%;background:rgba(11,20,32,.72);display:grid;place-items:center}
+.wl-kn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wl-ton .an,.wl-ton[aria-pressed=true] .aus{display:none}
+.wl-ton[aria-pressed=true] .an{display:inline}
+.wl-ruf{position:absolute;left:16px;right:16px;top:21%;margin:0;text-align:center;font-size:clamp(25px,7.4vw,42px);font-weight:600;letter-spacing:-.025em;opacity:0;pointer-events:none;text-shadow:0 2px 22px rgba(4,8,16,.85)}
+.wl-ruf.an{animation:wl-ruf 1.25s cubic-bezier(.2,.9,.3,1) both}
+.wl-ruf.gut{color:#ffe7a3}.wl-ruf.rot{color:#ff9d73}
+@keyframes wl-ruf{0%{opacity:0;transform:scale(.7)}16%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.wl-pop{position:absolute;transform:translate(-50%,-50%);font-weight:600;font-size:19px;color:#ffe7a3;pointer-events:none;white-space:nowrap;text-shadow:0 1px 10px rgba(4,8,16,.9);animation:wl-pop .9s ease-out both}
+@keyframes wl-pop{to{opacity:0;transform:translate(-50%,-190%)}}
+.wl-karte{position:absolute;left:0;right:0;bottom:0;padding:90px 22px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(6,12,20,.86) 34%,rgba(6,12,20,.95));opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.wl[data-z=start] .wl-start,.wl[data-z=fertig] .wl-ende{opacity:1;visibility:visible;transform:none}
+.wl-in{max-width:440px;margin:0 auto}
+.wl h2{margin:0;font-size:clamp(34px,10vw,50px);font-weight:600;letter-spacing:-.035em;line-height:1}
+.wl-in p{margin:10px 0 0;font-size:17px;line-height:1.42;color:#cfd3d6}
+.wl-regeln{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px;font-size:16px;line-height:1.3}
+.wl-regeln li{display:flex;gap:12px;align-items:center}
+.wl-regeln svg{flex:none;width:26px;height:26px;fill:none;stroke:#ffe7a3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wl .wl-gross{display:block;width:100%;min-height:54px;margin-top:20px;border-radius:27px;background:#ffd98a;color:#14110a;font-size:18px;font-weight:600}
+.wl .wl-gross:active{transform:scale(.985)}
+.wl .wl-klein{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:24px;font-size:16px;font-weight:500;color:#f4f1e8}
+.wl-e-t{font-size:18px!important;margin:0!important;color:#ffe7a3!important}
+.wl-e-p{font-size:clamp(64px,20vw,96px);font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.wl-e-r{font-size:23px!important;font-weight:600;color:#f4f1e8!important;margin-top:4px!important}
+@media (min-width:760px){.wl-karte{padding-left:6vw}.wl-in{margin:0}}
+@media (max-height:620px){.wl-regeln{gap:5px;margin-top:8px}.wl-karte{padding-top:50px}}
+@media (prefers-reduced-motion:reduce){.wl-ruf.an,.wl-pop{animation-timing-function:step-end}.wl-karte{transition:none}}
