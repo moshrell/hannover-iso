@@ -123,7 +123,7 @@ class Bau:
         if w1: s.f([P[1], P[2], Bq], mat); s.leiste([P[1], Bq], .3, .1, mat, X(1, -.5, 1)); s.leiste([P[2], Bq], .3, .1, mat, X(1, .5, 1))
         if w0: s.f([P[3], P[0], A], mat); s.leiste([P[0], A], .3, .1, mat, X(-1, -.5, 1)); s.leiste([P[3], A], .3, .1, mat, X(-1, .5, 1))
         if trauf:
-            for p, q, n in ((P[0], P[1], X(0, -1, 0)), (P[3], P[2], X(0, 1, 0))): s.leiste([tuple(np.array(p) - [0, 0, .08]), tuple(np.array(q) - [0, 0, .08])], .17, .16, 'kb' if mat == 'tl' else 'blei', n)
+            for p, q, n in ((P[0], P[1], X(0, -1, 0)), (P[3], P[2], X(0, 1, 0))): s.leiste([tuple(np.array(p) - [0, 0, .08]), tuple(np.array(q) - [0, 0, .08])], .17, .16, 'kb' if mat in ('tl', 'pfa') else 'blei', n)
         return P
     def pyramide(s, pts, z, spitze, mat, ue=0.):
         c = np.mean(pts, 0); Q = [tuple(np.array(p) + (np.array(p) - c) / math.dist(p, c) * ue) for p in pts]
